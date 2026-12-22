@@ -1,0 +1,1849 @@
+/* Texas Grit. Chrome is paper and walnut like the hub; the ranch is a painting. */
+
+.tg.screen {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding:
+    calc(env(safe-area-inset-top) + 12px)
+    calc(env(safe-area-inset-right) + 14px)
+    calc(env(safe-area-inset-bottom) + 12px)
+    calc(env(safe-area-inset-left) + 14px);
+  color: #5e4632;
+  background:
+    radial-gradient(ellipse 80% 40% at 100% 0%, rgba(212, 168, 87, 0.16), transparent 60%),
+    radial-gradient(ellipse 90% 30% at 50% 110%, rgba(230, 213, 184, 0.9), transparent 62%),
+    #f5efe4;
+}
+
+.tg.screen::after {
+  box-shadow: none;
+}
+
+.tg.is-paused *,
+.tg.is-paused *::before,
+.tg.is-paused *::after {
+  animation-play-state: paused !important;
+}
+
+/* ---------------------------------------------------------------- top bar */
+
+.tg-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  height: 84px;
+}
+
+.tg-bar > * {
+  z-index: 4;
+}
+
+/* Home stays live above every card, as in the other games. */
+.tg .home-btn {
+  z-index: 7;
+}
+
+.tg .home-btn,
+.tg-icon-btn,
+.tg-wide,
+.tg-care,
+.tg-zone,
+.tg-cargo,
+.tg-offer,
+.tg-tool,
+.tg-piece,
+.tg-goal,
+.tg-rest {
+  color: #5e4632;
+  background: #fffaf3;
+  box-shadow: 0 6px 0 #cdbba0, inset 0 0 0 2px rgba(94, 70, 50, 0.06);
+  display: grid;
+  place-items: center;
+  flex: none;
+  position: relative;
+}
+
+.tg .home-btn,
+.tg-icon-btn {
+  position: relative;
+  top: auto;
+  left: auto;
+  width: 84px;
+  height: 84px;
+  border-radius: 24px;
+}
+
+.tg .home-btn svg,
+.tg-icon-btn svg {
+  width: 46px;
+  height: 46px;
+}
+
+.tg .home-btn:active,
+.tg-icon-btn:active,
+.tg-wide:active,
+.tg-care:active,
+.tg-cargo:active,
+.tg-offer:active,
+.tg-tool:active,
+.tg-piece:active,
+.tg-goal:active,
+.tg-rest:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #cdbba0;
+}
+
+.tg-icon-btn.is-fresh {
+  box-shadow: 0 6px 0 #d4a857, 0 0 0 4px rgba(212, 168, 87, 0.45);
+}
+
+.tg-goals {
+  flex: 1;
+  min-width: 0;
+  height: 84px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+}
+
+.tg-goal {
+  width: 84px;
+  height: 84px;
+  border-radius: 22px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+.tg-goal-art {
+  width: 50px;
+  height: 50px;
+  display: grid;
+  place-items: center;
+}
+
+.tg-goal-art svg {
+  width: 50px;
+  height: 50px;
+  overflow: visible;
+}
+
+.tg-goal.is-done {
+  background: #eef0e2;
+  box-shadow: 0 6px 0 #929d7e, inset 0 0 0 2px rgba(94, 70, 50, 0.06);
+}
+
+.tg-goal.is-done .tg-goal-art {
+  opacity: 0.55;
+}
+
+.tg-tick {
+  position: absolute;
+  right: -6px;
+  top: -6px;
+  width: 32px;
+  height: 32px;
+  pointer-events: none;
+}
+
+.tg-tick svg {
+  width: 32px;
+  height: 32px;
+}
+
+.tg-pips {
+  display: flex;
+  gap: 3px;
+  height: 10px;
+  align-items: center;
+}
+
+.tg-pips i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 2px solid #5e4632;
+  background: #fffaf3;
+}
+
+.tg-pips i.on {
+  background: #d4a857;
+}
+
+.tg-rest {
+  height: 84px;
+  min-width: 176px;
+  padding: 0 18px;
+  border-radius: 24px;
+  display: flex;
+  gap: 10px;
+  background: #fff3da;
+  box-shadow: 0 6px 0 #bf9650, 0 0 0 4px rgba(212, 168, 87, 0.35);
+}
+
+.tg-rest svg {
+  width: 52px;
+  height: 52px;
+}
+
+.tg-rest-small {
+  min-width: 84px;
+  width: 84px;
+  padding: 0;
+  background: #fffaf3;
+  box-shadow: 0 6px 0 #cdbba0;
+}
+
+.tg-rest-small.is-ready {
+  background: #fff3da;
+  box-shadow: 0 6px 0 #bf9650, 0 0 0 4px rgba(212, 168, 87, 0.35);
+}
+
+/* ---------------------------------------------------------------- body: stage + side */
+
+.tg-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tg-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border-radius: 26px;
+  overflow: hidden;
+  background: #5e4632;
+  box-shadow: 0 6px 0 #4a3727, 0 0 0 3px #5e4632;
+  contain: layout paint;
+}
+
+.tg-host,
+.tg-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.tg-host > svg,
+.tg-layer > svg,
+.tg-layer > .tg-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.tg-paint,
+.tg-img {
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.tg-layer {
+  transition: opacity 1.2s var(--ease, ease);
+}
+
+.tg-layer.is-fading {
+  opacity: 0;
+}
+
+.tg-life-host,
+.tg-front,
+.tg-fx,
+.tg-fxback,
+.tg-ranch {
+  pointer-events: none;
+}
+
+.tg-fxback,
+.tg-fx {
+  overflow: hidden;
+}
+
+.tg-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 26px;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 2px rgba(212, 168, 87, 0.55), inset 0 0 0 5px rgba(43, 31, 26, 0.25);
+}
+
+.tg-toy {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.tg-spots {
+  position: absolute;
+  inset: 0;
+}
+
+.tg-spot {
+  position: absolute;
+  border-radius: 24px;
+  background: transparent;
+  touch-action: none;
+}
+
+.tg-spot:active {
+  background: rgba(255, 246, 216, 0.14);
+}
+
+.tg-spot.is-hint::after,
+.tg-spot.is-call::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 20px;
+  border: 3px solid #fbf4e2;
+  box-shadow: 0 0 0 2px rgba(94, 70, 50, 0.5);
+  pointer-events: none;
+  animation: tg-hint 2.6s ease-in-out infinite;
+}
+
+.tg-spot.is-call::after {
+  border-color: #fff3c4;
+  animation: tg-call 0.8s ease-in-out 3;
+}
+
+.tg-side {
+  flex: none;
+  display: flex;
+  gap: 10px;
+  height: 104px;
+  align-items: stretch;
+}
+
+.tg-goods {
+  flex: none;
+  display: grid;
+  grid-template-rows: repeat(2, 46px);
+  grid-auto-flow: column;
+  gap: 6px;
+  align-content: center;
+}
+
+.tg-good {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 70px;
+  height: 46px;
+  padding: 0 10px 0 6px;
+  border-radius: 14px;
+  background: #fffaf3;
+  box-shadow: 0 3px 0 #e6d5b8;
+  color: #5e4632;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.tg-good svg {
+  width: 32px;
+  height: 32px;
+  flex: none;
+}
+
+.tg-good.is-need {
+  animation: tg-need 0.6s ease 2;
+  background: #fbe3d6;
+}
+
+.tg-good.is-got {
+  animation: tg-got 0.5s ease;
+}
+
+.tg-goods.is-dense .tg-good {
+  min-width: 58px;
+  padding: 0 6px 0 4px;
+  font-size: 21px;
+}
+
+.tg-goods.is-dense .tg-good svg {
+  width: 28px;
+  height: 28px;
+}
+
+.tg-tray {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.tg-piece {
+  width: 100px;
+  height: 100px;
+  border-radius: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px;
+}
+
+.tg-piece.is-on {
+  box-shadow: 0 6px 0 #929d7e, 0 0 0 4px #9db08f;
+}
+
+.tg-piece-art {
+  width: 60px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.tg-piece-art svg {
+  width: 60px;
+  height: 56px;
+  overflow: visible;
+}
+
+.tg-piece-cost {
+  display: flex;
+  gap: 2px;
+  pointer-events: none;
+}
+
+.tg-cost {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  font-size: 15px;
+  line-height: 1;
+  padding: 1px 3px 1px 1px;
+  border-radius: 8px;
+  background: #f5efe4;
+}
+
+.tg-cost svg {
+  width: 18px;
+  height: 18px;
+}
+
+.tg-cost.is-short {
+  background: #fbe3d6;
+  color: #9a5a3f;
+}
+
+.tg-cost.is-big {
+  font-size: 28px;
+  padding: 6px 12px 6px 6px;
+  border-radius: 16px;
+  box-shadow: 0 3px 0 #e6d5b8;
+}
+
+.tg-cost.is-big svg {
+  width: 44px;
+  height: 44px;
+}
+
+.tg-cost.is-need {
+  animation: tg-need 0.6s ease 2;
+}
+
+.tg-ghost {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 9;
+  will-change: transform;
+  width: 84px;
+  height: 84px;
+  margin: -42px 0 0 -42px;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+}
+
+.tg-ghost svg {
+  width: 72px;
+  height: 72px;
+  overflow: visible;
+}
+
+@media (orientation: landscape) {
+  .tg-body {
+    flex-direction: row;
+  }
+
+  .tg-side {
+    width: 120px;
+    height: auto;
+    flex-direction: column;
+  }
+
+  .tg-goods {
+    grid-template-rows: none;
+    grid-template-columns: repeat(2, 57px);
+    grid-auto-flow: row;
+    justify-content: center;
+  }
+
+  .tg-good {
+    min-width: 0;
+    height: 42px;
+    padding: 0 4px 0 2px;
+    font-size: 20px;
+    gap: 1px;
+  }
+
+  .tg-good svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .tg-goods.is-dense .tg-good {
+    height: 38px;
+    min-width: 0;
+    font-size: 19px;
+  }
+
+  .tg-tray {
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+
+  .tg-piece {
+    width: 116px;
+    height: 96px;
+  }
+}
+
+/* ---------------------------------------------------------------- living layer */
+
+.tg-life {
+  position: absolute;
+  inset: 0;
+}
+
+.tg-life > * {
+  position: absolute;
+  display: block;
+}
+
+.tg-cloud {
+  will-change: transform;
+  animation: tg-drift 160s ease-in-out infinite alternate;
+}
+
+.tg-cloud svg {
+  display: block;
+  overflow: visible;
+}
+
+.tg-glint {
+  height: 2px;
+  border-radius: 50%;
+  opacity: 0.25;
+  animation: tg-glint 5.5s ease-in-out infinite;
+}
+
+.tg-wheel {
+  will-change: transform;
+  animation: tg-spin 14s linear infinite;
+}
+
+.tg-wheel svg {
+  display: block;
+}
+
+.tg-glide,
+.tg-veil,
+.tg-streak,
+.tg-roll {
+  left: 0;
+  width: 100%;
+  will-change: transform;
+  animation: tg-cross 60s linear infinite;
+}
+
+.tg-glide svg,
+.tg-roll svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.tg-veil b {
+  position: absolute;
+  left: -60%;
+  top: 0;
+  width: 60%;
+  height: 100%;
+  display: block;
+}
+
+.tg-streak b {
+  position: absolute;
+  left: -20%;
+  top: 0;
+  height: 3px;
+  border-radius: 3px;
+  display: block;
+}
+
+.tg-roll .tg-spin {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: tg-spin 2.2s linear infinite;
+}
+
+.tg-haze {
+  left: 0;
+  width: 100%;
+}
+
+.tg-rain {
+  inset: 0;
+  overflow: hidden;
+}
+
+.tg-rain svg {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+  animation: tg-rain 1.6s linear infinite;
+  animation-duration: inherit;
+  animation-delay: inherit;
+}
+
+.tg-rain svg + svg {
+  top: -100%;
+}
+
+.tg-flake {
+  top: -12px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fbfaf5;
+  opacity: 0.75;
+  will-change: transform;
+  animation: tg-flake 12s linear infinite;
+}
+
+.tg-fly {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #f6e7a2;
+  box-shadow: 0 0 6px 2px rgba(246, 231, 162, 0.55);
+  opacity: 0.15;
+  animation: tg-fly 5s ease-in-out infinite;
+}
+
+.tg-life.is-still * {
+  animation: none !important;
+}
+
+/* ---------------------------------------------------------------- effects */
+
+.tg-fx-item {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.tg-fx-item > * {
+  position: absolute;
+}
+
+.tg-fxback > .tg-light {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  will-change: transform;
+  transition: transform 1.2s var(--ease, ease), opacity 0.6s ease;
+  animation: tg-breathe 5s ease-in-out infinite;
+}
+
+.tg-fxback > .tg-light.is-off {
+  opacity: 0;
+  animation: none;
+}
+
+.tg-beam {
+  inset: 0;
+  opacity: 0;
+  animation: tg-beam 3.6s ease-out forwards;
+}
+
+.tg-beam svg {
+  display: block;
+}
+
+.tg-beam.is-still {
+  opacity: 0.8;
+  animation: tg-fadeout 2.8s ease-in forwards;
+}
+
+.tg-flight {
+  left: 0;
+  width: 100%;
+  will-change: transform;
+  animation: tg-cross 7s linear forwards;
+}
+
+.tg-flight svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.tg-flap {
+  animation: tg-flap 0.45s ease-in-out infinite alternate;
+  transform-origin: 50% 50%;
+}
+
+.tg-warm {
+  inset: 0;
+  opacity: 0;
+  animation: tg-warm 2.8s ease-in-out forwards;
+}
+
+.tg-warm.is-still {
+  opacity: 0.3;
+  animation: tg-fadeout 2.8s ease-in forwards;
+}
+
+.tg-tap-pips {
+  display: flex;
+  gap: 4px;
+  transform: translate(-50%, -100%);
+  padding: 4px 6px;
+  border-radius: 10px;
+  background: rgba(255, 250, 243, 0.92);
+  box-shadow: 0 2px 0 #cdbba0;
+  animation: tg-pipfade 1.3s ease forwards;
+}
+
+.tg-tap-pips i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 2px solid #5e4632;
+}
+
+.tg-tap-pips i.on {
+  background: #d4a857;
+}
+
+.tg-flyer {
+  position: absolute;
+  z-index: 3;
+  width: 54px;
+  height: 54px;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(255, 250, 243, 0.95);
+  box-shadow: 0 3px 0 #cdbba0;
+  pointer-events: none;
+}
+
+.tg-flyer svg {
+  width: 38px;
+  height: 38px;
+}
+
+.tg-flyer b {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  min-width: 22px;
+  height: 22px;
+  border-radius: 11px;
+  background: #d4a857;
+  color: #5e4632;
+  font-size: 15px;
+  display: grid;
+  place-items: center;
+}
+
+.tg-walker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.tg-walker svg {
+  display: block;
+  overflow: visible;
+}
+
+.tg-z {
+  transform: translate(-50%, 0);
+  color: #fbf4e2;
+  font-size: 22px;
+  animation: tg-z 1.6s ease-out forwards;
+}
+
+.tg-ribbon {
+  position: absolute;
+  z-index: 7;
+  left: 50%;
+  top: calc(env(safe-area-inset-top) + 108px);
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 18px 8px 10px;
+  border-radius: 20px;
+  background: #fffaf3;
+  color: #5e4632;
+  box-shadow: 0 6px 0 #cdbba0, 0 0 0 3px #d4a857;
+  font-size: 24px;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: tg-ribbon 0.5s var(--ease, ease);
+}
+
+.tg-ribbon svg {
+  width: 44px;
+  height: 44px;
+}
+
+/* ---------------------------------------------------------------- cards */
+
+.tg-sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding:
+    calc(env(safe-area-inset-top) + 14px)
+    calc(env(safe-area-inset-right) + 14px)
+    calc(env(safe-area-inset-bottom) + 14px)
+    calc(env(safe-area-inset-left) + 14px);
+  background: rgba(43, 31, 26, 0.26);
+}
+
+.tg-card {
+  position: relative;
+  width: min(700px, 100%);
+  max-height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 28px;
+  background: #f5efe4;
+  color: #5e4632;
+  box-shadow: 0 10px 0 #cdbba0, inset 0 0 0 2px rgba(94, 70, 50, 0.08);
+  animation: tg-rise 0.35s var(--ease, ease);
+  /* Its own layer, so what moves on a card never repaints the ranch under it. */
+  will-change: transform;
+}
+
+.tg-card.is-steady {
+  animation: none;
+}
+
+.tg-card p {
+  margin: 0;
+  font-size: clamp(20px, 2.6vw, 28px);
+  line-height: 1.25;
+  text-align: center;
+}
+
+.tg-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+}
+
+.tg-card-top > svg {
+  width: 48px;
+  height: 48px;
+  flex: none;
+}
+
+.tg-steps {
+  display: flex;
+  gap: 6px;
+}
+
+.tg-steps span {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: #fffaf3;
+  opacity: 0.45;
+  box-shadow: inset 0 0 0 2px rgba(94, 70, 50, 0.12);
+}
+
+.tg-steps span svg {
+  width: 32px;
+  height: 32px;
+}
+
+.tg-steps span.is-done {
+  opacity: 1;
+  background: #eef0e2;
+}
+
+.tg-steps span.is-here {
+  opacity: 1;
+  box-shadow: inset 0 0 0 3px #d4a857;
+}
+
+.tg-day {
+  font-size: 26px;
+  min-width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: #fffaf3;
+}
+
+.tg-replay-mark svg {
+  width: 40px;
+  height: 40px;
+}
+
+.tg-vignette {
+  display: block;
+  width: 100%;
+  height: clamp(120px, 22vh, 200px);
+  border-radius: 20px;
+  box-shadow: inset 0 0 0 3px #5e4632;
+  outline: 3px solid #5e4632;
+  outline-offset: -3px;
+  flex: none;
+}
+
+.tg-card-goals,
+.tg-rewards,
+.tg-costs,
+.tg-toolbox {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.tg-card-goals .tg-goal {
+  width: 80px;
+  height: 80px;
+}
+
+.tg-reward {
+  width: 72px;
+  height: 72px;
+  border-radius: 20px;
+  background: #fffaf3;
+  box-shadow: 0 4px 0 #e6d5b8;
+  display: grid;
+  place-items: center;
+}
+
+.tg-reward.is-badge {
+  border-radius: 50%;
+  box-shadow: 0 4px 0 #bf9650, inset 0 0 0 3px #d4a857;
+}
+
+.tg-reward svg {
+  width: 54px;
+  height: 54px;
+  overflow: visible;
+}
+
+.tg-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.tg-wide {
+  min-width: 110px;
+  height: 84px;
+  padding: 0 18px;
+  border-radius: 24px;
+}
+
+.tg-wide svg {
+  width: 48px;
+  height: 48px;
+}
+
+.tg-wide.tg-go {
+  min-width: 150px;
+  background: #fff3da;
+  box-shadow: 0 6px 0 #bf9650, 0 0 0 3px rgba(212, 168, 87, 0.45);
+}
+
+.tg-wide.tg-go.is-wait {
+  background: #fffaf3;
+  box-shadow: 0 6px 0 #cdbba0;
+  opacity: 0.75;
+}
+
+.tg-animal-art {
+  position: relative;
+  width: 100%;
+  height: clamp(120px, 20vh, 180px);
+  display: grid;
+  place-items: center;
+  border-radius: 20px;
+  background: radial-gradient(ellipse 60% 70% at 50% 60%, #fff6dc, #efe3c8 70%, #e6d5b8);
+}
+
+.tg-animal-art svg {
+  height: 100%;
+  width: auto;
+  overflow: visible;
+}
+
+.tg-heart {
+  position: absolute;
+  right: 22%;
+  top: 12%;
+  width: 44px;
+  height: 44px;
+  animation: tg-rise 0.5s ease;
+}
+
+.tg-heart svg {
+  width: 44px;
+  height: 44px;
+}
+
+.tg-care,
+.tg-tool {
+  width: 92px;
+  height: 92px;
+  border-radius: 24px;
+}
+
+.tg-care svg,
+.tg-tool svg {
+  width: 58px;
+  height: 58px;
+}
+
+.tg-care.is-on {
+  background: #eef0e2;
+  box-shadow: 0 6px 0 #929d7e;
+}
+
+.tg-care.is-on > svg {
+  opacity: 0.6;
+}
+
+.tg-gift {
+  background: #fff3da;
+  box-shadow: 0 6px 0 #bf9650, 0 0 0 4px rgba(212, 168, 87, 0.45);
+  animation: tg-bob 1.8s ease-in-out infinite;
+}
+
+.tg-gift-wait {
+  opacity: 0.45;
+  box-shadow: none;
+  background: transparent;
+  outline: 3px dashed rgba(94, 70, 50, 0.35);
+  outline-offset: -6px;
+}
+
+.tg-arrow {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+}
+
+.tg-arrow svg {
+  width: 40px;
+  height: 40px;
+}
+
+.tg-toolbox {
+  padding: 8px;
+  border-radius: 20px;
+  background: #e6d5b8;
+  box-shadow: inset 0 0 0 3px #c9a77c;
+}
+
+.tg-trade {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.tg-offer {
+  width: 120px;
+  height: 120px;
+  border-radius: 28px;
+  background: #fff3da;
+  box-shadow: 0 6px 0 #bf9650, 0 0 0 4px rgba(212, 168, 87, 0.45);
+}
+
+.tg-offer svg {
+  width: 80px;
+  height: 80px;
+}
+
+.tg-offer-extra {
+  position: absolute;
+  right: -10px;
+  top: -10px;
+  width: 50px;
+  height: 50px;
+}
+
+.tg-offer-extra svg {
+  width: 50px;
+  height: 50px;
+}
+
+/* The wagon */
+
+.tg-level {
+  position: relative;
+  height: 26px;
+  margin: 0 18%;
+  border-radius: 13px;
+  background: #e6d5b8;
+  box-shadow: inset 0 0 0 2px rgba(94, 70, 50, 0.2);
+  flex: none;
+}
+
+.tg-level::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 3px;
+  bottom: 3px;
+  width: 3px;
+  margin-left: -1px;
+  background: rgba(94, 70, 50, 0.35);
+}
+
+.tg-bubble {
+  position: absolute;
+  top: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #93aab7;
+  border: 2px solid #5e4632;
+  transform: translateX(-50%);
+  transition: left 0.3s ease;
+}
+
+.tg-wagon-view {
+  position: relative;
+  height: 210px;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #b3a66e;
+  outline: 3px solid #5e4632;
+  outline-offset: -3px;
+  flex: none;
+}
+
+.tg-wagon-back {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 100%;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.tg-bed {
+  position: absolute;
+  left: 30%;
+  right: 12%;
+  bottom: 62px;
+  height: 118px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  transform-origin: 50% calc(100% + 30px);
+  transition: transform 0.25s ease;
+  will-change: transform;
+}
+
+.tg-wheels {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -58px;
+  width: 100%;
+  height: 60px;
+  pointer-events: none;
+}
+
+.tg-bed::after {
+  content: "";
+  position: absolute;
+  left: -6px;
+  right: -6px;
+  bottom: 0;
+  height: 24px;
+  border-radius: 6px;
+  background:
+    linear-gradient(180deg, rgba(255, 250, 243, 0.45), transparent 46%),
+    repeating-linear-gradient(90deg, #c9a77c 0 18px, #b89168 18px 20px);
+  box-shadow: inset 0 0 0 3px #5e4632, inset 0 2px 0 rgba(255, 250, 243, 0.35);
+  pointer-events: none;
+}
+
+.tg-zone {
+  height: 100%;
+  min-width: 68px;
+  min-height: 68px;
+  border-radius: 12px;
+  background: rgba(255, 250, 243, 0.28);
+  box-shadow: inset 0 0 0 2px rgba(94, 70, 50, 0.25);
+  margin: 0 3px 24px;
+}
+
+.tg-zone:active {
+  transform: none;
+  background: rgba(255, 250, 243, 0.7);
+  box-shadow: inset 0 0 0 2px rgba(94, 70, 50, 0.4);
+}
+
+.tg-loads {
+  position: absolute;
+  inset: 0 0 22px;
+  pointer-events: none;
+}
+
+.tg-load {
+  position: absolute;
+  bottom: 0;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  transition: transform 0.4s ease, opacity 0.4s ease;
+}
+
+.tg-load.is-live {
+  top: 0;
+  left: 0;
+  bottom: auto;
+  width: auto;
+  height: auto;
+  transition: none;
+  transform-origin: 0 0;
+}
+
+.tg-load svg,
+.tg-crate-face svg {
+  width: 100%;
+  height: 100%;
+}
+
+.tg-crate-face {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.tg-crate-face > span {
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  top: 22%;
+  bottom: 28%;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.tg-crate-face > span svg {
+  width: 78%;
+  height: 78%;
+}
+
+.tg-dock {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.tg-cargo {
+  width: 88px;
+  height: 88px;
+  border-radius: 24px;
+}
+
+.tg-cargo svg {
+  width: 56px;
+  height: 56px;
+}
+
+.tg-cargo.is-on,
+.tg-zone.is-on {
+  box-shadow: 0 6px 0 #929d7e, 0 0 0 4px #9db08f;
+}
+
+.tg-cargo.is-placed {
+  opacity: 0.55;
+}
+
+.tg-cargo.is-missing {
+  opacity: 0.4;
+  box-shadow: none;
+  outline: 3px dashed rgba(94, 70, 50, 0.4);
+  outline-offset: -6px;
+}
+
+.tg-trail {
+  position: relative;
+  height: 240px;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 3px #5e4632;
+  flex: none;
+}
+
+.tg-trail .tg-wagon-view {
+  position: absolute;
+  inset: 0;
+  height: auto;
+  outline: none;
+}
+
+.tg-road {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 12px;
+  height: 14px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.tg-road i {
+  position: absolute;
+  left: 0;
+  top: 5px;
+  width: 200%;
+  height: 4px;
+  background: repeating-linear-gradient(90deg, rgba(94, 70, 50, 0.35) 0 22px, transparent 22px 60px);
+  will-change: transform;
+  animation: tg-road 1.4s linear infinite;
+}
+
+.tg-trail.is-stopped .tg-road i,
+.tg-trail.is-still .tg-road i {
+  animation: none;
+}
+
+.tg-trail-line:empty {
+  display: none;
+}
+
+/* The long saw */
+
+.tg-saw {
+  position: relative;
+  height: clamp(210px, 32vh, 280px);
+  border-radius: 20px;
+  background: radial-gradient(ellipse 70% 70% at 50% 60%, #fff6dc, #efe3c8 70%, #e6d5b8);
+  overflow: hidden;
+  flex: none;
+}
+
+.tg-log {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 22px;
+  width: 84%;
+  height: 62%;
+}
+
+.tg-blade {
+  position: absolute;
+  left: 17%;
+  right: 17%;
+  top: calc(20% + var(--cut, 0) * 2.2%);
+  height: 30%;
+  will-change: transform;
+  transition: transform 0.08s linear, top 0.3s ease;
+}
+
+.tg-blade > svg {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: 18%;
+  width: 88%;
+  height: 64%;
+}
+
+.tg-handle {
+  position: absolute;
+  top: 50%;
+  width: 92px;
+  height: 104px;
+  margin-top: -52px;
+  border-radius: 30px;
+  background: #c9a77c;
+  box-shadow: 0 6px 0 #8a6a45, inset 0 0 0 4px #5e4632;
+  display: grid;
+  place-items: center;
+}
+
+.tg-handle svg {
+  width: 40px;
+  height: 64px;
+}
+
+.tg-handle[data-hand="left"] {
+  left: -46px;
+}
+
+.tg-handle[data-hand="right"] {
+  right: -46px;
+}
+
+.tg-handle.is-held {
+  background: #d4a857;
+  box-shadow: 0 2px 0 #8a6a45, inset 0 0 0 4px #5e4632, 0 0 0 6px rgba(255, 243, 218, 0.8);
+}
+
+.tg-handle.is-waiting {
+  animation: tg-call 0.9s ease-in-out infinite;
+}
+
+.tg-strokes {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+}
+
+.tg-strokes i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid #5e4632;
+  background: #fffaf3;
+}
+
+.tg-strokes i.on {
+  background: #d4a857;
+}
+
+.tg-dust-bit {
+  position: absolute;
+  z-index: 7;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: #e6d5b8;
+  pointer-events: none;
+}
+
+/* The almanac and the hatband */
+
+.tg-almanac {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tg-card p.tg-voice-credit {
+  font-size: 14px;
+  line-height: 1.2;
+  opacity: 0.7;
+}
+
+.tg-season {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 20px;
+}
+
+.tg-season-spring { background: rgba(157, 176, 143, 0.28); }
+.tg-season-summer { background: rgba(212, 168, 87, 0.26); }
+.tg-season-fall { background: rgba(201, 138, 106, 0.26); }
+.tg-season-winter { background: rgba(147, 170, 183, 0.3); }
+
+.tg-season-icon {
+  width: 52px;
+  height: 52px;
+  flex: none;
+}
+
+.tg-season-icon svg {
+  width: 52px;
+  height: 52px;
+}
+
+.tg-day-tile {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  border-radius: 20px;
+  display: grid;
+  place-items: center;
+  background: #fffaf3;
+  box-shadow: 0 5px 0 #cdbba0;
+  flex: none;
+}
+
+.tg-day-tile svg {
+  width: 52px;
+  height: 52px;
+  overflow: visible;
+}
+
+.tg-day-tile.is-later {
+  background: rgba(255, 250, 243, 0.4);
+  box-shadow: none;
+}
+
+.tg-day-tile.is-later svg {
+  opacity: 0.25;
+}
+
+.tg-day-tile.is-here {
+  box-shadow: 0 5px 0 #bf9650, 0 0 0 4px #d4a857;
+}
+
+.tg-day-tile.is-playing {
+  box-shadow: 0 5px 0 #929d7e, 0 0 0 4px #9db08f;
+}
+
+.tg-day-tile .tg-tick {
+  right: -8px;
+  top: -8px;
+  width: 30px;
+  height: 30px;
+}
+
+.tg-day-tile .tg-tick svg {
+  width: 30px;
+  height: 30px;
+}
+
+.tg-day-tile .tg-day {
+  position: absolute;
+  right: -8px;
+  bottom: -8px;
+  font-size: 18px;
+  min-width: 32px;
+  height: 32px;
+}
+
+.tg-free-row {
+  display: flex;
+  justify-content: center;
+}
+
+.tg-hero {
+  display: grid;
+  place-items: center;
+  height: 96px;
+}
+
+.tg-hero svg {
+  height: 96px;
+  width: auto;
+}
+
+.tg-badges {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  padding: 4px;
+}
+
+@media (orientation: landscape) {
+  .tg-badges {
+    grid-template-columns: repeat(7, 1fr);
+  }
+}
+
+.tg-badge {
+  min-height: 92px;
+  padding: 6px;
+  border-radius: 20px;
+  background: #fffaf3;
+  box-shadow: 0 5px 0 #d4a857, inset 0 0 0 2px rgba(212, 168, 87, 0.5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: #5e4632;
+}
+
+.tg-badge svg {
+  width: 48px;
+  height: 48px;
+  overflow: visible;
+}
+
+.tg-badge span {
+  font-size: 14px;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.tg-badge.is-empty {
+  background: rgba(255, 250, 243, 0.4);
+  box-shadow: inset 0 0 0 3px rgba(94, 70, 50, 0.12);
+}
+
+/* The evening is not a modal: the bar and the sleepy animals stay tappable around its card. */
+.tg-sheet:has(.tg-card-evening) {
+  align-items: flex-end;
+  background: transparent;
+  pointer-events: none;
+}
+
+.tg-card-evening {
+  width: min(560px, 100%);
+  background: #f5efe4;
+  pointer-events: auto;
+}
+
+.tg[data-phase="evening"] .tg-tray {
+  visibility: hidden;
+}
+
+.tg-card-evening .tg-vignette {
+  height: clamp(96px, 14vh, 130px);
+}
+
+.tg-card-almanac {
+  width: min(760px, 100%);
+}
+
+.tg-card-badges {
+  width: min(840px, 100%);
+}
+
+@media (orientation: portrait) {
+  .tg-card {
+    width: min(700px, 100%);
+  }
+}
+
+@media (max-height: 800px) and (orientation: landscape) {
+  .tg-card {
+    gap: 8px;
+    padding: 12px 16px;
+  }
+
+  .tg-vignette {
+    height: clamp(96px, 19vh, 150px);
+  }
+
+  .tg-card p {
+    font-size: clamp(19px, 2.2vw, 25px);
+  }
+
+  .tg-almanac {
+    gap: 6px;
+  }
+
+  .tg-season {
+    padding: 3px 6px;
+  }
+}
+
+/* ---------------------------------------------------------------- motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .tg *,
+  .tg *::before,
+  .tg *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition: none !important;
+  }
+
+  .tg-life * {
+    animation: none !important;
+  }
+
+  .tg .tg-beam.is-still,
+  .tg .tg-warm.is-still {
+    animation: none !important;
+    opacity: 0.7;
+  }
+
+  .tg-glint {
+    opacity: 0.5;
+  }
+
+  .tg-fly {
+    opacity: 0.6;
+  }
+}
+
+@keyframes tg-drift {
+  from { transform: translateX(-14%); }
+  to { transform: translateX(14%); }
+}
+
+@keyframes tg-glint {
+  0%, 100% { opacity: 0.18; }
+  50% { opacity: 0.8; }
+}
+
+@keyframes tg-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes tg-cross {
+  from { transform: translateX(-12%); }
+  to { transform: translateX(112%); }
+}
+
+@keyframes tg-rain {
+  from { transform: translate(0, 0); }
+  to { transform: translate(-3%, 100%); }
+}
+
+@keyframes tg-flake {
+  from { transform: translate(0, 0); }
+  50% { transform: translate(24px, 50vh); }
+  to { transform: translate(-10px, 100vh); }
+}
+
+@keyframes tg-fly {
+  0%, 100% { opacity: 0.1; }
+  50% { opacity: 0.9; }
+}
+
+@keyframes tg-arrive {
+  0% { transform: translateY(-18px); opacity: 0.15; }
+  68% { transform: translateY(3px); opacity: 1; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+.tg-toy.is-arriving {
+  animation: tg-arrive 0.48s cubic-bezier(0.22, 0.8, 0.28, 1) both;
+}
+
+@keyframes tg-beam {
+  0% { opacity: 0; transform: rotate(-3deg); }
+  30% { opacity: 1; }
+  70% { opacity: 0.85; transform: rotate(0); }
+  100% { opacity: 0; transform: rotate(0); }
+}
+
+@keyframes tg-fadeout {
+  0%, 60% { opacity: 0.8; }
+  100% { opacity: 0; }
+}
+
+@keyframes tg-flap {
+  from { transform: scaleY(1); }
+  to { transform: scaleY(0.45); }
+}
+
+@keyframes tg-warm {
+  0%, 100% { opacity: 0; }
+  40% { opacity: 0.55; }
+}
+
+@keyframes tg-breathe {
+  0%, 100% { opacity: 0.75; }
+  50% { opacity: 1; }
+}
+
+@keyframes tg-hint {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+
+@keyframes tg-call {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.06); opacity: 0.7; }
+}
+
+@keyframes tg-need {
+  0%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-5px); }
+}
+
+@keyframes tg-got {
+  0%, 100% { transform: scale(1); }
+  45% { transform: scale(1.14); }
+}
+
+@keyframes tg-pipfade {
+  0% { opacity: 0; transform: translate(-50%, -80%); }
+  15%, 70% { opacity: 1; transform: translate(-50%, -100%); }
+  100% { opacity: 0; transform: translate(-50%, -110%); }
+}
+
+@keyframes tg-z {
+  from { opacity: 0; transform: translate(-50%, 0); }
+  30% { opacity: 1; }
+  to { opacity: 0; transform: translate(-30%, -40px); }
+}
+
+@keyframes tg-rise {
+  from { transform: translateY(14px); }
+  to { transform: translateY(0); }
+}
+
+@keyframes tg-ribbon {
+  from { opacity: 0; transform: translate(-50%, 12px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+@keyframes tg-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes tg-road {
+  from { transform: translateX(0); }
+  to { transform: translateX(-60px); }
+}

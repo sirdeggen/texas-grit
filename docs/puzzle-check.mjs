@@ -203,8 +203,8 @@ for (const id of PUZZLE_IDS) {
         const five = skyEnd(sky.rotation, 5); const d5 = Math.hypot(five.end[0] - five.polaris[0], five.end[1] - five.polaris[1]);
         const d4 = (() => { const e = skyEnd(sky.rotation, 4); return Math.hypot(e.end[0] - e.polaris[0], e.end[1] - e.polaris[1]); })();
         const d6 = (() => { const e = skyEnd(sky.rotation, 6); return Math.hypot(e.end[0] - e.polaris[0], e.end[1] - e.polaris[1]); })();
-        rows.push(`rot ${sky.rotation}: gap ${five.gap.toFixed(2)} deg, 5 sticks miss by ${d5.toFixed(2)}, 4 by ${d4.toFixed(2)}, 6 by ${d6.toFixed(2)}`);
-        ok(id, d5 <= s.tolerance && d4 > s.tolerance + 1 && d6 > s.tolerance, 'only five sticks land on Polaris');
+        rows.push(`rotation ${sky.rotation}: pointer gap ${five.gap.toFixed(2)} deg; a cord of 5 gaps ends ${d5.toFixed(2)} deg from Polaris, of 4 gaps ${d4.toFixed(2)}, of 6 gaps ${d6.toFixed(2)}`);
+        ok(id, d5 <= s.tolerance && d4 > s.tolerance + 1 && d6 > s.tolerance, 'only a cord of five gaps lands on Polaris');
         // Seen facing north, stars turn counter-clockwise about Polaris. A star with a larger right ascension is later: with the Dipper above the
         // pole it must lie to the RIGHT of Dubhe (the handle trails to the right); below the pole, to the left. Every Dipper star must be well above the horizon.
         const P = Object.fromEntries(Object.keys(STAR).map((k) => [k, skyProject(k, sky.rotation)]));
@@ -212,7 +212,6 @@ for (const id of PUZZLE_IDS) {
         ok(id, Math.min(...alts) > 8, `the whole Dipper is visible (lowest ${Math.min(...alts).toFixed(1)} deg)`);
         const above = P.dubhe[1] > 0;
         if (Math.abs(P.dubhe[0]) < 12) ok(id, above ? P.alkaid[0] > P.dubhe[0] : P.alkaid[0] < P.dubhe[0], 'the handle trails the right way for this hour');
-        rows.push(`  Dipper: ${['dubhe', 'merak', 'phecda', 'megrez', 'alioth', 'mizar', 'alkaid', 'polaris'].map((k) => `${k} (${P[k][0].toFixed(1)}, ${P[k][1].toFixed(1)})`).join(' ')}`);
       }
       count = s.skies.length; note = rows.join('  ;  '); break;
     }

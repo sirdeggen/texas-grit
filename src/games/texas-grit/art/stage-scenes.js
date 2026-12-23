@@ -154,14 +154,18 @@ async function nightSky(spec) {
   stars(P, dw, dh, 0, horizon - 20, 90, { seed: 11, big: 20 });
   const XY = (n) => { const [x, y] = project(n, rot); return [cx + k * x, horizon - k * (LATITUDE + y)]; };
   P.plate((c) => {
-    const dip = DIPPER.map((n) => XY(n)); c.strokeStyle = C.paper; c.globalAlpha = 0.28; c.lineWidth = 2; c.setLineDash([2, 7]); c.beginPath(); [0, 1, 2, 3, 0].forEach((i, n) => (n ? c.lineTo(dip[i][0], dip[i][1]) : c.moveTo(dip[i][0], dip[i][1]))); c.stroke(); c.beginPath(); [3, 4, 5, 6].forEach((i, n) => (n ? c.lineTo(dip[i][0], dip[i][1]) : c.moveTo(dip[i][0], dip[i][1]))); c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
+    const dip = DIPPER.map((n) => XY(n)); const bowl = [0, 1, 2, 3]; const handle = [3, 4, 5, 6]; const trace = (idx, close) => { c.beginPath(); idx.forEach((i, n) => (n ? c.lineTo(dip[i][0], dip[i][1]) : c.moveTo(dip[i][0], dip[i][1]))); if (close) c.closePath(); };
+    // the Big Dipper cut as a pale ribbon with a dark edge, bowl filled a shade lighter, so the pattern reads from across the room
+    c.lineJoin = 'round'; c.lineCap = 'round'; trace(bowl, true); c.fillStyle = 'rgba(154,219,210,.16)'; c.fill(); c.strokeStyle = C.night; c.lineWidth = 9; c.stroke(); trace(handle, false); c.stroke(); c.strokeStyle = C.paper; c.lineWidth = 4; trace(bowl, true); c.stroke(); trace(handle, false); c.stroke();
     for (const n of [...DIPPER, 'kochab']) { const [x, y] = XY(n); const big = n === 'dubhe' || n === 'merak'; c.fillStyle = C.gold; c.fill(starPath(x, y, big ? 13 : 10, big ? 4.5 : 3.6, 8)); }
     const [px, py] = XY('polaris'); c.fillStyle = C.paper; c.fill(starPath(px, py, 12, 4, 8));
     const r = rng(9); c.fillStyle = C.paper; for (const d of decoys()) { const [x, y] = [cx + k * d.x, horizon - k * (LATITUDE + d.y)]; if (y < horizon - 30 && y > 30) c.fill(starPath(x, y, 3 + d.big * 3, 1.4, 4)); } void r;
   }, { speckle: false });
   // ground silhouettes: Deep night with the gate posts, the mesquite and the barn ridge
-  P.plate((c, T) => { c.fillStyle = hr.near; hills(c, T, horizon, 16, dw + 80, { seed: 3 }); c.fillRect(-60, horizon + 6, dw + 120, dh); c.fillStyle = C.deep; c.fillRect(-60, horizon + 24, dw + 120, dh); c.fill(polyPath([[dw * 0.04, horizon + 20], [dw * 0.04, horizon - 120], [dw * 0.07, horizon - 120], [dw * 0.07, horizon + 20]], { amp: 1, seed: 1 })); c.fill(polyPath([[dw * 0.14, horizon + 20], [dw * 0.14, horizon - 118], [dw * 0.17, horizon - 118], [dw * 0.17, horizon + 20]], { amp: 1, seed: 2 })); c.fill(polyPath([[dw * 0.04, horizon - 120], [dw * 0.17, horizon - 120], [dw * 0.17, horizon - 106], [dw * 0.04, horizon - 106]], { amp: 1, seed: 3 })); c.fill(polyPath([[dw * 0.7, horizon + 10], [dw * 0.7, horizon - 50], [dw * 0.84, horizon - 90], [dw * 0.98, horizon - 50], [dw * 0.98, horizon + 10]], { amp: 1.2, seed: 4 })); }, { speckle: false });
+  P.plate((c, T) => { c.fillStyle = hr.near; hills(c, T, horizon, 16, dw + 80, { seed: 3 }); c.fillRect(-60, horizon + 6, dw + 120, dh); c.fillStyle = C.deep; c.fillRect(-60, horizon + 24, dw + 120, dh); // a low fence line along the ridge instead of a block of dark
+    c.fillStyle = C.deep; for (let x = dw * 0.02; x < dw * 0.4; x += 52) c.fillRect(x, horizon - 26, 6, 40); c.fillRect(dw * 0.02, horizon - 20, dw * 0.38, 4); c.fillRect(dw * 0.02, horizon - 5, dw * 0.38, 4); }, { speckle: false });
   mesquite(P, dw * 0.58, horizon + 14, dh * 0.2, { season: 'winter', seed: 6, hour: 'night' });
+  windmill(P, dw * 0.88, horizon + 14, dh * 0.28, { seed: 4, hour: 'night', spin: 0.2 });
   P.plate((c, T) => { T.cut((cg) => { const r = rng(7); for (let i = 0; i < 40; i++) gouge(cg, r() * dw, horizon + 40 + r() * (dh - horizon - 40), 40, 0.02, 2.6, { seed: i }); }); c.fillStyle = C.indigo; }, { speckle: false });
   P.finish(); return { bg: P.cv, over: null, hour: 'night', rot, geoNight: { horizon, k, cx } };
 }

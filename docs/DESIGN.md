@@ -1390,3 +1390,24 @@ Each scene, character state, job, sound and review fix is its own commit with a 
 Check before finishing, from the bible's list: no label touches its frame (measure at every viewport), Audrey about a quarter of the height or more wherever the panel allows (0.26H on puzzle screens, 0.32 on the title, 0.45+ in talk), the same girl everywhere (golden ponytail), no ellipsis in any instruction, the longest line fits every holder, ordinary covering clothes on every child, faces natural, no emoji, no gradient, no beige base, no external request.
 
 ---
+
+## 10. Build status and where the build differs from this design
+
+Written by the engineer who built it. Read this first if you continue the work.
+
+**Done and verified** (`npm test`, `npm run build`, `node sparkle-studio/qa/gate.mjs texas-grit`): title with Begin / Continue / New game (with its question), the story of five chapters and the epilogue with every line of section 2.4, Notice, the job board, all 18 jobs as 13 kinds with a board each (`ui/boards/`), the hint ladder with Biscuit, the done moment, choice cards, the soft pause, the Resting Scene, the Ranch (hours, seasons, Evening Round, tappable things), Ranch Notes, the Grown-ups note, seed scattering, the Print Shop with Brand, save version 3 with migration from versions 1 and 2, the synthesised sounds, icons, manifest, README, `window.__sparkleTest` and `scripts/play.mjs`. Every chapter has been played through with real pointer input by a script at 1024x768 (`drag` for most moves and tap-tap for every third move).
+
+**Flaws found in the design, and what was done**
+- *Audrey's size.* 3.1 says 0.19 H on puzzle screens, 6.6 and 9.8 say 0.26 H, and the Bible says about a quarter. On a puzzle screen the Home button and the instruction plate occupy the top 106 px, so she cannot be taller than `groundTop - 112` (141 px of 768, 0.18 H). `layout()` uses `min(0.26 H, groundTop - plate bottom - 6)`; she is 0.45 H in talk scenes and 0.26 to 0.42 H on rest, ranch and title.
+- *Order of the two skies.* The data file lists rotation 180 first; the prose in 4.2 and the real sky say the Dipper starts low on the right (270) and climbs counter-clockwise to 180. The game shows 270 first (`SKY_ORDER` in `data/sky.js`); the checker does not depend on the order.
+- *Find Button clue words.* The prose of 4.2 and the data file differ. The data file's `clues[].say` is what is shown.
+- *Files.* The 13 rule modules are one file, `rules/index.js`; the 13 boards are grouped in `ui/boards/{rails,bales,levers,ropes,wind,sky,trail}.js`; the ranch things and rooms are in `art/ranch-scene.js`, `art/interiors.js` and `art/props.js`. Section 9.1 lists the finer split; nothing depends on it.
+- *Rules refinements.* The seesaw is done after the plank has stayed level for one second (so a passing balance does not end it). Chapter 3's mid beat is played when Mommy's Chime is opened; chapter 4's choice appears when the third different job of the chapter is opened (stored as `o:<job>` marks in `seen.mid`). The sky job reshows the stars between its two skies after 2.6 seconds. The Resting Scene names the three equal buttons by `data-btn` (`stay`, `next-chapter`, `free`).
+- *Ranch positions.* The table in 5.1 puts several things on top of each other (the well, the mesquite and the shed share one place). `THINGS` in `art/ranch-scene.js` re-places them so that every thing is a clear shape of its own; the table there is the truth.
+- *Controls.* Labels are 15 px in the five-button cluster ("Take back" does not fit in 84 px at 17 px) and wrap to two lines at 64 px on phones. The title's three small buttons are 116 px wide, not 88, so "New game" and "Free play" never touch the frame.
+
+**Known gaps (small)**
+- Sound beds (wind, birds, cicadas) are not implemented; the soundscape has every effect, the motifs and the animal sounds, and the bed gains are tested as constants (`setBed` only records the name).
+- The plate wipe is a 300 ms crossfade, and the hour change is a crossfade, not three printed steps. Reduced motion removes the drifting and swaying loops.
+- The Grown-ups note opens from its button only (no long press).
+- The Print Shop "Print" animation is one roller and a press; the peel is the paper settling.

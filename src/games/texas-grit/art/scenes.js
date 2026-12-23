@@ -25,9 +25,9 @@ function grainCuts(T, x0, y0, x1, y1, n, vertical, seed) { const r = rng(seed); 
 
 /** TITLE ---------------------------------------------------------------------------------------------------------------- */
 export const TITLE_GEOM = {
-  land: { horizon: 492, sun: [512, 492, 84], postsY: [110, 676], postL: [154, 194], postR: [830, 870], bar: [154, 870, 110, 138], sign: [212, 160, 812, 390], mesaL: [0, 380], mesaR: [640, 1024], tree: [102, 645, 384], fieldY: 614 },
-  phone: { horizon: 573, sun: [384, 573, 92], postsY: [150, 922], postL: [160, 196], postR: [574, 610], bar: [160, 610, 150, 178], sign: [186, 204, 584, 420], mesaL: [0, 280], mesaR: [440, 768], tree: [180, 860, 348], fieldY: 800 },
-  port: { horizon: 573, sun: [384, 573, 92], postsY: [150, 922], postL: [88, 128], postR: [640, 680], bar: [88, 680, 150, 178], sign: [104, 202, 664, 432], mesaL: [0, 280], mesaR: [440, 768], tree: [96, 860, 348], fieldY: 800 },
+  land: { horizon: 492, sun: [512, 446, 46], postsY: [110, 676], postL: [154, 194], postR: [830, 870], bar: [154, 870, 110, 138], sign: [212, 160, 812, 390], mesaL: [0, 380], mesaR: [640, 1024], tree: [102, 645, 384], fieldY: 614 },
+  phone: { horizon: 573, sun: [384, 507, 66], postsY: [150, 922], postL: [160, 196], postR: [574, 610], bar: [160, 610, 150, 178], sign: [186, 204, 584, 420], mesaL: [0, 280], mesaR: [440, 768], tree: [180, 860, 348], fieldY: 800 },
+  port: { horizon: 573, sun: [384, 507, 66], postsY: [150, 922], postL: [88, 128], postR: [640, 680], bar: [88, 680, 150, 178], sign: [104, 202, 664, 432], mesaL: [0, 280], mesaR: [440, 768], tree: [96, 860, 348], fieldY: 800 },
 };
 /** A phone is narrow: the picture is cut at the sides, so it gets its own gate and sign inside the visible part. */
 export const titleGeom = (v) => (v.land ? TITLE_GEOM.land : v.W / v.H < 0.62 ? TITLE_GEOM.phone : TITLE_GEOM.port);
@@ -37,7 +37,7 @@ export async function drawTitle(W, H, { dpr = dprNow(), fontReady = true, hour =
   // sky: seven bands over the sky, sun and rays
   const ext = 60; // draw past the design edges so a cover crop never shows paper
   skyBands(P, hour, dw, -ext, hz + 4, 3);
-  sunDisc(P, sx, sy, sr, hour, { half: true, seed: 8 });
+  sunDisc(P, sx, sy, sr, hour, { half: false, seed: 8 });
   // clouds
   cloud(P, dw * 0.2, hz * 0.38, 150, { under: C.mint, seed: 4 }); cloud(P, dw * 0.8, hz * 0.28, 130, { under: C.mint, seed: 9 }); cloud(P, dw * 0.58, hz * 0.14, 90, { under: C.mint, seed: 12 });
   await yieldFrame(schedule);

@@ -130,27 +130,35 @@ function tackleOk({ weight, strength, height, rope }, top, bottom) {
 }
 function tackleSolutions(s) { const out = []; for (let t = 0; t <= s.top; t++) for (let b = 0; b <= s.bottom; b++) if (tackleOk(s, t, b)) out.push(`top${t}+bottom${b}`); return out; }
 
-// ---- wind: a bale makes the two cells behind it calm -----------------------------------------------------------------------
+// ---- wind: a bale makes the two cells behind it calm. `winds` name where the wind comes FROM. -------------------------------------------
 const key = (c, r) => `${c},${r}`;
-function calm(bales, c, r, wind) { const dr = wind === 'N' ? -1 : 1; return bales.has(key(c, r + dr)) || bales.has(key(c, r + 2 * dr)); }
+const UPWIND = { N: [0, -1], S: [0, 1], W: [-1, 0], E: [1, 0] };
+function calm(bales, c, r, wind) { const [dx, dy] = UPWIND[wind]; return bales.has(key(c + dx, r + dy)) || bales.has(key(c + 2 * dx, r + 2 * dy)); }
 function windOk({ animals, winds }, bales) { return animals.every((a) => winds.every((w) => calm(bales, a.c, a.r, w))); }
 function windSolutions(setup) {
   const an = new Set(setup.animals.map((a) => key(a.c, a.r))); const cand = new Set();
-  for (const a of setup.animals) for (const d of [-2, -1, 1, 2]) { const r = a.r + d; if (r >= 0 && r < setup.rows && !an.has(key(a.c, r))) cand.add(key(a.c, r)); }
+  for (const a of setup.animals) for (const w of setup.winds) for (const k of [1, 2]) { const c = a.c + UPWIND[w][0] * k; const r = a.r + UPWIND[w][1] * k; if (c >= 0 && r >= 0 && c < setup.cols && r < setup.rows && !an.has(key(c, r))) cand.add(key(c, r)); }
   const cs = [...cand]; const sols = []; const cur = [];
   const rec = (i) => {
-    if (windOk(setup, new Set(cur))) { sols.push(cur.slice().sort().join(' ')); }
+    if (windOk(setup, new Set(cur))) sols.push(cur.slice().sort().join(' '));
     if (cur.length === setup.bales) return;
     for (let k = i; k < cs.length; k++) { cur.push(cs[k]); rec(k + 1); cur.pop(); }
   };
   rec(0);
-  const sizes = sols.map((s) => s.split(' ').length); const min = Math.min(...sizes);
+  const min = Math.min(...sols.map((s) => s.split(' ').length));
   return { sols, min, atMin: sols.filter((s) => s.split(' ').length === min) };
+}
+// does some bale serve two different animals (in the same or different winds)?
+function sharedBale(setup, bales) {
+  return [...bales].some((b) => { const [bc, br] = b.split(',').map(Number); let served = 0;
+    for (const a of setup.animals) if (setup.winds.some((w) => { const [dx, dy] = UPWIND[w]; return [1, 2].some((k) => a.c + dx * k === bc && a.r + dy * k === br); })) served++;
+    return served >= 2; });
 }
 
 // ---- sky: five stick-lengths from Dubhe along Merak->Dubhe end near Polaris --------------------------------------------------
-const STAR = { dubhe: [11.0621, 61.751], merak: [11.0307, 56.382], polaris: [2.5302, 89.264] };
-function skyProject(name, rotation) { const [h, dec] = STAR[name]; const r = 90 - dec; const phi = ((h * 15 + rotation) * Math.PI) / 180; return [-r * Math.sin(phi), r * Math.cos(phi)]; }
+const STAR = { dubhe: [11.0621, 61.751], merak: [11.0307, 56.382], phecda: [11.8972, 53.695], megrez: [12.2571, 57.033], alioth: [12.9005, 55.96], mizar: [13.3988, 54.925], alkaid: [13.7923, 49.313], polaris: [2.5302, 89.264] };
+export const SKY_STARS = STAR; // right ascension in hours, declination in degrees (J2000)
+function skyProject(name, rotation) { const [h, dec] = STAR[name]; const r = 90 - dec; const phi = ((h * 15 + rotation) * Math.PI) / 180; return [r * Math.sin(phi), r * Math.cos(phi)]; }
 function skyEnd(rotation, n) {
   const D = skyProject('dubhe', rotation); const M = skyProject('merak', rotation); const g = Math.hypot(D[0] - M[0], D[1] - M[1]);
   return { end: [D[0] + (n * (D[0] - M[0])), D[1] + (n * (D[1] - M[1]))], gap: g, polaris: skyProject('polaris', rotation) };
@@ -173,7 +181,9 @@ for (const id of PUZZLE_IDS) {
   switch (p.kind) {
     case 'rails': { const sols = railSolutions(s); count = sols.length; note = sols.join('  ;  '); ok(id, replayRails(s, p.solution), 'stored solution replays'); if (p.d === 3) ok(id, sum(s.rails) === sum(s.gaps), 'rails exactly cover the gaps'); break; }
     case 'bales': { const sols = baleSolutions(s); count = sols.length; note = sols.map((x) => `${x.t} tens + ${x.o} ones (ties ${x.ties})`).join('  ;  '); ok(id, replayBales(s, p.solution), 'stored solution replays'); ok(id, count === 1, 'one regrouping solves it'); break; }
-    case 'recount': { count = 1; note = `true total ${sum(s.stacks) + s.loose}, promised ${s.promised}`; ok(id, replayRecount(s, p.solution), 'stored solution replays'); ok(id, sum(s.stacks) + s.loose < s.promised, 'honest total is less than the promise'); ok(id, s.stacks.filter((x) => x < 10).length === 2, 'two short stacks'); break; }
+    case 'recount': { count = 1; note = `true total ${sum(s.stacks) + s.loose}, promised ${s.promised}`; ok(id, replayRecount(s, p.solution), 'stored solution replays'); ok(id, sum(s.stacks) + s.loose < s.promised, 'honest total is less than the promise'); ok(id, s.stacks.filter((x) => x < 10).length === 2, 'two short stacks');
+      // the other choice: write the promise. Giving that slip is not accepted: Bella counts, the slip comes back, nothing is lost.
+      ok(id, !replayRecount(s, [...p.solution.slice(0, 3), { slip: 60 }, { give: true }]), 'a slip of sixty is not accepted'); ok(id, typeof p.wrongSlip?.say === 'string' && typeof p.wrongSlip?.mend === 'string', 'wrong-slip lines exist'); break; }
     case 'seesaw': { const sols = seesawSolutions(s); count = sols.length; note = `${count} placements; fewest bales ${Math.min(...sols.map((x) => sum([...x].map(Number))))}`; ok(id, replaySeesaw(s, p.solution), 'stored solution replays'); break; }
     case 'lift': { const sols = liftSolutions(s); count = sols.length; note = sols.join('  ;  '); ok(id, liftOk(s, p.solution[0].fulcrum, p.solution.slice(1).map((m) => m.unit)), 'stored solution lifts'); ok(id, new Set(sols.map((x) => x.split(':')[0])).size === 1, 'only one fulcrum works'); break; }
     case 'barrow': { const sols = barrowSolutions(s); count = sols.length; note = `slots (slab,pecans,bale): ${sols.join('  ;  ')}`; const m = Object.fromEntries(p.solution.map((x) => [x.load, x.slot])); ok(id, sols.includes(`${m.slab},${m.pecans},${m.bale}`), 'stored solution lifts'); break; }
@@ -184,7 +194,7 @@ for (const id of PUZZLE_IDS) {
     case 'wind': {
       const w = windSolutions(s); count = w.atMin.length; note = `fewest bales ${w.min} (${w.atMin.length} ways): ${w.atMin.join('  ;  ')}; all ways within ${s.bales} bales: ${w.sols.length}`;
       ok(id, windOk(s, new Set(p.solution.map((m) => key(...m.bale)))), 'stored solution shelters everyone'); ok(id, p.solution.length <= s.bales, 'within the bale budget');
-      if (id === 'two-winds') { ok(id, w.min === s.bales, 'the budget is the minimum'); ok(id, w.atMin.length >= 2, 'more than one solution'); }
+      if (id === 'two-winds') { ok(id, w.min === s.bales, 'the budget is the minimum'); ok(id, w.atMin.length >= 2, 'more than one solution'); ok(id, w.atMin.every((x) => sharedBale(s, new Set(x.split(' ')))), 'every solution shares bales between animals'); }
       break;
     }
     case 'sky': {
@@ -195,6 +205,14 @@ for (const id of PUZZLE_IDS) {
         const d6 = (() => { const e = skyEnd(sky.rotation, 6); return Math.hypot(e.end[0] - e.polaris[0], e.end[1] - e.polaris[1]); })();
         rows.push(`rot ${sky.rotation}: gap ${five.gap.toFixed(2)} deg, 5 sticks miss by ${d5.toFixed(2)}, 4 by ${d4.toFixed(2)}, 6 by ${d6.toFixed(2)}`);
         ok(id, d5 <= s.tolerance && d4 > s.tolerance + 1 && d6 > s.tolerance, 'only five sticks land on Polaris');
+        // Seen facing north, stars turn counter-clockwise about Polaris. A star with a larger right ascension is later: with the Dipper above the
+        // pole it must lie to the RIGHT of Dubhe (the handle trails to the right); below the pole, to the left. Every Dipper star must be well above the horizon.
+        const P = Object.fromEntries(Object.keys(STAR).map((k) => [k, skyProject(k, sky.rotation)]));
+        const alts = ['dubhe', 'merak', 'phecda', 'megrez', 'alioth', 'mizar', 'alkaid'].map((k) => s.latitude + P[k][1]);
+        ok(id, Math.min(...alts) > 8, `the whole Dipper is visible (lowest ${Math.min(...alts).toFixed(1)} deg)`);
+        const above = P.dubhe[1] > 0;
+        if (Math.abs(P.dubhe[0]) < 12) ok(id, above ? P.alkaid[0] > P.dubhe[0] : P.alkaid[0] < P.dubhe[0], 'the handle trails the right way for this hour');
+        rows.push(`  Dipper: ${['dubhe', 'merak', 'phecda', 'megrez', 'alioth', 'mizar', 'alkaid', 'polaris'].map((k) => `${k} (${P[k][0].toFixed(1)}, ${P[k][1].toFixed(1)})`).join(' ')}`);
       }
       count = s.skies.length; note = rows.join('  ;  '); break;
     }
@@ -205,6 +223,9 @@ for (const id of PUZZLE_IDS) {
       const wrong = [];
       for (let t = 1; t <= 3; t++) { const e = followClues(s, dirs.map((d) => rotateDir(d, t))); wrong.push(e.join(',')); ok(id, !(e[0] === end[0] && e[1] === end[1]), `a slate turned ${t} gives a different cell`); }
       ok(id, (s.startTurn + p.solution[0].turn) % 4 === 0, 'the stored turn aligns north');
+      // every clue stops at the landmark it names (or the first blocker is that landmark)
+      let at = s.start; s.clues.forEach((cl, i) => { const to = walk(s.grid, at, cl.go); const nc = to[0] + DIR[cl.go][0]; const nr = to[1] + DIR[cl.go][1]; const hit = s.grid[nr]?.[nc]; ok(id, hit === cl.stop, `clue ${i + 1} stops at ${cl.stop} but meets ${hit}`); ok(id, to[0] !== at[0] || to[1] !== at[1], `clue ${i + 1} moves`); at = to; });
+      ok(id, Object.keys(s.legend).every((k) => k === '.' || s.grid.join('').includes(k)), 'legend matches the grid');
       note = `answer ${end}; ignoring the turn gives ${wrong.join(' / ')}`; break;
     }
     default: fail(id, `unknown kind ${p.kind}`);

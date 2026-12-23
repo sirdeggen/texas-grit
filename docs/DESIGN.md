@@ -298,7 +298,28 @@ The epilogue ends on the Resting Scene of the finished ranch with **Stay and loo
 Each job has `intro` (spoken when the board opens), `look` (hint 1), `step` (hint 2), `done` (said when it is solved), `fact` (the Ranch Note she earns) and for The True Count `wrongSlip` (`say`, `mend`).
 They are in the data file, one place, and are listed here only so that the words can be read together:
 
-JOBLINES
+| job | intro | look (hint 1) | step (hint 2) | done | Ranch Note (fact) |
+|---|---|---|---|---|---|
+| first-rail | "The gap is four feet wide. Which rail fits exactly?" | "Count the notches in the gap, then in each rail." | "One rail has exactly four notches. Try the middle one." | "Four feet, four feet. The rail fits." | "A foot is twelve inches. A yard is three feet." |
+| two-rails | "No rail is seven feet. Use two rails together." | "Two rails end to end can make seven feet." | "Try the five foot rail. How much gap is left?" | "Two rails, seven feet. The gap is closed." | "Ranchers measure horses in hands. One hand is four inches." |
+| two-gaps | "Two gaps: seven feet, and three yards. Use every rail." | "A yard is three feet. Three yards is nine feet." | "Start with the seven foot gap. Which two rails make seven?" | "Both gaps are closed. Not one rail was left over." | "The King Ranch in Texas covers more land than Rhode Island." |
+| ten-and-ones | "Bella wants thirty-four bales. A tied stack holds ten." | "Tens first. How many stacks of ten fit in thirty-four?" | "Three stacks make thirty. Then add four loose bales." | "Thirty-four bales. Three tens and four ones." | "Hay is cut in summer, dried in the sun, then baled." |
+| tie-a-ten | "Forty-seven bales, but only three tied stacks. Tie more." | "Ten loose bales can be tied into one stack." | "Four tens and seven ones make forty-seven. Tie one more ten." | "Four tens and seven ones. The wagon is just right." | "Ten ones make one ten. Ten tens make one hundred." |
+| true-count | "Count every stack. Then write what is true on the slip." | "A stack of ten fills the whole tray. Check each one." | "Some stacks look short. Untie one and count." | "Fifty-nine, written true. Bella can count on you." | "A tally counts in fives: four lines and one across." |
+| seesaw | "Pearl weighs as much as four bales. Make the seesaw level." | "A bale far from the middle pulls down harder." | "Put three bales on the far end. Then add more." | "Level. Pearl and the bales balance." | "A seesaw is a lever. The middle point is the fulcrum." |
+| boulder | "The boulder must rise to slide a log under. Use the plank." | "Move the rock under the plank. Watch where the boulder goes." | "Too close, it lifts too little. Too far, it will not lift." | "The boulder rose. The log rolled under." | "A long lever lets a small weight lift a big one." |
+| barrow | "Audrey can lift two bales' worth. Load the barrow so it rises." | "Heavy things ride close to the wheel." | "Put the slab right by the wheel." | "The barrow lifts. Heavy by the wheel is easy." | "A wheelbarrow is a lever with the wheel as its fulcrum." |
+| chime | "Mommy's chime fell. Hang each charm so every rod is level." | "Start at the bottom rod. Light charm far, heavy charm near." | "The heaviest charm hangs on the top rod, alone." | "Level, and singing. Mommy's chime hangs again." | "A mobile hangs level when each side balances its pivot." |
+| up-and-over | "Lift the bales into the loft. Hang the wheel above each one." | "The wheel goes right above the bale." | "Hang the wheel on the hook over the first bale." | "Pull down, and the bale goes up." | "A pulley wheel changes the way a rope pulls." |
+| windlass | "The full bucket is heavy. Choose a drum and a crank." | "A long crank turns easier. A thin drum helps, too." | "Try the thinnest drum with a crank of four." | "The bucket rose. A long crank does the hard work." | "A wheel and axle turns a small push into a big pull." |
+| half-the-weight | "The beam is heavy. Audrey can only pull three. Add wheels." | "A wheel on the beam shares the load between two ropes." | "Hang one wheel on the beam. Another on the top." | "Two ropes share the beam. It rose." | "Two ropes share a load. Each rope holds half." |
+| the-long-rope | "A heavy beam, a short rope. Choose how many wheels." | "More ropes share more weight, but they need more rope." | "Try two wheels on the beam and two above." | "Four ropes, and just enough rope. The beam is up." | "Four ropes share a load, but you pull four times the rope." |
+| windbreak | "A cold wind blows from the north. Shelter everyone with bales." | "A bale blocks the wind. The calm is behind it." | "Put a bale north of Pearl and Pickle." | "Calm behind the bales. Everyone is out of the wind." | "A norther is a cold north wind. It can drop the heat fast." |
+| polaris | "Find the North Star. Measure from the two pointer stars." | "Two bright pointer stars point at the North Star." | "Lay the cord between the pointers. Then keep going the same way." | "There it is. The North Star stays in the north." | "The North Star hardly moves. Everything else turns around it." |
+| find-button | "Turn the map so north is north. Then follow the hoofprints." | "The slate's north arrow should point at the North Star." | "Gate, then east. Walk until something stops you." | "Button! She is cold, and so glad to see you." | "In Texas the North Star sits low: about thirty degrees up." |
+| two-winds | "Tonight the wind swings: west, then north. Shelter all five." | "A bale shields two spots behind it. In each wind." | "One bale can shelter two animals, one in each wind." | "Safe in every wind. Six bales, no more." | "South wind brings warm, wet air. North wind brings cold, dry air." |
+
+`wrongSlip` (The True Count): say "Bella counts: fifty-nine. The slip says {slip}." (number words filled in, for example "Bella counts: fifty-nine. The slip says sixty-two."), then "Write what is true on the slip."
 
 ### 2.6 Feedback lines (what the material says, never "wrong")
 
@@ -458,5 +479,384 @@ A **choice card** is a scene with the prompt plate and two big picture buttons (
 ### 3.9 Text rules
 
 Story and instruction text is Andika 26 px (never below 24 px), body weight 600; labels on buttons and chips 17 px Andika 700 (never below 15 px); numbers on pieces 28 px Andika 700; Rye is for titles, chapter names and big numerals only (a Rye numeral is always at least 40 px). Every text holder is measured with the longest line of its set at every test viewport (section 9.4) and grows before the type shrinks. No ellipsis, no clipping, no text over art without a plate.
+
+---
+
+## 4. The puzzles
+
+### 4.0 How the jobs are built
+
+**18 jobs in 14 kinds**, all data in `puzzle-data.mjs`. A job has `chapter`, `d` (difficulty 1-10), `kind`, `setup`, a stored `solution` (moves in the kind's vocabulary) and the line fields of 2.5.
+`node docs/puzzle-check.mjs` proves each job solvable by exhaustive search, counts the solutions, replays the stored solution, and checks the decoys (a wrong hook, a wrong star, an unturned map, a slip of 60 or 62, a cord of four or six gaps). It must pass in `npm test` (section 9.5).
+
+**Rules of weight.** Balance jobs (seesaw, chime) are **exactly level** when the torques are equal. Lift jobs use the inclusive rule "she can lift up to her strength" (barrow, windlass, tackle: the load she must pull is *at most* her strength), except the Boulder, where a lever that is merely balanced does not lift, so the effort must be **more** than the load.
+The painted strength line on every spring scale is the rule: needle at or below the line means it moves. The stored solutions for windlass and tackle sit exactly on the line on purpose: the needle rests on the line and shows it.
+**No friction, and no weight of planks and ropes.** Say so only in the Grown-ups note.
+
+Work space per kind, with the gestures a play script uses. Refs are the ids `__sparkleTest.point(ref)` understands (section 9.6). "L" is the landscape arrangement, "P" portrait.
+
+| Kind | Work space | L arrangement | P arrangement | Refs and gestures |
+|---|---|---|---|---|
+| rails | 1000x360 | gaps along the top row (posts, daylight), the measuring stick above each gap, rails in a tray row below | each gap on its own row, tray row of two lines | drag `rail:<len>` to `gap:<i>`; drag out `placed:<len>` to `tray` |
+| bales | 1000x380 | barn pile at the left, wagon bed with numbered slot notches in the middle, live count plate and need plate at the right, twine reel below the pile | pile and reel on the top row, wagon bed below, plates under it | drag `barn:ten` / `barn:one` to `wagon`; drag `tool:twine` to `barn:ones`; drag out `loaded:<i>` to `barn` |
+| recount | 1000x420 | wagon with six tied stacks (left), the counting board (two rows of ten holes) in the middle, the slip with two numeral slots and the tile rack at the right, Bella at the far right | wagon on top, board in the middle, slip and rack below, Bella beside the slip | drag `stack:<i>` to `board`; drag `tool:twine` to `row:<1 or 2>` (ties a full row); drag `tile:<digit>` to `slot:tens` / `slot:ones`; press `give` |
+| seesaw | 1000x360 | plank on a rock, notches 4..1 each side, Pearl at left notch 4, the six bales in a tray below | same, plank scaled | drag `bale:<k>` to `notch:<p>` |
+| lift | 1000x380 | long plank, boulder at the left end, rock (the fulcrum) on a rail beneath the plank with notches 1..7, effort tray (Audrey and three bales) below, a painted lift mark behind the boulder | same, plank scaled to the width, tray under it | drag `rock` to `fulcrum:<f>`; drag `unit:<k>` to `notch:<p>` |
+| barrow | 1000x360 | the barrow from the side, wheel at the left, bed notches 1..5 numbered from the wheel, handles at the right, Audrey at the handles, the spring scale at the top right, loads in a tray | barrow across the top, scale under the handles, tray below | drag `load:<id>` to `slot:<n>` |
+| chime | 1000x440 | porch eave hook, three rods hanging one below the next, charms in a tray at the right | rods at the top, tray beneath | drag `charm:<w>` to `hook:<rod>.<left or right>`; drag `string:<rod>` to `notch:<n>` |
+| hoist | 1000x420 | barn wall with the loft door at the top, a beam with hooks 1..5, two bales on the ground beneath hooks 2 and 4, the wheel in a tray, Audrey on the right holding the rope | same, wall scaled | drag `wheel` to `hook:<n>`; drag `rope` down to `ground` (repeat until the bale is up) |
+| windlass | 1000x380 | well house at the left with the drum on its axle; drums (3) and cranks (4) on a shelf at the right; the handle's spring scale | well on top, shelf below | drag `drum:<r>` and `crank:<c>` to `axle`; press `turn` (or drag `handle` in a circle) |
+| tackle | 1000x440 | top bar with hook slots, the beam hanging below with slots, painted height mark on the wall, the rope coil on the ground at the right with the spring scale, wheels in a tray | same, scaled | drag `wheel` to `top:<i>` or `bottom:<i>`; drag `rope` down to `ground` (repeat) |
+| wind | cols x rows cells of 88 plus a tray | the pasture grid at the left, vane and bale tray at the right | grid on top, tray under | drag `bale` to `cell:<c>,<r>`; drag out `placed:<c>,<r>` to `tray` |
+| sky | the whole stage | the northern sky fills the stage above a silhouette horizon; the knotted cord's tray at the bottom left | same, stage taller | drag `pin:head` to `star:<name>`; drag `pin:tail` to `star:<name>` |
+| trail | the whole stage | sky strip with Polaris at the top, slate at the right (a 560 px square), clue board at the left | sky strip on top, slate in the middle, clues below | press `turn-left` / `turn-right`; tap `cell:<c>,<r>` |
+
+Kinds that act on their own as soon as the rig is right: rails, bales, seesaw, lift, barrow, chime, wind, sky, trail's answer tap. Kinds with one action she must do herself: hoist (**Pull**: dragging the rope), windlass (**Turn**), tackle (**Pull**), recount (**Give to Bella**). The play script and Show me treat these as the last move.
+
+### 4.1 Verified summary (output of `node docs/puzzle-check.mjs --table`)
+
+| id | chapter | d | kind | solutions | note |
+|---|---|---|---|---|---|
+| first-rail | 1 | 1 | rails | 1 | 4 |
+| two-rails | 1 | 2 | rails | 2 | 3+4  ;  2+5 |
+| two-gaps | 1 | 3 | rails | 3 | 1+2+4 | 3+6  ;  1+6 | 2+3+4  ;  3+4 | 1+2+6 |
+| ten-and-ones | 2 | 2 | bales | 1 | 3 tens + 4 ones (ties 0) |
+| tie-a-ten | 2 | 4 | bales | 1 | 4 tens + 7 ones (ties 1) |
+| true-count | 2 | 5 | recount | 1 | true total 59, promised 60 |
+| seesaw | 3 | 3 | seesaw | 11 | 11 placements; fewest bales 5 |
+| boulder | 3 | 5 | lift | 2 | f2:7,7,8,8  ;  f2:6,7,8,8 |
+| barrow | 3 | 6 | barrow | 3 | slots (slab,pecans,bale): 1,2,3  ;  1,2,4  ;  1,3,2 |
+| chime | 3 | 7 | chime | 2 | top.right=6 mid.left=3 low=1|2 pivots 3/3/4  ;  top.right=6 mid.left=3 low=2|1 pivots 3/3/2 |
+| up-and-over | 4 | 4 | hoist | 2 | wheel over each bale, either order |
+| windlass | 4 | 5 | windlass | 2 | drum1+crank4  ;  drum1+crank6 |
+| half-the-weight | 4 | 6 | tackle | 3 | top1+bottom1  ;  top2+bottom1  ;  top2+bottom2 |
+| the-long-rope | 4 | 8 | tackle | 2 | top2+bottom2  ;  top3+bottom2 |
+| windbreak | 5 | 5 | wind | 2 | fewest bales 2 (2 ways): 1,0 4,1  ;  1,0 4,0; all ways within 3 bales: 3 |
+| polaris | 5 | 7 | sky | 2 | rot 180: gap 5.37 deg, 5 sticks miss by 2.71, 4 by 7.42, 6 by 4.16  ;    Dipper: dubhe (-6.9, 27.4) merak (-8.4, 32.5) phecda (-1.0, 36.3) megrez (2.2, 32.9) alioth (8.0, 33.1) mizar (12.6, 32.7) alkaid (18.4, 36.3) polaris (-0.5, -0.6)  ;  rot 270: gap 5.37 deg, 5 sticks miss by 2.71, 4 by 7.42, 6 by 4.16  ;    Dipper: dubhe (27.4, 6.9) merak (32.5, 8.4) phecda (36.3, 1.0) megrez (32.9, -2.2) alioth (33.1, -8.0) mizar (32.7, -12.6) alkaid (36.3, -18.4) polaris (-0.6, 0.5) |
+| find-button | 5 | 9 | trail | 1 | answer 2,4; ignoring the turn gives 7,2 / 7,2 / 7,4 |
+| two-winds | 5 | 10 | wind | 4 | fewest bales 6 (4 ways): 1,4 2,2 4,1 4,4 5,2 6,0  ;  1,4 2,2 3,4 4,1 5,2 6,0  ;  0,4 2,2 4,1 4,4 5,2 6,0  ;  0,4 2,2 3,4 4,1 5,2 6,0; all ways within 6 bales: 4 |
+
+"solutions" counts distinct final arrangements (for `wind` the arrangements with the fewest bales; `polaris` is the number of skies).
+Difficulty goes up inside every chapter and across the game: 1, 2, 3 | 2, 4, 5 | 3, 5, 6, 7 | 4, 5, 6, 8 | 5, 7, 9, 10.
+
+### 4.2 The jobs
+
+#### Chapter 1: The Gap (spring, dawn, mist)
+
+##### `first-rail`, "First Rail", difficulty 1, kind `rails`
+
+**The one new idea.** Measure with a stick: a gap and a rail have the same number of notches when they fit.
+
+**What it looks like and how it behaves.** Three planks lie in the tray, marked with 2, 4 and 6 notches. The gap is a slot four notches wide between two cedar posts, with turquoise daylight through it and the measuring stick laid beside it, numbered 1 to 4. Pearl stands on the far side with her head through, and tilts it when a rail lands. This is the very first thing she does: compare by laying the rail against the gap. Wrong rails are simply refused by the posts.
+
+**Verified.** 1 (rails ways).
+
+**Exact data**
+
+```js
+setup: {"gaps":[4],"rails":[2,4,6],"yardMarks":false}
+solution: [{"place":4,"gap":0}]
+```
+
+**Appears on the ranch:** `fence-gate` (section 5.1). **Words:** see 2.5.
+
+##### `two-rails`, "Two Rails", difficulty 2, kind `rails`
+
+**The one new idea.** No single rail fits: two lengths end to end add up to the gap.
+
+**What it looks like and how it behaves.** Five planks (2, 3, 4, 5, 6). The gap is seven notches. No single plank has seven notches. After one rail is in, the remaining daylight is a notched strip: she can hold a rail up to it to compare. Two solutions (3+4 and 2+5) show that the same length can be made in different ways.
+
+**Verified.** 2 (rails ways).
+
+**Exact data**
+
+```js
+setup: {"gaps":[7],"rails":[2,3,4,5,6],"yardMarks":false}
+solution: [{"place":3,"gap":0},{"place":4,"gap":0}]
+```
+
+**Appears on the ranch:** `fence-oak` (section 5.1). **Words:** see 2.5.
+
+##### `two-gaps`, "Two Gaps", difficulty 3, kind `rails`
+
+**The one new idea.** Share one set of rails between two gaps, and read a yard as three feet.
+
+**What it looks like and how it behaves.** Two gaps in one row: the left is two yards and a foot (the stick shows two heavy yard notches then one more foot notch), the right is three yards (three heavy notches). The five rails (1, 2, 3, 4, 6) add up to exactly both gaps, so all must be used. Three arrangements exist. The yard notches are labelled "1 yard", "2 yards", "3 yards" under the foot numbers. Tapping a yard notch says "A yard is three feet."
+
+**Verified.** 3 (rails ways).
+
+**Exact data**
+
+```js
+setup: {"gaps":[7,9],"rails":[1,2,3,4,6],"yardMarks":true}
+solution: [{"place":3,"gap":0},{"place":4,"gap":0},{"place":1,"gap":1},{"place":2,"gap":1},{"place":6,"gap":1}]
+```
+
+**Appears on the ranch:** `fence-creek` (section 5.1). **Words:** see 2.5.
+
+#### Chapter 2: Bales for Bella (summer, noon, heat)
+
+##### `ten-and-ones`, "Tens and Ones", difficulty 2, kind `bales`
+
+**The one new idea.** A tied stack is ten. Count the tens first, then the ones.
+
+**What it looks like and how it behaves.** A barn pile (five tied stacks of ten, nine loose bales) and a wagon bed with seven numbered notches. The need plate says 34 in Rye 56 px. The live plate counts what is on the wagon (for example 24). Tied stacks are two rows of five bales with a twine band and a tag "10"; loose bales carry "1". With seven notches only three stacks and four singles fit, so the tens must be used.
+
+**Verified.** 1 (bales ways).
+
+**Exact data**
+
+```js
+setup: {"tens":5,"ones":9,"need":34,"slots":7,"tie":false}
+solution: [{"load":"ten"},{"load":"ten"},{"load":"ten"},{"load":"one"},{"load":"one"},{"load":"one"},{"load":"one"}]
+```
+
+**Appears on the ranch:** `hay-shed` (section 5.1). **Words:** see 2.5.
+
+##### `tie-a-ten`, "Tie a Ten", difficulty 4, kind `bales`
+
+**The one new idea.** Ten loose bales can be tied into one stack, so the wagon bed has room.
+
+**What it looks like and how it behaves.** The pile now has three stacks and 25 loose bales; eleven notches; the need plate says 47. The twine reel is on the table: dragged to the loose pile it ties the nearest ten loose bales into a stack (a 1 second animation with a loop of twine and a tag "10" tied on). Forty-seven needs four tens and seven ones: 11 notches exactly, so one new ten must be tied.
+
+**Verified.** 1 (bales ways).
+
+**Exact data**
+
+```js
+setup: {"tens":3,"ones":25,"need":47,"slots":11,"tie":true}
+solution: [{"tie":1},{"load":"ten"},{"load":"ten"},{"load":"ten"},{"load":"ten"},{"load":"one"},{"load":"one"},{"load":"one"},{"load":"one"},{"load":"one"},{"load":"one"},{"load":"one"}]
+```
+
+**Appears on the ranch:** `hay-stack` (section 5.1). **Words:** see 2.5.
+
+##### `true-count`, "The True Count", difficulty 5, kind `recount`
+
+**The one new idea.** Count, do not assume: untie and count each stack, then write the true number on the slip, even though it is less than the promise.
+
+**What it looks like and how it behaves.** On the wagon stand six tied stacks, two of them a little short (8 and 9), and two loose bales lie beside. Bella waits with a slip: two empty numeral slots, tens and ones, and a rack of tiles 0 to 9. A counting board (two rows of ten round holes) stands beside. Dragging a stack to the board snips the twine and the bales jump into the holes one by one, counted aloud (a click each if the voice is off); a short stack leaves **empty holes**. Anything may be counted, retied (twine on a full row) or left. When the slip has two digits, **Give to Bella** is pressed. If the slip equals the true total (59) Bella counts along and accepts. If it does not (60, from the promise, or 62, from six full tens) she counts aloud, says the true number (`wrongSlip.say`, with the number words filled in), and the slip comes back: the mend is writing what is true. Counting every stack is the thinking in this job; nobody is told which stack is short.
+
+**Verified.** 1 (recount ways).
+
+**Exact data**
+
+```js
+setup: {"stacks":[10,10,8,10,9,10],"loose":2,"promised":60}
+solution: [{"untie":2},{"untie":4},{"tie":1},{"slip":59},{"give":true}]
+```
+
+**Appears on the ranch:** `true-slip` (section 5.1). **Words:** see 2.5.
+
+#### Chapter 3: The Long Board (fall, golden, clear)
+
+##### `seesaw`, "Seesaw", difficulty 3, kind `seesaw`
+
+**The one new idea.** A weight far from the middle pulls down harder than the same weight near it.
+
+**What it looks like and how it behaves.** A plank on a rock, notches 1 to 4 on each side numbered outward from the middle. Pearl (a goat, weight four bales: she carries four small bale icons on her blanket) sits at the left notch 4. Six bales wait in the tray; a notch holds up to three, stacked. The plank tilts with the torque (spring, 90/12) and shows a tilt arrow; at exact balance it snaps flat with a carved check and, held for one second, the job is done. Eleven arrangements work (fewest: five bales).
+
+**Verified.** 11 (seesaw ways).
+
+**Exact data**
+
+```js
+setup: {"positions":[-4,-3,-2,-1,1,2,3,4],"fulcrum":0,"fixed":[{"id":"pearl","w":4,"pos":-4}],"bales":6,"maxPerNotch":3}
+solution: [{"bale":4},{"bale":4},{"bale":4},{"bale":2},{"bale":2}]
+```
+
+**Appears on the ranch:** `seesaw` (section 5.1). **Words:** see 2.5.
+
+##### `boulder`, "The Boulder", difficulty 5, kind `lift`
+
+**The one new idea.** Move the fulcrum: close to the load lifts it little, far from the load needs more push.
+
+**What it looks like and how it behaves.** A long plank (nine notches, 0 to 8) with the boulder (weight ten, drawn with the number on a tag) on its left end. The fulcrum rock sits on a rail beneath the plank and can be dragged to notch 1 to 7. Effort: Audrey (weight one) and three bales, two to a notch at most, placed on the notches to the right of the rock. A painted lift mark stands on the wall behind the boulder at one notch height: when the boulder rises above it, the roller log rolls under it. Too close to the boulder and the boulder only rises a little; too far and the plank will not move. Only the rock at notch 2 works; two ways to place the four weights.
+
+**Verified.** 2 (lift ways).
+
+**Exact data**
+
+```js
+setup: {"len":8,"load":{"w":10,"pos":0},"units":4,"maxPerNotch":2,"fulcrums":[1,2,3,4,5,6,7],"drop":3,"rise":1}
+solution: [{"fulcrum":2},{"unit":8},{"unit":8},{"unit":7},{"unit":7}]
+```
+
+**Appears on the ranch:** `cornerstone` (section 5.1). **Words:** see 2.5.
+
+##### `barrow`, "Barrow Load", difficulty 6, kind `barrow`
+
+**The one new idea.** In a wheelbarrow the wheel is the fulcrum: heavy loads close to it are easy to lift.
+
+**What it looks like and how it behaves.** A wheelbarrow in side view, wheel at the left; its bed has five numbered slots counted from the wheel; the handles are six notches from the wheel. Three loads wait: a stone slab (4, four bale icons on its tag), a pecan sack (2), a hay bale (1). A spring scale at the handles shows the force needed (a needle on a carved dial 0 to 6) with a painted line at 2: Audrey's strength. Under the line the handles rise and Audrey lifts it; above the line they stay down. Three ways work.
+
+**Verified.** 3 (barrow ways).
+
+**Exact data**
+
+```js
+setup: {"handle":6,"slots":[1,2,3,4,5],"loads":[{"id":"slab","w":4},{"id":"pecans","w":2},{"id":"bale","w":1}],"strength":2}
+solution: [{"slot":1,"load":"slab"},{"slot":2,"load":"pecans"},{"slot":3,"load":"bale"}]
+```
+
+**Appears on the ranch:** `pecan-sacks` (section 5.1). **Words:** see 2.5.
+
+##### `chime`, "Mommy's Chime", difficulty 7, kind `chime`
+
+**The one new idea.** A hanging mobile is a lever on a string: light far, heavy near, one rod at a time.
+
+**What it looks like and how it behaves.** Mommy's iron chime in pieces: three rods (each with notches 0 to 6) hang one below the next from the porch eave hook, plus four charms (a star 1, a moon 2, a bell 3, a sun 6; the weight is carved as dots on each). Each rod hangs from a string loop she slides along the notches (1 to 5); each rod tilts with the weights hanging from it, including whole rods below it, and flattens with a small "ting" when exactly level. When all three are level the chime shimmers and sings the chapter motif. The top rod holds the sun alone on one side. Two mirror-image ways work.
+
+**Verified.** 2 (chime ways).
+
+**Exact data**
+
+```js
+setup: {"rodLen":6,"charms":[1,2,3,6],"tree":{"top":{"left":"mid","right":"charm"},"mid":{"left":"charm","right":"low"},"low":{"left":"charm","right":"charm"}}}
+solution: [{"hang":6,"at":"top.right"},{"hang":3,"at":"mid.left"},{"hang":1,"at":"low.left"},{"hang":2,"at":"low.right"},{"pivot":"low","at":4},{"pivot":"mid","at":3},{"pivot":"top","at":3}]
+```
+
+**Appears on the ranch:** `chime` (section 5.1). **Words:** see 2.5.
+
+#### Chapter 4: Ropes and Wheels (winter, morning, frost)
+
+##### `up-and-over`, "Up and Over", difficulty 4, kind `hoist`
+
+**The one new idea.** A fixed pulley wheel does not make the load lighter. It turns a pull down into a lift up.
+
+**What it looks like and how it behaves.** The barn wall, the loft door open at the top, a beam above the yard with five hooks numbered 1 to 5, two bales on the ground below hooks 2 and 4, a rope tied to each, Audrey at the right end holding the rope ends. One pulley wheel sits in the tray. Hung on the hook above the bale, the rope runs bale-wheel-hand and a downward pull lifts the bale straight up into the loft. Hung on any other hook the bale hangs slanted, swings and thumps the wall. Pulling is dragging the rope down, as many times as needed. Two bales, one wheel: she moves it.
+
+**Verified.** 2 (hoist ways).
+
+**Exact data**
+
+```js
+setup: {"hooks":5,"loads":[{"id":"bale-a","x":2},{"id":"bale-b","x":4}],"wheels":1}
+solution: [{"wheel":2},{"pull":"bale-a"},{"wheel":4},{"pull":"bale-b"}]
+```
+
+**Appears on the ranch:** `hoist` (section 5.1). **Words:** see 2.5.
+
+##### `windlass`, "The Windlass", difficulty 5, kind `windlass`
+
+**The one new idea.** A wheel and axle: the longer the crank compared with the drum, the easier the turn.
+
+**What it looks like and how it behaves.** The well house: a barrel-shaped drum on an axle, a crank, a rope, and the full bucket (weight 8, a number on its tag) at the bottom of the shaft. On a shelf lie three drums (thin 1, medium 2, fat 3) and four cranks with 2, 3, 4 and 6 notches. A spring scale hangs from the crank handle with a painted line at 2. Drum and crank are dragged to the axle. The Turn button (84 px) turns the crank once per press-and-hold; dragging the handle in a circle also works. If the scale needle is at or under the line the crank turns and the bucket rises (one turn lifts 6 notches of rope per notch of drum); above it the crank sticks. Drum 1 with crank 4 or 6 works; the shelf is the lesson.
+
+**Verified.** 2 (windlass ways).
+
+**Exact data**
+
+```js
+setup: {"weight":8,"strength":2,"drums":[1,2,3],"cranks":[2,3,4,6]}
+solution: [{"drum":1},{"crank":4},{"turn":true}]
+```
+
+**Appears on the ranch:** `well` (section 5.1). **Words:** see 2.5.
+
+##### `half-the-weight`, "Half the Weight", difficulty 6, kind `tackle`
+
+**The one new idea.** A wheel on the load makes two ropes share it. Each rope holds half.
+
+**What it looks like and how it behaves.** A rig under the barn eave: a top bar with two hook slots, the beam (weight 6) hanging from a bar with two slots, a painted height mark two notches up, the rope coil (20) on the ground and a spring scale on the rope end with a painted line at 3. Four wheels wait in a tray. Wheels on the beam bar are "below", on the top bar "above". The rope threads itself. Pull is dragging the rope end down in strokes. With zero wheels below, the scale stays above the line (6). With one or two below it drops to 3 or 1.5 and the beam rises. Three ways work.
+
+**Verified.** 3 (tackle ways).
+
+**Exact data**
+
+```js
+setup: {"weight":6,"strength":3,"height":2,"rope":20,"top":2,"bottom":2}
+solution: [{"top":1},{"bottom":1},{"pull":true}]
+```
+
+**Appears on the ranch:** `barn-beam` (section 5.1). **Words:** see 2.5.
+
+##### `the-long-rope`, "The Long Rope", difficulty 8, kind `tackle`
+
+**The one new idea.** More ropes make the pull lighter, but every extra rope needs more rope to pull.
+
+**What it looks like and how it behaves.** The same rig, now a heavier beam (12), three slots above and three below, a height mark four notches up, the same 20 coil. Fewer than two wheels below and the scale stays above the line; three below needs 24 of rope, so the coil runs out before the beam reaches the mark. Only two below works, with two or three above.
+
+**Verified.** 2 (tackle ways).
+
+**Exact data**
+
+```js
+setup: {"weight":12,"strength":3,"height":4,"rope":20,"top":3,"bottom":3}
+solution: [{"top":2},{"bottom":2},{"pull":true}]
+```
+
+**Appears on the ranch:** `barn-roof` (section 5.1). **Words:** see 2.5.
+
+#### Chapter 5: The Norther (winter, dusk, norther)
+
+##### `windbreak`, "Windbreak", difficulty 5, kind `wind`
+
+**The one new idea.** A bale stops the wind. The calm is behind it, up to two spaces downwind.
+
+**What it looks like and how it behaves.** A pasture grid (6x4 cells, 88 px, grass drawn as carved ticks) seen from the side-above; Pearl and Pickle stand in column 1 (rows 1 and 2), the hens in column 4 (row 2). The vane in the corner points into the wind: it comes from the north (the vane arrow points up, the carved "N" next to it). Carved streamlines stream down the grid. Three bales in the tray. A bale placed in the grid breaks the streamlines and a hatched calm zone appears two cells behind it, in the direction the wind blows. Each animal has a lamp for the north wind; all lit is done. The fewest bales is two; she has three. Three ways within three bales.
+
+**Verified.** 2 (wind ways).
+
+**Exact data**
+
+```js
+setup: {"cols":6,"rows":4,"winds":["N"],"animals":[{"id":"pearl","c":1,"r":1},{"id":"pickle","c":1,"r":2},{"id":"hens","c":4,"r":2}],"bales":3}
+solution: [{"bale":[1,0]},{"bale":[4,1]}]
+```
+
+**Appears on the ranch:** `vane` (section 5.1). **Words:** see 2.5.
+
+##### `polaris`, "North Star", difficulty 7, kind `sky`
+
+**The one new idea.** Measure five pointer-gaps with a knotted cord to find the star that never moves.
+
+**What it looks like and how it behaves.** The whole stage is the northern sky seen from central Texas: a dark horizon with the gate silhouette, Polaris thirty degrees up. The Big Dipper has its seven stars drawn as eight-point linocut stars, the two pointer stars (Dubhe, Merak) a little larger; ten faint decoy stars and the Little Dipper's bright Kochab are added. Her tool is a **knotted cord** (six knots, so five gaps) whose knot spacing is exactly the distance between the pointers. The head pin snaps to a star within 40 px; the tail pin swings round the head (the cord straight, fixed length). First pin the head to Merak: knot two lands on Dubhe and glows, which tells her the cord measures the pointer gap. Then pin the head to Dubhe and swing the tail along the same line (it magnet-locks within 10 degrees) five gaps out: the tail lands within 3.4 degrees of Polaris, which glows. Two skies, in order: the Dipper high above Polaris, and the Dipper low on the right. A cord of four or six gaps would miss by 7.4 and 4.2 degrees. 
+
+**Verified.** 2 (sky ways).
+
+**Exact data**
+
+```js
+setup: {"latitude":30,"skies":[{"rotation":180},{"rotation":270}],"knots":5,"tolerance":3.4}
+solution: [{"sky":0,"head":"merak"},{"sky":0,"head":"dubhe"},{"sky":0,"tail":"polaris"},{"sky":1,"head":"merak"},{"sky":1,"head":"dubhe"},{"sky":1,"tail":"polaris"}]
+```
+
+**Appears on the ranch:** `star-post` (section 5.1). **Words:** see 2.5.
+
+##### `find-button`, "Find Button", difficulty 9, kind `trail`
+
+**The one new idea.** Turn the map until its north is true north, then follow clues given in compass words.
+
+**What it looks like and how it behaves.** Night. The top strip of the stage shows Polaris, low, glowing, with a faint line dropping down toward the slate. The slate (a chalkboard on the ground, a 9x6 map with carved landmarks) starts turned one quarter-turn clockwise, so its printed **N** arrow points right. **Turn left** and **Turn right** buttons (84 px with curved arrows) at the slate corners turn it a quarter at a time (the slate rotates in 280 ms). The clue board lists four clues, each with its own Hear button. When north is up the clue "toward the sunrise" means right on the slate. The clues are walks that stop at the landmark they name: gate to tank (east), tank to fence (north), fence to oak (west, with the North Star at her right hand), oak to creek (south, with her back to the North Star). Then she taps the cell where Button must be. A cell with no hoofprints lights a lantern circle and Biscuit sniffs. Read without turning the slate, the same clues end at 7,2 or 7,4, never at the answer. Legend: `.` open, `#` fence, `O` oak, `W` stock tank, `~` creek, `T` mesquite (blocks, no clue names it).
+
+**Verified.** 1 (trail ways).
+
+**Exact data**
+
+```js
+setup: {"cols":9,"rows":6,"start":[0,3],"startTurn":1,"grid":["....#....",".O.....~~","......T..",".....W...","........#","~~~~~...."],"clues":[{"say":"From the gate, go toward the sunrise. Stop at the stock tank.","go":"E","stop":"W"},{"say":"Turn to face the North Star. Stop at the fence.","go":"N","stop":"#"},{"say":"Turn so the North Star is at your right hand. Stop at the oak.","go":"W","stop":"O"},{"say":"Turn your back on the North Star. Stop at the creek.","go":"S","stop":"~"}],"legend":{".":"open ground","#":"fence","O":"oak","W":"stock tank","~":"creek","T":"mesquite (a stopper no clue names)"},"answer":[2,4]}
+solution: [{"turn":3},{"tap":[2,4]}]
+```
+
+**Appears on the ranch:** `latch` (section 5.1). **Words:** see 2.5.
+
+##### `two-winds`, "Two Winds", difficulty 10, kind `wind`
+
+**The one new idea.** One set of bales must shelter every animal from the west wind and then the north wind, so one bale can serve two animals.
+
+**What it looks like and how it behaves.** The pasture grid again, 7x5, the five animals standing where they are: Pearl (2,4), Pickle (4,2), the hens (6,1) and (6,2), Button (5,4). Two vanes: first the wind from the west (carved streamlines streaming rightward, a flag W), then north (streamlines streaming down). **Both** winds are shown at once with different line patterns (horizontal streaks with arrowheads, vertical streaks with arrowheads) and different hatch patterns for their calm zones; every animal has two lamps. Six bales is the fewest that can work, so every bale must serve; some bales serve two animals (one bale shelters one animal from the west and another from the north). Four arrangements exist.
+
+**Verified.** 4 (wind ways).
+
+**Exact data**
+
+```js
+setup: {"cols":7,"rows":5,"winds":["W","N"],"animals":[{"id":"pearl","c":2,"r":4},{"id":"pickle","c":4,"r":2},{"id":"hen-a","c":6,"r":1},{"id":"hen-b","c":6,"r":2},{"id":"button","c":5,"r":4}],"bales":6}
+solution: [{"bale":[1,4]},{"bale":[2,2]},{"bale":[4,1]},{"bale":[4,4]},{"bale":[5,2]},{"bale":[6,0]}]
+```
+
+**Appears on the ranch:** `windbreak-ring` (section 5.1). **Words:** see 2.5.
+
+
 
 ---

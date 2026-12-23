@@ -398,11 +398,11 @@ The scene shows through around the panel, so the place stays visible. Design spa
 | Instruction plate | x 112 .. w-112, y 16, height 84..110 (2 lines of 26 px Andika 400), Hear is part of the plate (a 64x64 speaker at its right end) | x 112 .. w-16, y 16, same height |
 | Work panel | (24, 120) to (w-24, h-136): 976x512 at 1024x768 | (24, 124) to (w-24, h-150): 720x750 at 768x1024 |
 | Control cluster | bottom right, y = h-24-96: Help, Take back, Again (each 84x96 = 84 square button + 17 px label inside the plate), 12 px gaps; **Next** (84x96, appears only when a job is solved) at the left of the cluster | bottom, centred as a row |
-| Biscuit | sits at the panel's lower-left corner outside the panel: (24, h-24-120), 150x120 | above the cluster at the left: (24, h-150-120) |
+| Biscuit | sits below the panel's lower-left corner: (24, h-136), 150x112 | the same, at the left of the cluster row: (24, h-136), 150x112 |
 | Safe area | every rectangle is inset by `env(safe-area-inset-*)` | same |
 
 At 1366x1024 the same rectangles scale; at 744x1133 portrait the panel is taller, not wider; at 390x844 (phone portrait) the instruction plate drops to 22 px with the Hear button under it, the control cluster becomes a 4-across row of 72 px buttons, and the panel is 366x560.
-Every control is at least 64 px (84 px for Next, Try, Pull, Turn, Give, Begin, Continue). No page scrolls. A job lays out in the panel's **work space**, a coordinate box 1000 wide by a height set by the kind (section 4.0), scaled to fit inside the panel with 16 px margins, so a job composes the same way at every size.
+Every control is at least 64 px (84 px for Next, Try, Pull, Turn, Give, Begin, Continue). No page scrolls. A job lays out in the panel's **work space**, a coordinate box 1000 wide (landscape) or 720 wide (portrait) by a height set by the kind (section 4.0), scaled to fit inside the panel with 16 px margins, so a job composes the same way at every size.
 
 ### 3.2 Pointer model (drag and tap-tap)
 
@@ -493,12 +493,14 @@ Story and instruction text is Andika 26 px (never below 24 px), regular weight 4
 The painted strength line on every spring scale is the rule: needle at or below the line means it moves. The stored solutions for windlass and tackle sit exactly on the line on purpose: the needle rests on the line and shows it.
 **No friction, and no weight of planks and ropes.** Say so only in the Grown-ups note.
 
+**No piece or target is smaller than 64 px at the gate viewports.** The work-space units are chosen for it: a rail is 72 units per foot and 72 high, a bale 72, a notch or slot 80, a grid cell 88, a hook 100, a star's hit circle 64 px (the star is drawn smaller). Landscape work spaces are **1000 units wide** (scale about 0.93 at 1024x768); portrait work spaces are **720 units wide** (scale about 1.0 at 768x1024) and use the P arrangement, so pieces stay at or above 64 px in both. Bigger screens scale up. At 390x844 the pieces shrink with the panel (usable, not 64 px: only the controls keep 64 px).
+
 Work space per kind, with the gestures a play script uses. Refs are the ids `__sparkleTest.point(ref)` understands (section 9.6). "L" is the landscape arrangement, "P" portrait.
 
-| Kind | Work space | L arrangement | P arrangement | Refs and gestures |
+| Kind | Work space (L; P is 720 wide, as tall as the stack needs) | L arrangement | P arrangement | Refs and gestures |
 |---|---|---|---|---|
-| rails | 1000x360 | gaps along the top row (posts, daylight), the measuring stick above each gap, rails in a tray row below | each gap on its own row, tray row of two lines | drag `rail:<len>` to `gap:<i>`; drag out `placed:<len>` to `tray` |
-| bales | 1000x380 | barn pile at the left, wagon bed with numbered slot notches in the middle, live count plate and need plate at the right, twine reel below the pile | pile and reel on the top row, wagon bed below, plates under it | drag `barn:ten` / `barn:one` to `wagon`; drag `tool:twine` to `barn:ones`; drag out `loaded:<i>` to `barn` |
+| rails | 1000x400 (one gap) or 1000x520 (two gaps) | **72 units per foot**, rails 72 high; each gap on its own row with the measuring stick above it and daylight through it, the rail tray below in two lines | the same (rows stack; the width scale is 0.70) | drag `rail:<len>` to `gap:<i>`; drag out `placed:<len>` to `tray` |
+| bales | 1000x400 | barn pile at the left (300 wide), wagon bed with numbered slot notches of 72 units **in rows of six** (7 slots = 6+1, 11 = 6+5) in the middle, live count plate and need plate at the right, twine reel below the pile | pile and reel on the top row, wagon bed below, plates under it | drag `barn:ten` / `barn:one` to `wagon`; drag `tool:twine` to `barn:ones`; drag out `loaded:<i>` to `barn` |
 | recount | 1000x420 | wagon with six tied stacks (left), the counting board (two rows of ten holes) in the middle, the slip with two numeral slots and the tile rack at the right, Bella at the far right | wagon on top, board in the middle, slip and rack below, Bella beside the slip | drag `stack:<i>` to `board`; drag `tool:twine` to `row:<1 or 2>` (ties a full row); drag `tile:<digit>` to `slot:tens` / `slot:ones`; press `give` |
 | seesaw | 1000x360 | plank on a rock, notches 4..1 each side, Pearl at left notch 4, the six bales in a tray below | same, plank scaled | drag `bale:<k>` to `notch:<p>` |
 | lift | 1000x380 | long plank, boulder at the left end, rock (the fulcrum) on a rail beneath the plank with notches 1..7, effort tray (Audrey and three bales) below, a painted lift mark behind the boulder | same, plank scaled to the width, tray under it | drag `rock` to `fulcrum:<f>`; drag `unit:<k>` to `notch:<p>` |
@@ -1031,6 +1033,22 @@ With a save, **Continue** (primary, 260x96, Rye 26 px "Continue", under it a 17 
 **Print shop (`print-shop`).** An interior in warm Ember-and-Teal: a window with a golden-hour sky on the left, a shelf of ink tins (Orange, Turquoise, Ochre, Indigo, Black) on the wall, a press at the right, a drying cord across the top with the saved prints hanging from Rust pegs; the carving bench in the foreground (Rust planks with grain gouges).
 **Choice cards** are on `chime-porch` and `pulley-gate`: the place of the choice (the porch with the chime in pieces; the barn gate with Tristan, a calendar page marked Saturday) filling the stage with the two picture buttons set into the lower third.
 
+**Portrait compositions (768x1024)** differ from the landscape ones above as follows (everything not listed keeps its fraction):
+
+| Scene | Sky share | Sun, moon or star anchor | Changes |
+|---|---|---|---|
+| `spring-pen` | 36% on a puzzle screen, 48% in a story beat | sun half risen at (0.62, horizon), radius 0.07H | oak at (0.12, horizon+0.08) 0.30H; Audrey (0.20, panelTop) 0.26H; Pearl (0.82, panelTop) 0.14H; the bluebonnet band is the strip below the panel and the whole lower third in story beats |
+| `summer-yard` | 36% / 46% | sun (0.28, 0.07), radius 0.05H | hay shed at the right (0.80, horizon); wagon behind the panel at the right; lizard, hens and cicada trunk visible in story beats at (0.84,0.88), (0.18,0.90), (0.10,0.50) |
+| `fall-grove` | 36% / 44% | low sun (0.16, horizon-0.02) | three pecan trees instead of five; the creek runs diagonally from mid-left to the lower right; boulder at (0.80, horizon+0.08) 0.12H; Mommy's porch appears only in `mid` beats, at the right |
+| `winter-barn` | 36% / 46% | pale sun (0.18, horizon-0.02); Orion upper right (0.78, 0.12), 0.12H tall | barn at the right (0.74), loft door facing the viewer; longhorn at the left (0.16, horizon+0.10) 0.18H; trough lower left |
+| `norther-pasture` | 40% | afterglow arc at the lower left | cloud wall spans the full width above the horizon, higher on the left (0.30H) than on the right (0.20H); cenizo bush lower left (0.18,0.90); vane pole right (0.84, 0.70) |
+| `night-sky` | 78% (horizon at 0.86H) | Polaris 30 degrees up (282 px at 9.4 px per degree, so y = 0.86H - 282 px); Dipper placed by the real positions with `k` = 9.4 px/deg | gate posts silhouette at the left, barn ridge at the right, Audrey with the lantern at (0.16, 0.96) 0.24H |
+| `calm-dusk` | 40% | thin moon (0.70, 0.18) | pen with the radio post at the right (0.86, horizon+0.10) |
+| `spring-return` | 46% | sun half risen (0.50, horizon) | neighbours in two rows of three (y 0.84 and 0.92, each 0.20H tall), Audrey centre (0.50, 0.98) 0.30H, Mommy and Daddy at the porch left, the barn at the right |
+| `ranch` and `rest` | 46% (horizon at 0.46H) | sun arc along the top (y 0.07) | pen at the left-centre, barn at the right, controls in a bottom row of four 84 px buttons and the season badges in a row under the arc |
+| `jobs` | 40% | by the chapter's hour | the board 86% of the width, tiles in two rows of two |
+| `print-shop` | n/a | window at the top | block 480 px at the top, tool row, ink and paper rows, Print centred, drying cord across the bottom third |
+
 ### 6.6 Characters and animals
 
 Drawn as **puppets**: each is 8 to 12 sprites (parts) assembled in a group with pivots, posed by CSS transforms (rotation about the pivot, translate), so one set of art makes every state. Parts are printed with the same engine (Night ink keyline 2.6 px, two flat inks plus Skin or hair, a Rust or Indigo shadow plate offset (3,3), a few gouges for folds). Height is the figure's full height H; proportions below are fractions of H.
@@ -1285,7 +1303,7 @@ Viewports: 1024x768, 768x1024, 1366x1024, 744x1133, 390x844. For each, and for e
 
 | Test file | What it proves |
 |---|---|
-| `test/puzzles.test.js` | runs the checks of `docs/puzzle-check.mjs` against `src/games/texas-grit/rules/*`: every job solvable, solution counts equal the data table (1,2,3 | 1,1,1 | 11,2,3,2 | 2,2,3,2 | 2,2,4,4 for the fewest-bale/lift counts as listed in 4.1), the stored solution replays through `apply`, decoys fail |
+| `test/puzzles.test.js` | runs the checks of `docs/puzzle-check.mjs` against `src/games/texas-grit/rules/*`: every job solvable, solution counts equal the table in 4.1 (chapter by chapter: 1,2,3 | 1,1,1 | 11,2,3,2 | 2,2,3,2 | 2,2,1,4; for `wind` the count is of the arrangements with the fewest bales, and `polaris` counts its two skies), the stored solution replays through `apply`, decoys fail |
 | `test/rules-*.test.js` | per kind: `apply` rejects illegal moves (a long rail, a full wagon, a wheel off the hook), `isSolved` is false for each single move before the end, `nextMoves` from 200 random legal boards reaches `isSolved` within 60 moves, `sanitizePieces` drops junk |
 | `test/lines.test.js` | every line of `story.js` and `data/puzzles.js`: at most 14 words (12 for story beats), no ellipsis, a speaker code that exists in `cast.js`, `{...}` fields all fillable, every RESPELL word present in some line, the Notice ids match section 2.4 |
 | `test/save.test.js` | fresh state; v3 round trip; v1 and v2 migrations (sample payloads taken from the old game's saves, including one with `done.fence` only, one with 24 mornings done, one with `done: 7`); `{"v":99,"x":[1,`; `chapter: 'zz'`; storage that throws on `getItem`, `setItem`; `board` for a done job is dropped; the migration credit table; `SAVE_KEY` is the only `sparkle-` literal (greps the folder) |

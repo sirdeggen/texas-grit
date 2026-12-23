@@ -19,7 +19,7 @@ export const motifFor = (key) => (key === 'epilogue' ? [[...[1, 2, 3, 4, 5].flat
 export function createSoundscape(audio, getSettings = () => ({ sound: true })) {
   const last = new Map(); let alive = 0; let hidden = false; let bed = null;
   const on = () => getSettings().sound !== false && !hidden;
-  const gate = (id, now) => { const t = last.get(id) ?? -1; if (now - t < MIN_GAP * 1000) return false; last.set(id, now); return true; };
+  const gate = (id, now) => { const t = last.get(id) ?? -Infinity; if (now - t < MIN_GAP * 1000) return false; last.set(id, now); return true; };
   const track = (src, dur) => { alive++; src.onended = () => { alive--; }; void dur; };
   const osc = (ctx, dest, t, type, f0, f1, dur, g, extra) => { if (alive >= MAX_SOURCES) return; const o = ctx.createOscillator(); const e = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur); e.gain.setValueAtTime(0.0001, t); e.gain.exponentialRampToValueAtTime(g, t + 0.006); e.gain.exponentialRampToValueAtTime(0.0001, t + dur); let tail = o; if (extra) tail = extra(ctx, o); tail.connect?.(e); if (tail === o) o.connect(e); e.connect(dest); o.start(t); o.stop(t + dur + 0.05); track(o, dur); return o; };
   const noise = (ctx, dest, t, dur, type, freq, q, g, sweepTo) => { if (alive >= MAX_SOURCES) return; const len = Math.max(1, Math.floor(ctx.sampleRate * dur)); const buf = ctx.createBuffer(1, len, ctx.sampleRate); const d = buf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1; const s = ctx.createBufferSource(); s.buffer = buf; const f = ctx.createBiquadFilter(); f.type = type; f.frequency.setValueAtTime(freq, t); if (sweepTo) f.frequency.linearRampToValueAtTime(sweepTo, t + dur); f.Q.value = q; const e = ctx.createGain(); e.gain.setValueAtTime(g, t); e.gain.exponentialRampToValueAtTime(0.0001, t + dur); s.connect(f); f.connect(e); e.connect(dest); s.start(t); track(s, dur); };
@@ -42,7 +42,7 @@ export function createSoundscape(audio, getSettings = () => ({ sound: true })) {
   };
   function motif(c, d, t, key) { const [notes, beats] = motifFor(key); const beat = 60 / BPM; let at = t; notes.forEach((s, i) => { twang(c, d, at, NOTE[s.replace('#', 's')] ?? n(s), 0.08); at += (beats[i] ?? 1) * beat; }); if (key === 'epilogue') twang(c, d, at, NOTE.D4, 0.07); }
   return {
-    play(name, opts) { if (!on()) return; const now = performance.now(); if (name !== 'gouge' && !gate(name, now)) return; if (name === 'gouge' && now - (last.get('g') || 0) < 60) return; if (name === 'gouge') last.set('g', now);
+    play(name, opts) { if (!on()) return; const now = performance.now(); if (name !== 'gouge' && !gate(name, now)) return; if (name === 'gouge' && now - (last.get('g') ?? -Infinity) < 60) return; if (name === 'gouge') last.set('g', now);
       withMix(audio, (ctx, dest, t) => { try { if (name === 'motif') motif(ctx, dest, t, opts?.chapter ?? 1); else if (name === 'twang') twang(ctx, dest, t, opts?.f || NOTE.D4); else (E[name] || E.tok)(ctx, dest, t, opts); } catch { /* a sound never breaks a tap */ } }); },
     setBed(name) { bed = name; },
     stop() { bed = null; }, pause() { hidden = true; }, resume() { hidden = false; }, get bed() { return bed; }, get alive() { return alive; }, E: Object.keys(E),

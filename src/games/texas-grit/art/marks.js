@@ -22,9 +22,16 @@ const DRAW = {
   'find-button': (c) => { c.beginPath(); c.arc(22, 34, 8, 0, T); c.arc(38, 34, 8, 0, T); c.fill(); c.beginPath(); c.moveTo(14, 26); c.lineTo(22, 8); c.lineTo(30, 26); c.fill(); c.beginPath(); c.moveTo(26, 26); c.lineTo(34, 8); c.lineTo(42, 26); c.fill(); },
   'two-winds': (c) => { R(c, 22, 24, 14, 24); c.lineWidth = 4; c.strokeStyle = c.fillStyle; c.beginPath(); c.moveTo(2, 16); c.lineTo(20, 16); c.moveTo(28, 2); c.lineTo(28, 20); c.moveTo(18, 12); c.lineTo(22, 16); c.lineTo(18, 20); c.stroke(); },
 };
-export function markSprite(id, size = 56, color = C.night) {
-  return sprite(`mark:${id}:${size}:${color}`, size, size, (P) => {
-    P.plate((c, Tt) => { c.fillStyle = color; c.strokeStyle = color; c.save(); c.scale(size / 56, size / 56); (DRAW[id] || DRAW['first-rail'])(c); c.restore(); Tt.cut((g) => { const r = rng(id.length); for (let i = 0; i < 3; i++) gouge(g, 6 + r() * 40, 6 + r() * 40, 8, r() * 3, 2.4, { seed: i }); }); }, { reg: 1, speckle: false });
+export function markSprite(id, size = 56, color = C.night, vignette = false) {
+  return sprite(`mark:${id}:${size}:${color}:${vignette ? 'v' : ''}`, size, size, (P) => {
+    const k = size / 56; const draw = (c) => { c.save(); c.scale(k, k); (DRAW[id] || DRAW['first-rail'])(c); c.restore(); };
+    if (vignette) {
+      // a small painted picture of the job: sky, hill, grass, the job in two inks (one a hair off register) and the dark key plate
+      P.plate((c) => { c.fillStyle = C.mint; c.fill(wobble([[2, 2], [size - 2, 2], [size - 2, size - 2], [2, size - 2]], { amp: 1, step: 10, seed: 3 })); c.fillStyle = C.sage; c.beginPath(); c.moveTo(2, size * 0.78); c.quadraticCurveTo(size * 0.3, size * 0.66, size * 0.6, size * 0.76); c.quadraticCurveTo(size * 0.8, size * 0.8, size - 2, size * 0.7); c.lineTo(size - 2, size - 2); c.lineTo(2, size - 2); c.fill(); c.fillStyle = C.gold; c.beginPath(); c.arc(size * 0.82, size * 0.2, size * 0.08, 0, T); c.fill(); }, { reg: 0, speckle: false });
+      P.plate((c) => { c.fillStyle = C.ember; c.strokeStyle = C.ember; c.translate(3, 3); draw(c); }, { reg: 2, speckle: false });
+    }
+    P.plate((c, Tt) => { c.fillStyle = color; c.strokeStyle = color; draw(c); Tt.cut((g) => { const r = rng(id.length); for (let i = 0; i < 3; i++) gouge(g, 6 + r() * 40, 6 + r() * 40, 8, r() * 3, 2.4, { seed: i }); }); }, { reg: 1, speckle: false });
+    if (vignette) P.plate((c) => { c.strokeStyle = C.night; c.lineWidth = 3; c.stroke(wobble([[3, 3], [size - 3, 3], [size - 3, size - 3], [3, size - 3]], { amp: 1, step: 10, seed: 4 })); }, { reg: 0, speckle: false });
   }, { regScale: 0.4 });
 }
-export function markEl(id, size, color) { const cv = markSprite(id, size, color); const e = document.createElement('canvas'); e.width = cv.width; e.height = cv.height; e.style.cssText = `width:${size}px;height:${size}px;display:block`; e.getContext('2d').drawImage(cv, 0, 0); return e; }
+export function markEl(id, size, color, vignette = false) { const cv = markSprite(id, size, color, vignette); const e = document.createElement('canvas'); e.width = cv.width; e.height = cv.height; e.style.cssText = `width:${size}px;height:${size}px;display:block`; e.getContext('2d').drawImage(cv, 0, 0); return e; }

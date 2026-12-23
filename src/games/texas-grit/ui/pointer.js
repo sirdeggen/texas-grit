@@ -12,7 +12,7 @@ export function createPointer(root, board, { reduced = false } = {}) {
   function nearest(ref, px, py, pieceCenter) {
     let best = null; let bd = Infinity; const snap = SNAP * scale();
     for (const t of targetsFor(ref)) { const [cx, cy, r] = center(t); const inside = px >= r.left && px <= r.right && py >= r.top && py <= r.bottom;
-      const d = inside ? 0 : Math.min(Math.hypot(cx - px, cy - py), pieceCenter ? Math.hypot(cx - pieceCenter[0], cy - pieceCenter[1]) : 1e9); const lim = inside ? 1e9 : snap + Math.min(r.width, r.height) / 2; if (d < bd && d <= lim) { bd = d; best = t; } }
+      const d = (inside ? 0 : Math.min(Math.hypot(cx - px, cy - py), pieceCenter ? Math.hypot(cx - pieceCenter[0], cy - pieceCenter[1]) : 1e9)) + (r.width * r.height) * 1e-7; const lim = inside ? 1e9 : snap + Math.min(r.width, r.height) / 2; if (d < bd && d <= lim) { bd = d; best = t; } }
     return best;
   }
   const deselect = () => { if (selected) { selected.classList.remove('sel'); selected = null; } clearGlow(); };

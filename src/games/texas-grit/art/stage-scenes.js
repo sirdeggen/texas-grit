@@ -4,7 +4,7 @@ import { HOURS, SEASONS, skyBands, sunDisc, moon, cloud, mesa, hills, tufts, tic
 import { newScenePrint, drawTitle } from './scenes.js';
 import * as K from './props.js';
 import { drawYard, YARD } from './yard.js';
-import { project, SKY_ORDER, LATITUDE, DIPPER, STARS, decoys } from '../data/sky.js';
+import { skyFrame, project, SKY_ORDER, LATITUDE, DIPPER, STARS, decoys } from '../data/sky.js';
 
 const TAU = Math.PI * 2;
 export const SCENE_HOUR = { 'spring-pen': ['dawn', 'spring'], 'summer-yard': ['noon', 'summer'], 'fall-grove': ['golden', 'fall'], 'winter-barn': ['morning', 'winter'], 'norther-pasture': ['dusk', 'winter'], 'calm-dusk': ['dusk', 'winter'], 'night-sky': ['night', 'winter'], 'spring-return': ['dawn', 'spring'], 'chime-porch': ['golden', 'fall'], 'pulley-gate': ['morning', 'winter'] };
@@ -148,9 +148,9 @@ const SCENE_OVER = {
 /** The northern sky: 90 stars, the Milky Way, the Dipper and Polaris at their real places for the chosen rotation. */
 async function nightSky(spec) {
   const { W, H, dpr } = spec; const rot = spec.rot ?? SKY_ORDER[0]; const P = newScenePrint(W, H, 55, dpr); const v = P.v; const { dw, dh, land } = v; const hr = HOURS.night;
-  const horizon = (land ? 0.9 : 0.86) * dh; skyBands(P, 'night', dw, -60, horizon + 4, 3);
+  const { horizon, k, cx } = skyFrame(v); skyBands(P, 'night', dw, -60, horizon + 4, 3);
   stars(P, dw, dh, 0, horizon - 20, 90, { seed: 11, big: 20 });
-  const k = land ? 8.6 : 9.4; const cx = dw * 0.42; const XY = (n) => { const [x, y] = project(n, rot); return [cx + k * x, horizon - k * (LATITUDE + y)]; };
+  const XY = (n) => { const [x, y] = project(n, rot); return [cx + k * x, horizon - k * (LATITUDE + y)]; };
   P.plate((c) => {
     const dip = DIPPER.map((n) => XY(n)); c.strokeStyle = C.paper; c.globalAlpha = 0.28; c.lineWidth = 2; c.setLineDash([2, 7]); c.beginPath(); [0, 1, 2, 3, 0].forEach((i, n) => (n ? c.lineTo(dip[i][0], dip[i][1]) : c.moveTo(dip[i][0], dip[i][1]))); c.stroke(); c.beginPath(); [3, 4, 5, 6].forEach((i, n) => (n ? c.lineTo(dip[i][0], dip[i][1]) : c.moveTo(dip[i][0], dip[i][1]))); c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
     for (const n of [...DIPPER, 'kochab']) { const [x, y] = XY(n); const big = n === 'dubhe' || n === 'merak'; c.fillStyle = C.gold; c.fill(starPath(x, y, big ? 13 : 10, big ? 4.5 : 3.6, 8)); }

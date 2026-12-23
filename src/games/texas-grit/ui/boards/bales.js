@@ -56,11 +56,11 @@ export function recountBoard(env) {
   mkDiv(root, 'cboard', bX - 14, bY - 8, 10 * 60 + 28, 2 * 66 + 24).appendChild(el(trayPlank(10 * 60 + 28, 2 * 66 + 24, '#9ADBD2', '#B7822E'), 10 * 60 + 28, 2 * 66 + 24));
   target(root, 'board', bX - 14, bY - 8, 10 * 60 + 28, 2 * 66 + 24, 'The counting board');
   target(root, 'row:1', bX - 14, bY - 8, 10 * 60 + 28, 70, 'Row one of the counting board'); target(root, 'row:2', bX - 14, bY + 58, 10 * 60 + 28, 70, 'Row two of the counting board');
-  const slipX = land ? 400 : 100; const slipY = land ? 192 : 460; const rackY = land ? 350 : 590;
+  const slipX = land ? 400 : 100; const slipY = land ? 192 : 440; const rackY = land ? 350 : 612;
   const sl = mkDiv(root, 'slip', slipX, slipY, 270, 140); sl.innerHTML = '<i>Bella\'s slip</i><span class="sd" data-d="0"></span><span class="sd" data-d="1"></span>';
   target(root, 'slot:tens', slipX + 24, slipY + 30, 100, 100, 'Tens digit of the slip'); target(root, 'slot:ones', slipX + 146, slipY + 30, 100, 100, 'Ones digit of the slip');
   const give = button(() => env.act({ kind: 'press', from: 'give' }), { icon: 'give', label: 'Give to Bella', cls: 'primary', w: 160, h: 96, name: 'give', aria: 'Give the slip to Bella' }); give.style.position = 'absolute'; give.style.left = `${slipX + 290}px`; give.style.top = `${slipY + 20}px`; give.style.setProperty('--bw', '160px'); give.style.setProperty('--bh', '96px'); root.appendChild(give); give.dataset.ref = 'give';
-  const bella = makePuppet('bella', land ? 200 : 180, { pose: 'idle' }); bella.el.style.cssText += `left:${land ? 858 : 580}px;top:${land ? 146 : 280}px;position:absolute;`; root.appendChild(bella.el);
+  const bella = makePuppet('bella', land ? 200 : 180, { pose: 'idle' }); bella.el.style.cssText += `left:${land ? 858 : 590}px;top:${land ? 146 : 440}px;position:absolute;`; root.appendChild(bella.el);
   const hole = (filled, i) => { const cv = holeSprite(filled); return cv; };
   const api = {
     w: W, h: H, root,

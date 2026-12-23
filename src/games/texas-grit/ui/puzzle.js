@@ -64,7 +64,7 @@ export function puzzleScreen(app, { id }) {
     ws.appendChild(board.root); board.scale = () => wsInfo.s;
     board.busy = () => app.busy || solved; board.act = env.act;
     board.render(pieces); pointer = createPointer(wsHolder, board, { reduced });
-    if (wsInfo.s < 1) ws.querySelectorAll('.btn').forEach((b) => { const w = parseFloat(b.style.getPropertyValue('--bw')) || 84; const h = parseFloat(b.style.getPropertyValue('--bh')) || 84; const k = Math.max(1, 64 / (Math.min(w, h) * wsInfo.s), 15.4 / (15 * wsInfo.s)); if (k > 1.02) { b.style.transform = `scale(${k.toFixed(3)})`; b.style.transformOrigin = '50% 50%'; } });
+    if (wsInfo.s < 1) ws.querySelectorAll('.btn').forEach((b) => { const w = parseFloat(b.style.getPropertyValue('--bw')) || 84; const h = parseFloat(b.style.getPropertyValue('--bh')) || 84; const k = Math.max(1, 64 / (Math.min(w, h) * wsInfo.s), Math.min(1.4, 15.4 / (15 * wsInfo.s))); if (k > 1.02) { b.style.transform = `scale(${k.toFixed(3)})`; b.style.transformOrigin = '50% 50%'; } });
     ws.style.touchAction = 'none';
     // no label on a board is smaller than 15 px on the glass, whatever the board is scaled to
     textObs?.disconnect(); let raf = 0;
@@ -76,7 +76,7 @@ export function puzzleScreen(app, { id }) {
     pl.style.cssText += `left:${L.plate.x}px;top:${L.plate.y}px;width:${L.plate.w}px;min-height:${L.plate.h - (L.phone ? 0 : 0)}px;${L.phone ? 'font-size:24px;' : ''}`;
     cluster.forEach((b, i) => { const r = L.cluster[i]; b.style.position = 'absolute'; b.style.left = `${r.x}px`; b.style.top = `${r.y}px`; b.style.setProperty('--bw', `${r.w}px`); b.style.setProperty('--bh', `${r.h}px`); });
     // Audrey on the back edge of the work ground, Biscuit bottom left
-    if (audrey) audrey.el.remove(); audrey = null; life?.stop(); if (L.aud && !(job.kind === 'trail' && L.land)) { audrey = makePuppet('audrey', L.aud.h, { pose: 'idle' }); audrey.el.style.left = `${L.aud.x}px`; audrey.el.style.top = `${L.aud.feet - L.aud.h}px`; audrey.el.style.zIndex = '9'; root.appendChild(audrey.el); life = puppetLife(audrey); }
+    if (audrey) audrey.el.remove(); audrey = null; life?.stop(); if (L.aud && job.kind !== 'trail') { audrey = makePuppet('audrey', L.aud.h, { pose: 'idle' }); audrey.el.style.left = `${L.aud.x}px`; audrey.el.style.top = `${L.aud.feet - L.aud.h}px`; audrey.el.style.zIndex = '9'; root.appendChild(audrey.el); life = puppetLife(audrey); }
     if (biscuit) biscuit.remove(); biscuit = animalEl('biscuit', L.pbis.h, 'idle'); biscuit.style.left = `${L.pbis.x}px`; biscuit.style.top = `${L.pbis.y}px`; biscuit.style.zIndex = '9'; root.appendChild(biscuit);
   }
   async function scenery() { const info = { name: scene, mode: 'puzzle' }; if (scene === 'night-sky') { skyRot = [270, 180][Math.min(pieces.sky || 0, 1)]; info.rot = skyRot; info.extra = `rot${skyRot}`; } await app.setScene(info); }

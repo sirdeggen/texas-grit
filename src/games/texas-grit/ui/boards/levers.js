@@ -112,12 +112,12 @@ export function barrowBoard(env) {
 }
 
 export function chimeBoard(env) {
-  const { ws, land, setup, job } = env; const W = land ? 1000 : 720; const H = land ? 440 : 560; const U = land ? 56 : 52; const L = setup.rodLen; const ex = land ? 430 : 360; const ys = land ? [128, 252, 376] : [140, 290, 440];
+  const { ws, land, setup, job } = env; const W = land ? 1000 : 720; const H = land ? 496 : 580; const U = land ? 56 : 52; const L = setup.rodLen; const ex = land ? 430 : 360; const ys = land ? [128, 252, 376] : [140, 290, 440];
   const root = mkDiv(ws, 'bd'); abs(root, 0, 0, W, H); const layer = new Layer(root); const rods = ['top', 'mid', 'low'];
   const hookEl = mkDiv(root, 'eave', ex - 70, 0, 140, 22); hookEl.style.cssText += 'background:#8D3414;border:3px solid #14173F;pointer-events:none;'; const rodEls = {}; const notchTg = {};
   for (const r of rods) { const d = mkDiv(root, 'rod', 0, 0, L * U + 24, 24); d.appendChild(el(plankSprite(L * U + 16, 16), L * U + 24, 24)); d.style.pointerEvents = 'none'; d.style.transition = 'transform 600ms cubic-bezier(.3,1.5,.5,1), left 460ms, top 460ms'; rodEls[r] = d; for (let n = 1; n < L; n++) notchTg[`${r}.${n}`] = target(root, `notch:${r}.${n}`, 0, 0, 44, 56, `${r} rod, notch ${n}`); }
   const strings = mkDiv(root, 'strings', 0, 0, W, H); strings.style.pointerEvents = 'none'; const sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); sv.setAttribute('width', W); sv.setAttribute('height', H); sv.style.position = 'absolute'; strings.appendChild(sv);
-  const trayX = land ? 760 : 40; const trayYY = land ? 40 : 480; tray(root, trayX, trayYY, land ? 220 : W - 80, land ? 330 : 120, STRIPE[job.chapter]);
+  const trayX = land ? 760 : 40; const trayYY = land ? 40 : 480; const trayEl = tray(root, trayX, trayYY, land ? 220 : W - 80, land ? 330 : 120, STRIPE[job.chapter]); trayEl.style.transition = 'opacity 500ms';
   const checks = {}; for (const r of rods) { checks[r] = tick(root, 'rchk', 0, 0, 30, 30, '<svg viewBox="0 0 40 40" width="30" height="30"><path d="M6 21 L15 30 L34 9" fill="none" stroke="#F7F1E3" stroke-width="7" stroke-linecap="round"/></svg>'); }
   const hookTg = {}; for (const k of ['top.right', 'mid.left', 'low.left', 'low.right']) hookTg[k] = target(root, `hook:${k}`, 0, 0, 84, 100, `Hook, ${k.replace('.', ' ')}`);
   const api = {
@@ -137,6 +137,7 @@ export function chimeBoard(env) {
       for (const [k, [x, y]] of Object.entries(slots)) { const w = pc.hung[k]; if (w) items.push({ key: `c${w}`, sig: `c${w}`, x: x - 38, y: y + 4, w: 76, h: 96, z: 6, make: () => piece(null, `charm:${w}`, charmSprite(w), 0, 0, 76, 96, { label: `Charm, weight ${w}` }) }); }
       const free = setup.charms.filter((w) => !Object.values(pc.hung).includes(w)); free.forEach((w, i) => items.push({ key: `c${w}`, sig: `c${w}t`, x: trayX + (land ? 20 + (i % 2) * 96 : 20 + i * 100), y: trayYY + (land ? 24 + Math.floor(i / 2) * 140 : 12), w: 76, h: 96, z: 6, make: () => piece(null, `charm:${w}`, charmSprite(w), 0, 0, 76, 96, { label: `Charm, weight ${w}` }) }));
       for (const r of rods) { const o = R[r]; const [x, y] = rot(o.ax, o.ay, 0, 0, 0); items.push({ key: `s${r}`, sig: `s${r}`, x: o.ax - 22, y: o.ay - 40, w: 44, h: 44, z: 8, make: () => piece(null, `string:${r}`, null, 0, 0, 44, 44, { label: `String of the ${r} rod. Slide it along the notches.` }) }); void x; void y; }
+      trayEl.style.opacity = free.length ? '1' : '0';
       layer.sync(items); layer.map.forEach((n, key) => { if (key.startsWith('s') && !n.querySelector('svg')) n.innerHTML = '<svg viewBox="0 0 44 44" width="44" height="44"><circle cx="22" cy="22" r="14" fill="none" stroke="#14173F" stroke-width="7"/><circle cx="22" cy="22" r="14" fill="none" stroke="#F7F1E3" stroke-width="3"/></svg>'; });
       void line; void pos;
     },

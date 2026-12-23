@@ -47,7 +47,7 @@ export function mount(root, { audio = null, onHome = () => {} } = {}) {
     const L = app.L; const key = `${spec.name}|${spec.hour || ''}|${spec.season || ''}|${spec.mode || ''}|${spec.extra || ''}|${L.w}x${L.h}`;
     if (key === sceneKey) return; sceneKey = key; const my = ++sceneSerial; app.sceneInfo = { ...spec, w: L.w, h: L.h, ground: L.ground, groundTop: L.groundTop, orientation: L.land ? 'landscape' : 'portrait' };
     let built = sceneCache.get(key);
-    if (!built) { built = await buildScene({ ...spec, W: L.w, H: L.h, groundTop: L.groundTop, dpr: dprNow(), land: L.land, L }); if (sceneCache.size > 6) sceneCache.delete(sceneCache.keys().next().value); sceneCache.set(key, built); }
+    if (!built) { built = await buildScene({ ...spec, W: L.w, H: L.h, groundTop: L.groundTop, dpr: dprNow(), land: L.land, L }); sceneCache.set(key, built); while (sceneCache.size > 2) { const [k0, old] = sceneCache.entries().next().value; sceneCache.delete(k0); setTimeout(() => { for (const cv of [old.bg, old.over]) if (cv && !cv.isConnected) { cv.width = 0; cv.height = 0; } }, 1500); } }
     if (my !== sceneSerial) return;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches; const first = !bgHolder.children.length; const prevName = app.prevSceneName; app.prevSceneName = spec.name;
     const mode = reduced || first ? 'fade' : spec.steps ? 'steps' : prevName !== spec.name ? 'wipe' : 'fade';

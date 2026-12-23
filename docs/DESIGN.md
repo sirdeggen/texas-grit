@@ -769,15 +769,15 @@ solution: [{"wheel":2},{"pull":"bale-a"},{"wheel":4},{"pull":"bale-b"}]
 
 **The one new idea.** A wheel and axle: the longer the crank compared with the drum, the easier the turn.
 
-**What it looks like and how it behaves.** The well house: a barrel-shaped drum on an axle, a crank, a rope, and the full bucket (weight 8, a number on its tag) at the bottom of the shaft. On a shelf lie three drums (thin 1, medium 2, fat 3) and four cranks with 2, 3, 4 and 6 notches. A spring scale hangs from the crank handle with a painted line at 2. Drum and crank are dragged to the axle. The Turn button (84 px) turns the crank once per press-and-hold; dragging the handle in a circle also works. If the scale needle is at or under the line the crank turns and the bucket rises (one turn lifts 6 notches of rope per notch of drum); above it the crank sticks. Drum 1 with crank 4 or 6 works; the shelf is the lesson.
+**What it looks like and how it behaves.** The well house: a barrel-shaped drum on an axle, a crank, a rope, and the full bucket (weight 12, a number on its tag) at the bottom of the shaft. On a shelf lie three drums (thin 1, medium 2, fat 3) and four cranks with 2, 3, 4 and 6 notches. A spring scale hangs from the crank handle with a painted line at 2. Drum and crank are dragged to the axle. The Turn button (84 px) turns the crank once per press-and-hold; dragging the handle in a circle also works. If the scale needle is at or under the line the crank turns and the bucket rises (one turn lifts 6 notches of rope per notch of drum); above it the crank sticks. Drum 1 with crank 4 or 6 works; the shelf is the lesson.
 
-**Verified.** 2 solutions. drum1+crank4  ;  drum1+crank6.
+**Verified.** 1 solution. drum1+crank6 (round 2 made the bucket heavier so trial and error cannot win by luck: one pair of twelve).
 
 **Exact data**
 
 ```js
-setup: {"weight":8,"strength":2,"drums":[1,2,3],"cranks":[2,3,4,6]}
-solution: [{"drum":1},{"crank":4},{"turn":true}]
+setup: {"weight":12,"strength":2,"drums":[1,2,3],"cranks":[2,3,4,6]}
+solution: [{"drum":1},{"crank":6},{"turn":true}]
 ```
 
 **Appears on the ranch:** `well` (section 5.1). **Words:** see 2.5.
@@ -1431,3 +1431,38 @@ Written by the engineer who built it. Read this first if you continue the work.
 - **Ranch:** contact shadows, a path, animals with body-sized hit boxes, supplies shelf above the buttons, spring bloom in the epilogue (`spec.bloom`).
 - **Art:** carved spear rays, a form shadow with hatch (`formShade`) instead of the half-shade box, a cooler dawn with mist, more people poses (hips, gesture, reach, cheer, lean), mitten hands.
 - **Known gaps:** the Print Shop block render is unchanged (still pixel-stepped), Audrey is absent on phones in puzzles, the Grown-ups card and phone story box were not reworked, the rack still has no "take down" for single prints, listener leak count was not re-measured with Voice off, and the gate's reduced-motion cell plays only three chapter-1 jobs (gate, not editable here).
+
+## 12. Round 2 review: what changed
+
+Two critics reviewed the build after round 1. Every finding was reproduced first; none was skipped as wrong. This is what is true now.
+
+**Logic and saves**
+- *Tie a Ten survives a reload.* `bales.sanitize` keeps the stored `loaded` list and counts when they still add up to the same bales (tens x 10 + ones + loaded = the starting total); a mismatch falls back to the starting board. A test ties a ten, loads four tens and a one, and reloads.
+- *Opening a job saves it.* `puzzleScreen` calls `persist()` once on mount, so Continue lands on the board; `sanitize` still turns a puzzle `at` with no board into the job board.
+- *"I tried again" is earned.* A too-long rail refusal in chapter 1 marks `seen.mid: 'tl1'`. Without it the close plays 1.20, the new line 1.23 (A: "I counted the notches. Every rail fit.") and 1.22.
+- *The Windlass* is now weight 12, strength 2, drums 1 to 3, cranks 2, 3, 4, 6: exactly one pair of twelve works (drum 1, crank 6; checked by `docs/puzzle-check.mjs` and a test). The board shows the real bucket weight and strength.
+- *The True Count.* A short stack (8 or 9) stands visibly lower with a dashed gap above it. The twenty counting holes were hidden under the board plank (a layering bug, not a colour choice); they now stand above it.
+- *The Chime.* Charms are scaled by weight and carry big pale pips on a navy strip.
+- *The Boulder.* The bare numbers are a push gauge with the boulder painted on it as a mark to pass; the log waits beside the rock.
+
+**Layout**
+- *Phone (390x844).* `layout()` gives the plate the full width and makes the whole plate the Hear button (24 px, two or three rows); a 108 px strip above the buttons belongs to Audrey (100 px high) and Biscuit on every job; the ground sits above it. Talk scenes put the line above the Back and Next row.
+- *Find Button.* The map takes the room under the plate, one big step card (with Back and Next) sits beside it in landscape and below it in portrait and on a phone, the turn buttons stand outside the map, Audrey is drawn in landscape, Biscuit is not drawn on a phone.
+
+**Art**
+- *Linocut depth.* Long level gouge cuts in every sky (light cuts in the dark bands, dark cuts in the pale ones), cuts that follow the land and grow with nearness in every ground, a heavy navy keyline along every ridge, and a pale second plate a hair off register beside the keyline of every figure.
+- *People and animals.* Barrel bodies with rounded shoulders; Daddy wide and square (`bw 1.42`), Mommy in a long flared skirt, Bella and Hugh narrower; collars, fingers on the hands, three-tone cut hatch on the clothes; faces turn a quarter toward the speaker in talk scenes (`setLook`). Pickle has a haunch, a belly line, bent legs, hocks and a mane; Biscuit trots or sits.
+- *A place for every job.* `art/settings.js` draws a framed vignette in the board's own units behind every board (pen, hay yard with a barn door, pecan grove with the barn's footing, porch with beam and lantern, barn timbers, well wall, dusk pasture). `SETTING_OF` maps each job (a test checks all of them). Board labels sit on navy plaques.
+- *Ranch and Resting Scene.* Horizon at 0.4 H, barn and vane on the far line, a narrowing road with ruts (this replaced the orange blob), each job's mark larger and spread out, season drifts (bluebonnets, dry grass, leaves, frost), a carved brand sign, Audrey centre front above the buttons with Biscuit asleep at her feet. The plate is on the sky; the season buttons are in the bottom bar.
+- *Print Shop.* A lamp-lit plank wall and bench, a lino block with a thick edge and smooth rounded cuts (`smoothMask` in `print/render.js`: the 48x48 cells are blurred and cut back at a threshold; prints use the same soft edge), wooden-handled gouges, ink pots on a shelf (they select the ink), a drying cord, a brayer, Audrey at the bench, and a plate that says "Drag on the block to carve. Then press Print." (spoken once per tab).
+- *Polaris.* The Big Dipper is a pale ribbon with a dark edge; the black blocks behind Audrey are now a low fence and a windmill; star names are 18 px on navy plaques; the head and tail stamps are 72 px.
+- *Title, openings, notes.* The sun is a full disc in the gap under the sign; the mule stands beside the left post; chapter 2 has no face-like haystack and the hens clear the text bar; chapter 4 puts the calf between the people; chapter 5 opens with Daddy and a lantern; the Grown-ups note is a printed notice with a banner and a picture for each section; the new-game question shows the gate and Audrey holding the old sign; Ranch Notes are shared over both pages.
+
+**What the gate cannot see (not edited here)**
+The gate's play covers chapter 1 at 1024x768 and 768x1024 and its reduced-motion cell plays only chapter 1. A throwaway smoke (not committed) solved all 18 jobs by real pointer input at 768x1024 and 390x844, chapters 2 to 5 with reduced motion at 1024x768, both branches of the two choice cards (with a reload in the middle of the card), and rotated four jobs mid-play (pieces kept, no button off screen).
+
+**Known gaps (honest)**
+- People are still front-facing figures; the quarter-turn is done with the features and the cheeks, not with a drawn three-quarter head, and there are no seated poses.
+- The Print Shop screen has Audrey only in landscape.
+- Multi-touch, a frame-rate measurement and the voice-off listener count were not measured.
+- The RESPELL words were not re-synthesised.

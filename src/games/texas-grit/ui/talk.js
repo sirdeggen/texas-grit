@@ -1,0 +1,106 @@
+// Talk scenes, Notice, choice cards, the new-game question and the soft pause: all one full picture with figures and a plate.
+import { button, plate, place, div, TAB } from './hud.js';
+import { makePuppet } from '../art/people.js';
+import { animalEl } from '../art/animals.js';
+import { LINES, NOTICE_POS, CHAPTER_STORY, NEW_GAME_LINE, PAUSE_LINE, CHAPTER_TITLES } from '../story.js';
+import { beatOf, beatDone, playBeat, showJobs, newGame, startChapter, resume } from '../flow.js';
+import { puppetLife, talkFor, speechMs } from './puppets.js';
+import { view, toStage } from '../art/scenes.js';
+import { iconSvg } from '../art/icons.js';
+
+const SCENE_ANIMALS = { 1: ['pearl', 'pickle', 'biscuit'], 2: ['biscuit'], 3: ['biscuit'], 4: ['biscuit'], 5: ['biscuit'] };
+
+function stageFigures(app, root, who, { audrey = true, mood = 'idle', cast = [] } = {}) {
+  const L = app.L; const out = { puppets: {}, stop: [] }; const land = L.land; const feet = L.h - (L.phone ? 190 : 150);
+  const audH = Math.round(L.h * (L.phone ? 0.26 : land ? 0.47 : 0.34)); const adultH = Math.round(audH * 1.42);
+  const mk = (id, H, x) => { const p = makePuppet(id, H, { pose: 'idle' }); p.el.style.left = `${x}px`; p.el.style.top = `${feet - H}px`; p.el.style.zIndex = '10'; root.appendChild(p.el); out.stop.push(puppetLife(p).stop); out.puppets[id] = p; return p; };
+  const others = cast.filter((c) => c !== 'audrey').slice(0, 2);
+  if (audrey) mk('audrey', audH, land ? L.w * 0.12 : L.w * 0.06);
+  others.forEach((id, i) => { const H = ['daddy', 'mommy'].includes(id) ? adultH : Math.round(audH * 1.15); mk(id, H, land ? L.w * (0.6 + i * 0.16) : L.w * (0.46 + i * 0.1)); });
+  return out;
+}
+export function castOf(lines) { const c = []; for (const l of lines) if (l.who !== 'narrator' && l.who !== 'audrey' && !c.includes(l.who)) c.push(l.who); return c; }
+
+export function talkScreen(app, { chapter, beat, line = 0, job = null, then = null }) {
+  const b = beatOf(chapter, beat, app.state); const lines = b.lines; let i = Math.min(line, Math.max(0, lines.length - 1)); let destroyed = false; let stopTalk = null;
+  const root = div('screen talk', app.ui, 'position:absolute;inset:0;'); app.setScene({ name: b.scene, mode: 'story' });
+  const cast = castOf(lines); const fig = stageFigures(app, root, null, { cast });
+  const L = app.L; const bx = L.land ? [L.biscuit.x + 4, L.h - 150] : [8, L.h - 150];
+  const bis = animalEl('biscuit', 90, 'sit'); bis.style.left = `${L.land ? L.w * 0.28 : L.w * 0.5}px`; bis.style.top = `${L.h - 150 - 70}px`; bis.style.zIndex = '10'; root.appendChild(bis); void bx;
+  if (chapter === 1 && beat === 'open') for (const [id, x, hh] of [['pearl', 0.78, 120], ['pickle', 0.9, 170]]) { if (!L.land && id === 'pickle') continue; const a = animalEl(id, hh, 'idle'); a.style.left = `${L.w * x - a.w / 2}px`; a.style.top = `${L.h - 150 - hh + 6}px`; a.style.zIndex = '9'; root.appendChild(a); }
+  const home = button(() => app.onHome(), { icon: 'home', label: 'Home', size: 80, cls: 'paper', name: 'home' }); root.appendChild(home); place(home, L.home);
+  const pl = plate({ who: 'narrator', text: '', hear: () => speak(false) }); root.appendChild(pl); pl.classList.add('talkplate');
+  const back = button(() => step(-1), { icon: 'back', label: 'Back', size: 84, cls: 'second', name: 'back' }); const next = button(() => step(1), { icon: 'next', label: 'Next', cls: 'primary big', w: 104, h: 84, name: 'next' }); root.append(back, next);
+  function layout() {
+    const L2 = app.L; place(home, L2.home); const bw = 84; const margin = 16 + L2.safe.l; const bot = L2.h - 24 - L2.safe.b;
+    back.style.cssText += `position:absolute;left:${margin}px;top:${bot - 84}px;`; next.style.cssText += `position:absolute;left:${L2.w - margin - 104}px;top:${bot - 84}px;`;
+    const pw = Math.min(L2.land ? L2.w * 0.66 : L2.w - 2 * (margin + 100 + 12), L2.w - 2 * (margin + 110)); const px = L2.land ? margin + 100 + 12 : margin + 100 + 12;
+    pl.style.cssText += `left:${px}px;width:${Math.min(pw, L2.w - px - margin - 104 - 12)}px;bottom:${24 + L2.safe.b}px;top:auto;min-height:92px;font-size:${L2.phone ? 24 : 26}px;`;
+  }
+  function show() {
+    const l = lines[i]; if (!l) return finish(); pl.set(l.text, l.who); app.at({ screen: 'talk', chapter, beat, line: i, job });
+    const all = Object.entries(fig.puppets); for (const [id, p] of all) { p.setPose(id === l.who ? 'idle' : 'idle'); p.setFace('idle'); } stopTalk?.();
+    const sp = fig.puppets[l.who]; if (sp) stopTalk = talkFor(sp, speechMs(l.text));
+    for (const [id, p] of all) if (id === 'audrey') p.el.dataset.tilt = l.who === 'audrey' ? '' : (id === 'audrey' ? 'think' : '');
+    speak(true); back.style.visibility = i === 0 && !['open'].includes(beat) ? 'hidden' : (i === 0 ? 'hidden' : 'visible');
+    app.hooks.lineText = () => l.text;
+  }
+  function speak() { app.say(lines[i].text, lines[i].who); }
+  function step(d) { if (app.busy || destroyed) return; if (d > 0) { if (i >= lines.length - 1) return finish(); i++; show(); } else if (i > 0) { i--; show(); } }
+  function finish() { destroyed = true; app.cancelSpeech(); beatDone(app, chapter, beat, { job, then }); }
+  layout(); show();
+  app.hooks = { lineText: () => lines[i]?.text || '', line: () => i, beat: () => beat, point: () => null, solved: () => false };
+  return { destroy() { destroyed = true; stopTalk?.(); fig.stop.forEach((f) => f()); }, resize() { layout(); } };
+}
+
+export function noticeScreen(app, { chapter }) {
+  const cs = CHAPTER_STORY[chapter]; const ids = cs.notice; const root = div('screen notice', app.ui, 'position:absolute;inset:0;'); app.setScene({ name: cs.scene, mode: 'story' });
+  const L = app.L; const home = button(() => app.onHome(), { icon: 'home', label: 'Home', size: 80, cls: 'paper', name: 'home' }); root.appendChild(home); place(home, L.home);
+  const fig = stageFigures(app, root, null, { cast: [] });
+  const pl = plate({ who: 'narrator', text: 'Tap the glowing things.', hear: () => app.say(pl.txt.textContent) }); root.appendChild(pl);
+  const next = button(() => finish(), { icon: 'next', label: 'Next', cls: 'primary big', w: 104, h: 84, name: 'next' }); root.appendChild(next);
+  const v = view(L.w, L.h); const targets = []; const found = new Set(app.state.seen.notice.filter((x) => ids.includes(x)));
+  function layout() { const L2 = app.L; place(home, L2.home); next.style.cssText += `position:absolute;left:${L2.w - 120 - L2.safe.r}px;top:${L2.h - 108 - L2.safe.b}px;`; const w = Math.min(L2.land ? L2.w * 0.62 : L2.w - 260, L2.w - 260); pl.style.cssText += `left:${116 + L2.safe.l}px;width:${w}px;bottom:${24 + L2.safe.b}px;top:auto;min-height:92px;`; const vv = view(L2.w, L2.h); targets.forEach((t, k) => { const [px, py] = NOTICE_POS[cs.scene][k]; const [x, y] = toStage(vv, px * vv.dw, py * vv.dh); const S = 96; t.style.cssText = `position:absolute;left:${x - S / 2}px;top:${y - S / 2}px;width:${S}px;height:${S}px;`; }); }
+  ids.forEach((id, k) => { const t = document.createElement('button'); t.type = 'button'; t.className = 'ntarget'; t.dataset.ref = `notice:${k}`; t.setAttribute('aria-label', `Look closer, ${k + 1}`); t.innerHTML = '<span class="ring" style="inset:0;position:absolute"></span><span class="chk"></span>'; root.appendChild(t); targets.push(t); if (found.has(id)) t.classList.add('got'); t.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); tapT(k); }); });
+  function tapT(k) { const id = ids[k]; const l = LINES[id]; pl.set(l.text, 'narrator'); app.say(l.text); targets[k].classList.add('got'); app.sfx('tok'); app.update((s) => { if (!s.seen.notice.includes(id)) s.seen.notice.push(id); }); found.add(id); if (found.size === ids.length) { next.classList.add('pulse'); } }
+  function finish() { for (const id of ids) app.update((s) => { if (!s.seen.notice.includes(id)) s.seen.notice.push(id); }); app.cancelSpeech(); const after = beatOf(chapter, 'afterNotice', app.state).lines; if (after.length) playBeat(app, chapter, 'afterNotice', 0); else showJobs(app, chapter); }
+  layout(); app.say('Tap the glowing things.');
+  app.hooks = { point: (ref) => { const m = /^notice:(\d)$/.exec(ref); if (!m) return null; const r = targets[+m[1]]?.getBoundingClientRect(); return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height } : null; }, lineText: () => pl.txt.textContent, solved: () => false };
+  return { destroy() { fig.stop.forEach((f) => f()); }, resize() { layout(); } };
+}
+
+export function choiceScreen(app, { chapter, key, choice, job }) {
+  const root = div('screen choice', app.ui, 'position:absolute;inset:0;'); app.setScene({ name: choice.scene, mode: 'story' }); app.at({ screen: 'choice', chapter, beat: key, line: 0, job });
+  const L = app.L; const home = button(() => app.onHome(), { icon: 'home', label: 'Home', size: 80, cls: 'paper', name: 'home' }); root.appendChild(home); place(home, L.home);
+  const prompt = LINES[choice.prompt].text; const pl = plate({ who: 'narrator', text: prompt, hear: () => app.say(prompt) }); root.appendChild(pl);
+  const btns = choice.options.map((o) => { const b = button(() => pick(o), { icon: o.icon, label: o.label, cls: 'primary pic', w: 220, h: 230, name: `choice:${o.id === 'asked' ? 'asked' : o.id === 'told' ? 'told' : o.label.startsWith('Keep') ? 'keep' : 'silent'}` }); b.classList.add('pic'); root.appendChild(b); return b; });
+  function layout() { const L2 = app.L; place(home, L2.home); pl.style.cssText += `left:${L2.plate.x}px;top:${L2.plate.y}px;width:${L2.plate.w}px;`; const y = L2.h - 280 - L2.safe.b; const total = 2 * 220 + 40; btns.forEach((b, k) => { b.style.cssText += `position:absolute;left:${(L2.w - total) / 2 + k * 260}px;top:${y}px;`; }); }
+  function pick(o) { app.cancelSpeech(); app.update((s) => { s.choices[choice.key] = o.id; }); playBeat(app, chapter, `choice:${choice.key}:${o.id}`, 0, { job }); }
+  layout(); app.say(prompt);
+  app.hooks = { lineText: () => prompt, point: () => null, solved: () => false };
+  return { destroy() {}, resize() { layout(); } };
+}
+
+/** "Begin a new ranch?" with a picture and voice; two equal buttons. */
+export function confirmScreen(app) {
+  const root = div('screen confirm', app.ui, 'position:absolute;inset:0;'); app.setScene({ name: 'title', mode: 'story' });
+  const L = app.L; const shade = div('shade', root, 'position:absolute;inset:0;background:rgba(11,13,43,.55);z-index:1;');
+  const card = div('card', root, 'position:absolute;z-index:3;background:var(--night);box-shadow:8px 8px 0 #000;padding:26px;');
+  const t = NEW_GAME_LINE; const pl = plate({ who: 'narrator', text: t, hear: () => app.say(t) }); card.appendChild(pl); pl.style.cssText += 'position:relative;box-shadow:none;background:transparent;font-size:28px;';
+  const keep = button(() => { app.cancelSpeech(); app.go('title'); }, { icon: 'keep', label: 'Keep my ranch', cls: 'primary', w: 210, h: 110, name: 'keep' }); const fresh = button(() => { newGame(app); app.go('title'); }, { icon: 'rest', label: 'New ranch', cls: 'second', w: 210, h: 110, name: 'confirm-new' });
+  card.append(keep, fresh); [keep, fresh].forEach((b) => { b.style.position = 'relative'; b.style.margin = '18px 18px 0 0'; });
+  function layout() { const L2 = app.L; const w = Math.min(560, L2.w - 40); card.style.cssText += `left:${(L2.w - w) / 2}px;top:${L2.h * 0.3}px;width:${w}px;`; }
+  layout(); app.say(t);
+  app.hooks = { lineText: () => t, point: () => null, solved: () => false };
+  return { destroy() {}, resize() { layout(); } };
+}
+
+export function pauseScreen(app, { chapter }) {
+  const root = div('screen pause', app.ui, 'position:absolute;inset:0;'); app.setScene({ name: 'spring-pen', mode: 'story', hour: 'dusk', season: 'winter' });
+  const t = PAUSE_LINE; const pl = plate({ who: 'narrator', text: t, hear: () => app.say(t) }); root.appendChild(pl);
+  const rest = button(() => app.go('title'), { icon: 'rest', label: 'Rest', cls: 'primary', w: 180, h: 110, name: 'rest' }); const keep = button(() => app.go('rest', { chapter }), { icon: 'next', label: 'Keep going', cls: 'primary', w: 180, h: 110, name: 'keep-going' }); root.append(rest, keep);
+  function layout() { const L2 = app.L; const w = Math.min(640, L2.w - 40); pl.style.cssText += `left:${(L2.w - w) / 2}px;top:${L2.h * 0.3}px;width:${w}px;`; [rest, keep].forEach((b, k) => { b.style.cssText += `position:absolute;left:${L2.w / 2 - 190 + k * 200}px;top:${L2.h * 0.3 + 150}px;`; }); }
+  layout(); app.say(t); app.hooks = { lineText: () => t, point: () => null, solved: () => false };
+  return { destroy() {}, resize() { layout(); } };
+}
+export { resume, startChapter, CHAPTER_TITLES, TAB, iconSvg };

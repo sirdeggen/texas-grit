@@ -1,0 +1,37 @@
+// Pure geometry for every screen (section 3.1). Rectangles are CSS px inside the stage; safe-area insets move them inward.
+const R = (x, y, w, h) => ({ x, y, w, h });
+export function layout(w, h, safe = {}) {
+  const st = safe.t || 0; const sr = safe.r || 0; const sb = safe.b || 0; const sl = safe.l || 0;
+  const phone = w < 500; const land = w >= h && !phone;
+  const mode = phone ? 'S' : land ? 'L' : 'P';
+  const btn = phone ? 64 : land ? 84 : 76; const gap = phone ? 8 : 12;
+  const homeS = phone ? 64 : 80; const home = R(16 + sl, 16 + st, homeS, homeS);
+  let plate; let ground; let aud; let biscuit; let cluster;
+  const clusterW = 5 * btn + 4 * gap; const cy = h - 16 - sb - btn;
+  if (phone) {
+    plate = R(16 + sl, 88 + st, w - 32 - sl - sr, 110);
+    ground = R(10 + sl, 210 + st, w - 20 - sl - sr, h - 210 - st - 88 - sb);
+    aud = null; biscuit = R(8 + sl, h - 88 - sb, 110, 74);
+    cluster = Array.from({ length: 5 }, (_, i) => R(Math.round((w - clusterW) / 2) + i * (btn + gap), cy, btn, btn));
+  } else if (land) {
+    plate = R(112 + sl, 16 + st, w - 224 - sl - sr, 90);
+    ground = R(24 + sl, Math.round(0.33 * h) + st * 0, w - 48 - sl - sr, h - Math.round(0.33 * h) - 108 - sb);
+    biscuit = R(24 + sl, h - 108 - sb, 150, 100);
+    cluster = Array.from({ length: 5 }, (_, i) => R(w - 24 - sr - clusterW + i * (btn + gap), cy, btn, btn));
+    aud = { x: 24 + sl, feet: ground.y, h: Math.min(0.26 * h, ground.y - (plate.y + plate.h + 6)) };
+  } else {
+    plate = R(144 + sl, 16 + st, w - 160 - sl - sr, 90);
+    ground = R(24 + sl, Math.round(0.30 * h), w - 48 - sl - sr, h - Math.round(0.30 * h) - 116 - sb);
+    biscuit = R(24 + sl, h - 116 - sb, 150, 100);
+    cluster = Array.from({ length: 5 }, (_, i) => R(Math.round((w - clusterW) / 2) + i * (btn + gap), cy, btn, btn));
+    aud = { x: 24 + sl, feet: ground.y, h: Math.min(0.2 * h, ground.y - (plate.y + plate.h + 6)) };
+  }
+  const hear = R(plate.x + plate.w - 64 - 8, plate.y + (plate.h - 64) / 2, 64, 64);
+  const groundTop = ground.y;
+  // the work space fits inside the ground with 16 px margins; the kind sets its own units
+  const ws = (uw, uh) => { const aw = ground.w - 32; const ah = ground.h - 32; const s = Math.min(aw / uw, ah / uh); return { s, x: ground.x + 16 + (aw - uw * s) / 2, y: ground.y + 16 + (ah - uh * s) / 2, w: uw * s, h: uh * s }; };
+  const wsW = land ? 1000 : 720;
+  return { w, h, mode, land, phone, btn, gap, home, plate, hear, ground, groundTop, aud, biscuit, cluster, ws, wsW, safe: { t: st, r: sr, b: sb, l: sl }, done: { y: ground.y + ground.h / 2 - 42 }, pause: { y: Math.round(h * 0.4) } };
+}
+export function overlaps(a, b) { return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h; }
+export const VIEWPORTS = [[1024, 768], [768, 1024], [1366, 1024], [744, 1133], [390, 844]];

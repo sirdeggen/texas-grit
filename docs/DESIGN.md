@@ -98,7 +98,7 @@ People take names, pronouns and hair from `src/cast.js`; skin is the one `SKIN` 
 
 ### 2.2 How the virtue shows in play (nothing is lectured)
 
-1. **Grit (chapter 1 onwards).** Pieces that do not fit are refused physically and she simply tries another. After the third job Audrey says "Some rails were too long. I tried again." and Daddy answers "That is how a fence gets built." That is the only time the idea is named.
+1. **Grit (chapter 1 onwards).** Pieces that do not fit are refused physically and she simply tries another. After the third job, if a rail was ever too long, Audrey says "Some rails were too long. I tried again." (if every rail fit, she says "I counted the notches. Every rail fit.") and Daddy answers "That is how a fence gets built." That is the only time the idea is named.
 2. **Keeping her word (chapter 2).** She promised Bella sixty bales. Only fifty-nine exist. The slip in her hand has two digit blocks. She may write 60 and hand it over: Bella counts aloud, says what she counts, and gives the slip back. Mending it, writing 59, is the way through, and Bella thanks her for it. Nothing is taken away either way.
 3. **Telling the truth about a mistake (chapter 3).** She breaks Mommy's chime with a ball. A picture choice (Tell Mommy / Say nothing) decides which two to four lines play; both end at the same mending job. If she says nothing, Mommy asks, Audrey owns it, Mommy thanks her.
 4. **Keeping a promise to a neighbour (chapter 4).** Tristan's pulley is due back on Saturday. A second picture choice (Ask Tristan for more time / Keep working, say nothing). Both end the same: Tristan lets her keep it two more days and thanks her for telling him.
@@ -118,7 +118,7 @@ No chapter starts by itself. The Resting Scene is the ranch drawn at the chapter
 
 | Chapter | Which jobs are on the board | Triggers |
 |---|---|---|
-| 1 The Gap | all three from the start, any order (a soft Ochre ring marks the easiest unsolved one) | close 1.20-1.22 after the third is solved |
+| 1 The Gap | all three from the start, any order (a soft Ochre ring marks the easiest unsolved one) | close 1.20, 1.21 and 1.22 after the third is solved; 1.21 only if a rail was ever refused as too long (`seen.mid` has `tl1`), otherwise 1.23 plays in its place |
 | 2 Bales for Bella | `ten-and-ones` and `tie-a-ten` from the start; `true-count` **appears** on the board (no lock, no empty slot before it) when both are solved | mid 2.10-2.12 when `true-count` is first opened; after it: 2.13 (only if she first gave a wrong slip, `choices.slip === 'wrong-first'`), 2.14-2.16; close 2.20-2.21 |
 | 3 The Long Board | all four from the start, any order | mid 3.10-3.16 (the chime incident and its choice) when `chime` is first opened; after `chime`: 3.20; close (after all four): 3.21-3.23, which include the seed scatter (5.3) |
 | 4 Ropes and Wheels | all four from the start, any order | mid 4.10-4.16 (Saturday and its choice) when she opens the **third different** job of the chapter, whichever it is; close 4.20-4.22 after all four. The ranch shows `barn-roof` if `the-long-rope` is solved, else `barn-beam` if `half-the-weight` is solved |
@@ -150,7 +150,8 @@ Notice (tap each glowing thing; after the third, line 1.11 plays):
 
 Close (after the third job):
 - **1.20** N "Pearl walks back into the pen and lies down in the grass."
-- **1.21** A "Some rails were too long. I tried again."
+- **1.21** A "Some rails were too long. I tried again." (only after a rail was really refused as too long)
+- **1.23** A "I counted the notches. Every rail fit." (plays instead of 1.21 when no rail was ever too long)
 - **1.22** D "That is how a fence gets built."
 - **R1** N "The fence runs straight, and Pearl is home." (Resting Scene)
 
@@ -1417,7 +1418,7 @@ Written by the engineer who built it. Read this first if you continue the work.
 **Known gaps**
 - The RESPELL words are the ones of 2.9; they were not re-checked by synthesising and transcribing in this build.
 - The Print Shop's press animation is a roller and a settling sheet (no separate peel).
-- Pickle's head and the people share a small set of poses; people are front-facing puppets with changing hair, clothes and poses, not three-quarter figures.
+- Pickle's head and the people share a small set of poses; people are front-facing figures with changing hair, clothes and poses (round 2 added builds and a quarter turn of the face, see section 12).
 
 ## 11. Round 1 review: what changed
 
@@ -1430,7 +1431,7 @@ Written by the engineer who built it. Read this first if you continue the work.
 - **Job board** is a notice post with one hanging sign per job (`ui/jobs.js`); sign pictures come from `markSprite(..., vignette)`.
 - **Ranch:** contact shadows, a path, animals with body-sized hit boxes, supplies shelf above the buttons, spring bloom in the epilogue (`spec.bloom`).
 - **Art:** carved spear rays, a form shadow with hatch (`formShade`) instead of the half-shade box, a cooler dawn with mist, more people poses (hips, gesture, reach, cheer, lean), mitten hands.
-- **Known gaps:** the Print Shop block render is unchanged (still pixel-stepped), Audrey is absent on phones in puzzles, the Grown-ups card and phone story box were not reworked, the rack still has no "take down" for single prints, listener leak count was not re-measured with Voice off, and the gate's reduced-motion cell plays only three chapter-1 jobs (gate, not editable here).
+- **Known gaps at the end of round 1** (the block render, Audrey on phones, the Grown-ups card and the phone story box were fixed in round 2, section 12): the rack still has no "take down" for single prints, the listener leak count was not re-measured with Voice off, and the gate's reduced-motion cell plays only three chapter-1 jobs (gate, not editable here).
 
 ## 12. Round 2 review: what changed
 
@@ -1444,6 +1445,9 @@ Two critics reviewed the build after round 1. Every finding was reproduced first
 - *The True Count.* A short stack (8 or 9) stands visibly lower with a dashed gap above it. The twenty counting holes were hidden under the board plank (a layering bug, not a colour choice); they now stand above it.
 - *The Chime.* Charms are scaled by weight and carry big pale pips on a navy strip.
 - *The Boulder.* The bare numbers are a push gauge with the boulder painted on it as a mark to pass; the log waits beside the rock.
+
+**The weakest screen and the weakest puzzle, raised again**
+The weakest screen after the first pass was the Ranch Notes notebook (a bare second page, tiny pictures): it is now a titled notebook with the notes shared over both pages and 88 px carved pictures. The weakest puzzle was the Windlass (twelve combinations, trial and error won): one working pair now, and the Boulder's bare numbers became a gauge.
 
 **Layout**
 - *Phone (390x844).* `layout()` gives the plate the full width and makes the whole plate the Hear button (24 px, two or three rows); a 108 px strip above the buttons belongs to Audrey (100 px high) and Biscuit on every job; the ground sits above it. Talk scenes put the line above the Back and Next row.
@@ -1459,10 +1463,13 @@ Two critics reviewed the build after round 1. Every finding was reproduced first
 - *Title, openings, notes.* The sun is a full disc in the gap under the sign; the mule stands beside the left post; chapter 2 has no face-like haystack and the hens clear the text bar; chapter 4 puts the calf between the people; chapter 5 opens with Daddy and a lantern; the Grown-ups note is a printed notice with a banner and a picture for each section; the new-game question shows the gate and Audrey holding the old sign; Ranch Notes are shared over both pages.
 
 **What the gate cannot see (not edited here)**
-The gate's play covers chapter 1 at 1024x768 and 768x1024 and its reduced-motion cell plays only chapter 1. A throwaway smoke (not committed) solved all 18 jobs by real pointer input at 768x1024 and 390x844, chapters 2 to 5 with reduced motion at 1024x768, both branches of the two choice cards (with a reload in the middle of the card), and rotated four jobs mid-play (pieces kept, no button off screen).
+The gate's play covers chapter 1 at 1024x768 and 768x1024, and its reduced-motion cell plays only chapter 1. Throwaway scripts (kept in `sparkle-studio/qa/tmp/texas-grit`, not in this repo) did the rest: all 18 jobs solved by real pointer input at 768x1024 and at 390x844; all 18 solved with reduced motion at 1024x768; both branches of both choice cards (chime: told or silent; pulley: asked or keep) with a reload in the middle of each card and Continue landing on the card again; four jobs rotated 1024x768 to 768x1024 to 390x844 and back mid-play (pieces kept, no button off screen, no page error); and the Print Shop carved in WebKit. A per-chapter smoke at portrait and phone sizes belongs in the studio gate.
 
 **Known gaps (honest)**
 - People are still front-facing figures; the quarter-turn is done with the features and the cheeks, not with a drawn three-quarter head, and there are no seated poses.
-- The Print Shop screen has Audrey only in landscape.
+- The Print Shop shows Audrey only in landscape.
 - Multi-touch, a frame-rate measurement and the voice-off listener count were not measured.
+- Find Button's cells are about 59 px on a tablet and 36 px on a phone: the 6 x 9 map must be seen whole, so 64 px cells do not fit a phone. The cells are transparent targets over a drawn map, not buttons.
+- In the Print Shop, Print still sits under the block and More at the corner of the drying line.
+- On a phone the Ranch screen is crowded (a barn cut by the edge of the picture, two rows of buttons).
 - The RESPELL words were not re-synthesised.

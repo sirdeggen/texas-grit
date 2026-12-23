@@ -9,7 +9,8 @@ import { markEl } from '../art/marks.js';
 import { BOARDS } from './boards/index.js';
 import { createPointer } from './pointer.js';
 import { CHAPTER_SCENE } from '../art/stage-scenes.js';
-import { C } from '../art/ink.js';
+import { C, spriteEl } from '../art/ink.js';
+import { settingSprite } from '../art/settings.js';
 import { nextJobAfter, afterJob } from '../flow.js';
 import { puppetLife } from './puppets.js';
 
@@ -62,6 +63,8 @@ export function puzzleScreen(app, { id }) {
     board = BOARDS[job.kind](env); const [uw, uh] = [board.w, board.h]; wsInfo = board.full ? { x: 0, y: 0, s: 1, w: L.w, h: L.h } : L.ws(uw, uh);
     ws.style.cssText = `position:absolute;left:${wsInfo.x}px;top:${wsInfo.y}px;width:${uw}px;height:${uh}px;transform:scale(${wsInfo.s});transform-origin:0 0;`;
     ws.appendChild(board.root); board.scale = () => wsInfo.s;
+    // the place of the job, drawn in the board's own units behind everything the board holds
+    const sp = board.full ? null : settingSprite(id, uw, uh); if (sp) { const se = spriteEl(sp, uw, uh); se.style.cssText += 'position:absolute;left:0;top:0;pointer-events:none;z-index:0;'; board.root.insertBefore(se, board.root.firstChild); board.root.querySelectorAll('.loft').forEach((n) => { n.style.display = 'none'; }); board.root.querySelectorAll('.ut').forEach((n) => { if (n.textContent === 'LOFT') n.style.display = 'none'; }); }
     board.busy = () => app.busy || solved; board.act = env.act;
     board.render(pieces); pointer = createPointer(wsHolder, board, { reduced });
     if (wsInfo.s < 1) ws.querySelectorAll('.btn').forEach((b) => { const w = parseFloat(b.style.getPropertyValue('--bw')) || 84; const h = parseFloat(b.style.getPropertyValue('--bh')) || 84; const k = Math.max(1, 64 / (Math.min(w, h) * wsInfo.s), Math.min(1.4, 15.4 / (15 * wsInfo.s))); if (k > 1.02) { b.style.transform = `scale(${k.toFixed(3)})`; b.style.transformOrigin = '50% 50%'; } });

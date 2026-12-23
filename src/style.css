@@ -194,3 +194,9 @@ button:focus-visible { outline: 4px solid var(--ochre); outline-offset: 3px; }
 .phone .plate .say::before, .phone .plate .say .block, .phone .plate .say .face { display: none; }
 .phone .plate .say .ico { filter: invert(.93); position: absolute; right: 12px; top: 12px; margin: 0; width: 28px; height: 28px; }
 .phone .plate .say .lab { display: none; }
+
+/* labels on a board sit on a small navy plaque, so they read on any picture */
+.ws .ut, .ws .dlab, .ws .liftinfo { background: rgba(20, 23, 63, .92); padding: 3px 9px; border: 2px solid rgba(247, 241, 227, .75); border-radius: 3px; }
+.ws .liftinfo { padding: 4px 12px; }
+.ws .liftinfo { width: 150px !important; height: auto !important; margin-left: 70px; }
+.nplate .nv { font-size: 40px; } .nplate.live .nv, .nplate .nv { line-height: 1; }

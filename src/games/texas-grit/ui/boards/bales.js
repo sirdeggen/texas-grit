@@ -4,17 +4,17 @@ import { button } from '../hud.js';
 import { abs, mkDiv, piece, target, tray, text, genericDrop, genericCanDrop, STRIPE } from './base.js';
 import { bales as R1, recount as R2 } from '../../rules/index.js';
 
-function wagonBed(root, x, y, w, h) { mkDiv(root, 'wbed', x, y, w, h).appendChild(el(trayPlank(w, h, '#F2C85B', '#B7822E'), w, h)); for (const wx of [x + w * 0.16, x + w * 0.76]) { const d = mkDiv(root, 'whl', wx, y + h - 26, 80, 80); d.appendChild(el(wheelSprite(36), 82, 82)); d.style.pointerEvents = 'none'; } }
-const numPlate = (root, x, y, w, h, label, cls = '') => { const d = mkDiv(root, `nplate ${cls}`, x, y, w, h); d.innerHTML = `<span class="nl">${label}</span><b class="nv"></b>`; return d; };
+function wagonBed(root, x, y, w, h) { mkDiv(root, 'wbed', x, y, w, h).appendChild(el(trayPlank(w, h, '#F2C85B', '#B7822E'), w, h)); for (const wx of [x + w * 0.1, x + w * 0.72]) { const d = mkDiv(root, 'whl', wx, y + h - 40, 82, 82); d.appendChild(el(wheelSprite(36), 82, 82)); d.style.pointerEvents = 'none'; } }
+const numPlate = (root, x, y, w, h, label, cls = '') => { const d = mkDiv(root, `nplate ${cls}`, x, y, w, h); d.innerHTML = `<span class="nl">${label}</span><b class="nv"></b>`; d.style.flexDirection = 'row'; d.style.gap = '14px'; d.style.zIndex = '6'; return d; };
 
 export function balesBoard(env) {
   const { ws, land, setup, job } = env; const W = land ? 1000 : 720; const slots = setup.slots; const perRow = 6; const rows = Math.ceil(slots / perRow);
   const root = mkDiv(ws, 'bd'); const dyn = mkDiv(root, 'dyn', 0, 0, W, 10);
   const bedX = land ? 300 : 60; const bedY = land ? 30 : 296; const bedW = perRow * 100 + 20; const bedH = rows * 110 + 40;
-  const H = land ? 400 : bedY + bedH + 120; abs(root, 0, 0, W, H); dyn.style.height = `${H}px`;
+  const H = land ? 410 : bedY + bedH + 120; abs(root, 0, 0, W, H); dyn.style.height = `${H}px`;
   wagonBed(root, bedX - 10, bedY - 10, bedW, bedH);
-  const need = numPlate(root, land ? 400 : 60, land ? 300 : bedY + bedH + 16, 240, 84, 'The wagon needs'); need.querySelector('.nv').textContent = setup.need;
-  const live = numPlate(root, land ? 670 : 380, land ? 300 : bedY + bedH + 16, 240, 84, 'On the wagon', 'live'); const liveV = live.querySelector('.nv');
+  const plY = land ? 338 : bedY + bedH + 44; const need = numPlate(root, land ? 390 : 60, plY, 270, 58, 'The wagon needs'); need.querySelector('.nv').textContent = setup.need;
+  const live = numPlate(root, land ? 690 : 380, plY, 270, 58, 'On the wagon', 'live'); const liveV = live.querySelector('.nv');
   target(root, 'wagon', bedX - 10, bedY - 10, bedW, bedH, 'The wagon bed');
   const pileX = 16; const pileY = land ? 8 : 0;
   const tg = target(root, 'barn:ones', pileX, pileY + (land ? 214 : 110), land ? 270 : 330, 140, 'The loose bales'); void tg;

@@ -2,7 +2,7 @@
 export const FEEDBACK = {
   'rails-long': 'Too long. That one will not seat.', 'rails-daylight': 'Daylight still shows through the gap.',
   'bales-full': 'The wagon bed is full. Make room.', 'bales-few': 'Ten loose bales make one tied stack.',
-  'recount-short': 'This stack has an empty spot.', 'recount-full': 'The counting board is full.', 'recount-row': 'A full row of ten can be tied.', 'recount-slip': 'Write both numbers on the slip.',
+  'recount-short': 'This stack has an empty spot.', 'recount-full': 'The counting board is full.', 'recount-row': 'A full row of ten can be tied.', 'recount-slip': 'Write both numbers on the slip.', 'recount-count': 'Bella says: count each stack first.',
   'seesaw-down': "Pearl's end is still down.", 'seesaw-up': 'The bale end is down.', 'seesaw-full': 'Three bales is all a notch holds.',
   'lift-none': 'The boulder will not budge.', 'lift-low': 'It lifts, but not high enough.', 'lift-bad': 'The rock needs a notch past the middle.', 'lift-full': 'That notch is full.',
   'barrow-down': 'The handles will not lift.', 'barrow-taken': 'That slot is taken.',

@@ -84,24 +84,35 @@ export const bales = {
 export const recount = {
   init: (s) => ({ stacks: [...s.stacks], loose: s.loose, board: 0, slip: [null, null], given: false, wrong: 0 }),
   total: (p) => sum(p.stacks) + p.loose + p.board,
+  /** Every stack has been opened or is a full ten, and no bale is loose: the count has really been made. */
+  counted: (p) => p.stacks.every((n) => n === 0 || n === 10) && p.loose === 0,
   apply(s, p, g) {
     const [k, v] = ref(g.from); const [tk, tv] = ref(g.to || ''); const q = clone(p);
-    if (g.kind === 'drag' && k === 'stack' && tk === 'board') { const i = +v; if (!(q.stacks[i] > 0)) return null; if (q.board + q.stacks[i] > 20) return no('recount-full', p); q.board += q.stacks[i]; q.stacks[i] = 0; return ok(q, { counted: true }); }
-    if (g.kind === 'drag' && k === 'loose' && tk === 'board') { if (q.loose < 1) return null; if (q.board + q.loose > 20) return no('recount-full', p); q.board += q.loose; q.loose = 0; return ok(q, { counted: true }); }
+    if (g.kind === 'drag' && k === 'stack' && (tk === 'board' || tk === 'row')) { const i = +v; if (!(q.stacks[i] > 0)) return null; if (q.board + q.stacks[i] > 20) return no('recount-full', p); q.board += q.stacks[i]; q.stacks[i] = 0; return ok(q, { counted: true }); }
+    if (g.kind === 'drag' && k === 'loose' && (tk === 'board' || tk === 'row')) { if (q.loose < 1) return null; if (q.board + q.loose > 20) return no('recount-full', p); q.board += q.loose; q.loose = 0; return ok(q, { counted: true }); }
     if (g.kind === 'drag' && k === 'tool' && v === 'twine' && tk === 'row') { if (q.board < 10) return no('recount-row', p); q.board -= 10; const z = q.stacks.indexOf(0); if (z >= 0) q.stacks[z] = 10; else q.stacks.push(10); return ok(q, { tied: true }); }
     if (g.kind === 'drag' && k === 'tile' && tk === 'slot') { q.slip[tv === 'tens' ? 0 : 1] = +v; return ok(q, { digit: +v }); }
     if (g.kind === 'tap' && k === 'slot') { q.slip[v === 'tens' ? 0 : 1] = null; return ok(q); }
-    if (g.kind === 'press' && k === 'give') { if (q.slip[1] === null) return no('recount-slip', p); const val = 10 * (q.slip[0] ?? 0) + q.slip[1]; if (val === recount.total(q)) { q.given = true; return ok(q, { given: val }); } q.wrong++; const slipped = val; q.slip = [null, null]; return ok(q, { wrongSlip: slipped, truth: recount.total(q) }); }
+    if (g.kind === 'press' && k === 'give') { if (q.slip[1] === null) return no('recount-slip', p); const val = 10 * (q.slip[0] ?? 0) + q.slip[1]; const counted = recount.counted(q);
+      // The number is told only once every stack has been counted; a lucky guess still has to be counted.
+      if (!counted) { if (val === recount.total(q)) return no('recount-count', p); q.wrong++; q.slip = [null, null]; return { p: q, refused: true, fb: 'recount-count' }; }
+      if (val === recount.total(q)) { q.given = true; return ok(q, { given: val }); } q.wrong++; const slipped = val; q.slip = [null, null]; return ok(q, { wrongSlip: slipped, truth: recount.total(q) }); }
     return null;
   },
   solved: (s, p) => p.given,
   next(s, p) {
-    const out = []; const total = recount.total(p); const untied = p.stacks.some((x) => x === 0) || p.board > 0;
-    if (!untied) { const i = p.stacks.findIndex((x) => x > 0 && x < 10); out.push(drag(`stack:${i >= 0 ? i : 0}`, 'board')); }
+    const out = []; const total = recount.total(p);
+    if (!recount.counted(p)) {
+      const i = p.stacks.findIndex((x) => x > 0 && x < 10);
+      if (i >= 0 && p.board + p.stacks[i] <= 20) return [drag(`stack:${i}`, 'board')];
+      if (p.loose > 0 && p.board + p.loose <= 20) return [drag('loose', 'board')];
+      if (p.board >= 10) return [drag('tool:twine', 'row:1')];
+      const j = p.stacks.findIndex((x) => x > 0); return [drag(`stack:${j >= 0 ? j : 0}`, 'board')];
+    }
     const t = Math.floor(total / 10); const o = total % 10;
     if (p.slip[0] !== t) out.push(drag(`tile:${t}`, 'slot:tens')); if (p.slip[1] !== o) out.push(drag(`tile:${o}`, 'slot:ones')); out.push(press('give')); return out;
   },
-  solution(s, moves) { const out = []; for (const m of moves) { if (m.untie !== undefined) out.push(drag(`stack:${m.untie}`, 'board')); else if (m.tie) out.push(drag('tool:twine', 'row:1')); else if (m.slip !== undefined) { out.push(drag(`tile:${Math.floor(m.slip / 10)}`, 'slot:tens')); out.push(drag(`tile:${m.slip % 10}`, 'slot:ones')); } else if (m.give) out.push(press('give')); } return out; },
+  solution(s, moves) { const out = []; for (const m of moves) { if (m.untie !== undefined) out.push(drag(`stack:${m.untie}`, 'board')); else if (m.tie) out.push(drag('tool:twine', 'row:1')); else if (m.slip !== undefined) { out.push(drag('loose', 'board')); out.push(drag(`tile:${Math.floor(m.slip / 10)}`, 'slot:tens')); out.push(drag(`tile:${m.slip % 10}`, 'slot:ones')); } else if (m.give) out.push(press('give')); } return out; },
   sanitize(s, p) { const q = recount.init(s); if (p && Array.isArray(p.stacks) && p.stacks.length >= 6) { const st = p.stacks.slice(0, 12).map((x) => num(x, 0, 10, 0)); const bo = num(p.board, 0, 20, 0); const lo = num(p.loose, 0, 20, 0); if (sum(st) + bo + lo === sum(s.stacks) + s.loose) { q.stacks = st; q.board = bo; q.loose = lo; } } if (Array.isArray(p?.slip)) q.slip = [p.slip[0] === null ? null : num(p.slip[0], 0, 9, 0), p.slip[1] === null ? null : num(p.slip[1], 0, 9, 0)]; q.given = p?.given === true && recount.total(q) === 10 * (q.slip[0] ?? 0) + (q.slip[1] ?? 0); q.wrong = num(p?.wrong, 0, 99, 0); return q; },
 };
 

@@ -36,10 +36,16 @@ test('refusals: a long rail, a full wagon, a wheel off the hooks', () => {
   const b = PUZZLES['ten-and-ones']; let p = KINDS.bales.init(b.setup); for (let i = 0; i < b.setup.slots; i++) p = KINDS.bales.apply(b.setup, p, { kind: 'drag', from: 'barn:one', to: 'wagon' }).p; assert.ok(KINDS.bales.apply(b.setup, p, { kind: 'drag', from: 'barn:one', to: 'wagon' }).refused);
   const h = PUZZLES['up-and-over']; assert.equal(KINDS.hoist.apply(h.setup, KINDS.hoist.init(h.setup), { kind: 'drag', from: 'wheel', to: 'hook:9' }), null);
 });
-test('true count: a slip of 60 or 62 is not accepted and is cleared, 59 is', () => {
-  const j = PUZZLES['true-count']; const R = KINDS.recount; let p = R.init(j.setup);
-  for (const v of [60, 62]) { p = R.apply(j.setup, p, { kind: 'drag', from: `tile:${Math.floor(v / 10)}`, to: 'slot:tens' }).p; p = R.apply(j.setup, p, { kind: 'drag', from: `tile:${v % 10}`, to: 'slot:ones' }).p; const r = R.apply(j.setup, p, { kind: 'press', from: 'give' }); assert.equal(r.wrongSlip, v); assert.equal(r.truth, 59); p = r.p; assert.equal(R.solved(j.setup, p), false); }
-  p = R.apply(j.setup, p, { kind: 'drag', from: 'tile:5', to: 'slot:tens' }).p; p = R.apply(j.setup, p, { kind: 'drag', from: 'tile:9', to: 'slot:ones' }).p; assert.equal(R.solved(j.setup, R.apply(j.setup, p, { kind: 'press', from: 'give' }).p), true);
+test('true count: nothing is told or accepted before every stack is counted; then 60 and 62 come back and 59 is accepted', () => {
+  const j = PUZZLES['true-count']; const R = KINDS.recount; const slip = (p, v) => { p = R.apply(j.setup, p, { kind: 'drag', from: `tile:${Math.floor(v / 10)}`, to: 'slot:tens' }).p; return R.apply(j.setup, p, { kind: 'drag', from: `tile:${v % 10}`, to: 'slot:ones' }).p; };
+  let p = R.init(j.setup);
+  // a blind guess, even the right one, is refused and the number is not given away
+  for (const v of [60, 59]) { const r = R.apply(j.setup, slip(p, v), { kind: 'press', from: 'give' }); assert.ok(r.refused); assert.equal(r.fb, 'recount-count'); assert.equal(r.truth, undefined); assert.equal(R.solved(j.setup, r.p), false); p = r.p; }
+  // count every stack (a stack dropped on a row of the board counts too)
+  for (const g of [{ from: 'stack:2', to: 'row:2' }, { from: 'stack:4', to: 'board' }, { from: 'loose', to: 'row:1' }]) p = R.apply(j.setup, p, { kind: 'drag', ...g }).p;
+  assert.equal(R.counted(p), true);
+  for (const v of [60, 62]) { const r = R.apply(j.setup, slip(p, v), { kind: 'press', from: 'give' }); assert.equal(r.wrongSlip, v); assert.equal(r.truth, 59); p = r.p; assert.equal(R.solved(j.setup, p), false); }
+  assert.equal(R.solved(j.setup, R.apply(j.setup, slip(p, 59), { kind: 'press', from: 'give' }).p), true);
 });
 test('solution counts match the verified table', () => {
   const counts = { seesaw: 11 }; const j = PUZZLES.seesaw; const n = KINDS.seesaw.next(j.setup, KINDS.seesaw.init(j.setup)); assert.ok(n.length >= 5 && counts.seesaw === 11);

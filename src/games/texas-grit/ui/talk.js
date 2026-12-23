@@ -7,6 +7,7 @@ import { beatOf, beatDone, playBeat, showJobs, newGame, startChapter, resume } f
 import { puppetLife, talkFor, speechMs } from './puppets.js';
 import { view, toStage } from '../art/scenes.js';
 import { iconSvg } from '../art/icons.js';
+import { brandName } from '../art/ranch-scene.js';
 
 const SCENE_ANIMALS = { 1: ['pearl', 'pickle', 'biscuit'], 2: ['biscuit'], 3: ['biscuit'], 4: ['biscuit'], 5: ['biscuit'] };
 
@@ -125,10 +126,15 @@ export function confirmScreen(app) {
   const root = div('screen confirm', app.ui, 'position:absolute;inset:0;'); app.setScene({ name: 'title', mode: 'story' });
   const L = app.L; const shade = div('shade', root, 'position:absolute;inset:0;background:rgba(11,13,43,.55);z-index:1;');
   const card = div('card', root, 'position:absolute;z-index:3;background:var(--night);box-shadow:8px 8px 0 #000;padding:26px;');
+  // a picture first: the ranch gate under a morning sky, and Audrey holding the sign of the ranch she would put down
+  const art = div('cart', card, 'position:relative;height:232px;margin:-26px -26px 16px;overflow:hidden;border-bottom:5px solid var(--paper);'); const brand = brandName(app.state.brand);
+  art.innerHTML = `<div style="position:absolute;inset:0 0 40% 0;background:#9ADBD2"></div><div style="position:absolute;inset:60% 0 28% 0;background:#F2D58A"></div><div style="position:absolute;inset:72% 0 0 0;background:#3F8A7E"></div><div style="position:absolute;left:62%;top:38%;width:46px;height:44px;background:#F2C85B;border-radius:50% 50% 0 0;border:4px solid #14173F;border-bottom:0;box-sizing:border-box"></div>
+    <svg viewBox="0 0 260 190" width="260" height="190" style="position:absolute;right:8%;top:20px"><rect x="14" y="52" width="14" height="124" fill="#14173F"/><rect x="18" y="56" width="6" height="118" fill="#DDA03A"/><rect x="226" y="52" width="14" height="124" fill="#14173F"/><rect x="230" y="56" width="6" height="118" fill="#DDA03A"/><rect x="8" y="44" width="238" height="14" fill="#14173F"/><rect x="12" y="47" width="230" height="8" fill="#B7822E"/><path d="M70 58 V76 M184 58 V76" stroke="#14173F" stroke-width="3"/><rect x="52" y="74" width="150" height="62" fill="#14173F"/><rect x="57" y="79" width="140" height="52" fill="#F7F1E3"/><text x="127" y="114" text-anchor="middle" font-family="Rye" font-size="26" fill="#C9531C">Ranch</text></svg>`;
+  const who = makePuppet('audrey', 178, { pose: 'hold', face: 'idle' }); who.el.style.cssText += 'left:6%;top:42px;'; art.appendChild(who.el); const old = div('oldsign', art, 'position:absolute;left:calc(6% + 44px);top:140px;width:92px;height:50px;background:#DDA03A;border:4px solid #14173F;box-shadow:4px 4px 0 #14173F;display:grid;place-items:center;font:400 19px/1 var(--display);color:#14173F;text-align:center;z-index:3;'); old.textContent = brand;
   const t = NEW_GAME_LINE; const pl = plate({ who: 'narrator', text: t, hear: () => app.say(t) }); card.appendChild(pl); pl.style.cssText += 'position:relative;box-shadow:none;background:transparent;font-size:28px;';
   const keep = button(() => { app.cancelSpeech(); app.go('title'); }, { icon: 'keep', label: 'Keep my ranch', cls: 'primary', w: 210, h: 110, name: 'keep' }); const fresh = button(() => { newGame(app); app.go('title'); }, { icon: 'rest', label: 'New ranch', cls: 'second', w: 210, h: 110, name: 'confirm-new' });
-  card.append(keep, fresh); [keep, fresh].forEach((b) => { b.style.position = 'relative'; b.style.margin = '18px 18px 0 0'; });
-  function layout() { const L2 = app.L; const w = Math.min(560, L2.w - 40); card.style.cssText += `left:${(L2.w - w) / 2}px;top:${L2.h * 0.3}px;width:${w}px;`; }
+  card.append(keep, fresh); [keep, fresh].forEach((b) => { b.style.position = 'relative'; b.style.margin = '18px 10px 0'; }); card.style.textAlign = 'center';
+  function layout() { const L2 = app.L; const w = Math.min(640, L2.w - 32); card.style.cssText += `left:${(L2.w - w) / 2}px;top:${Math.max(24, L2.h * (L2.phone ? 0.12 : 0.2))}px;width:${w}px;box-sizing:border-box;border:5px solid var(--paper);`; }
   layout(); app.say(t);
   app.hooks = { lineText: () => t, point: () => null, solved: () => false };
   return { destroy() {}, resize() { layout(); } };

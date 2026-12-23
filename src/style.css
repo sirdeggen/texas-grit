@@ -208,3 +208,7 @@ button:focus-visible { outline: 4px solid var(--ochre); outline-offset: 3px; }
 .pot.on { transform: translateY(-8px); filter: drop-shadow(0 0 5px var(--gold)); }
 .print .line::before { content: ''; position: absolute; left: -10px; right: auto; width: 640px; top: -6px; height: 4px; background: var(--night); }
 .print .plate { z-index: 30; }
+/* a finished fence: the tray slides away and the run of rails stands clear */
+.bd .tray, .bd .trayTg { transition: opacity 500ms, transform 600ms; }
+.bd.solved .tray, .bd.solved .trayTg { opacity: 0; transform: translateY(70px); pointer-events: none; }
+.bd.solved .rpost ~ .ut { opacity: 0; }

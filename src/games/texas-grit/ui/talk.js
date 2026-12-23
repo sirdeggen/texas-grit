@@ -2,7 +2,7 @@
 import { button, plate, place, div, TAB } from './hud.js';
 import { makePuppet } from '../art/people.js';
 import { animalEl } from '../art/animals.js';
-import { LINES, NOTICE_POS, CHAPTER_STORY, NEW_GAME_LINE, PAUSE_LINE, CHAPTER_TITLES } from '../story.js';
+import { LINES, NOTICE_POS, NOTICE_AUDREY, CHAPTER_STORY, NEW_GAME_LINE, PAUSE_LINE, CHAPTER_TITLES } from '../story.js';
 import { beatOf, beatDone, playBeat, showJobs, newGame, startChapter, resume } from '../flow.js';
 import { puppetLife, talkFor, speechMs } from './puppets.js';
 import { view, toStage } from '../art/scenes.js';
@@ -10,14 +10,22 @@ import { iconSvg } from '../art/icons.js';
 
 const SCENE_ANIMALS = { 1: ['pearl', 'pickle', 'biscuit'], 2: ['biscuit'], 3: ['biscuit'], 4: ['biscuit'], 5: ['biscuit'] };
 
-function stageFigures(app, root, who, { audrey = true, mood = 'idle', cast = [], epilogue = false } = {}) {
+function stageFigures(app, root, who, { audrey = true, mood = 'idle', cast = [], epilogue = false, audX = null } = {}) {
   const L = app.L; const out = { puppets: {}, stop: [] }; const land = L.land; const feet = L.h - (L.phone ? 190 : 150);
   const audH = Math.round(L.h * (L.phone ? 0.26 : land ? 0.45 : 0.32)); const adultH = Math.round(audH * 1.3);
   const mk = (id, H, x, z = 10) => { const p = makePuppet(id, H, { pose: 'idle' }); p.el.style.left = `${x - p.L.cx}px`; p.el.style.top = `${feet - H}px`; p.el.style.zIndex = String(z); root.appendChild(p.el); out.stop.push(puppetLife(p).stop); out.puppets[id] = p; return p; };
   if (epilogue) { const order = ['mommy', 'daddy', 'bella', 'hugh', 'tristan', 'olivia', 'mia', 'luke']; const H1 = Math.round(L.h * (land ? 0.3 : 0.2)); order.forEach((id, i) => { const adult = id === 'mommy' || id === 'daddy'; const rowY = land ? 0 : (i % 2 ? 0.07 : 0); const H = adult ? Math.round(H1 * 1.45) : Math.round(H1 * 1.05); const p = mk(id, H, L.w * (0.1 + i * (land ? 0.115 : 0.115)), 8); p.el.style.top = `${feet - H - (land ? 0 : rowY * L.h) - (i % 2 && !land ? 40 : 0)}px`; }); mk('audrey', Math.round(L.h * (land ? 0.42 : 0.3)), L.w * (land ? 0.5 : 0.5), 11); return out; }
   const others = cast.filter((c) => c !== 'audrey').slice(0, 2);
-  if (audrey) mk('audrey', audH, land ? L.w * 0.2 : L.w * 0.22);
+  if (audrey) mk('audrey', audH, audX !== null ? L.w * audX : land ? L.w * 0.2 : L.w * 0.22);
   others.forEach((id, i) => { const H = ['daddy', 'mommy'].includes(id) ? adultH : Math.round(audH * 1.12); mk(id, H, land ? L.w * (0.62 + i * 0.2) : L.w * (0.62 + i * 0.2)); });
+  return out;
+}
+/** Animals that belong to a scene and are not drawn into the picture: the hens at the trough, the shaggy longhorn. Returns their elements. */
+export function sceneAnimals(app, root, scene) {
+  const L = app.L; const v = view(L.w, L.h); const at = (fx, fy) => toStage(v, fx * v.dw, fy * v.dh); const out = [];
+  const add = (kind, h, fx, fy, pose = 'idle', flip = false) => { const a = animalEl(kind, h, pose); const [x, y] = at(fx, fy); a.style.left = `${x - a.w / 2}px`; a.style.top = `${y - a.h}px`; a.style.zIndex = '9'; if (flip) a.firstChild.style.transform = 'scaleX(-1)'; root.appendChild(a); out.push(a); return a; };
+  if (scene === 'summer-yard') { add('hen', Math.round(L.h * 0.085), 0.11, 0.9, 'idle'); add('hen', Math.round(L.h * 0.08), 0.17, 0.92, 'rust'); add('hen', Math.round(L.h * 0.075), 0.22, 0.89, 'speck'); }
+  if (scene === 'winter-barn') add('button', Math.round(L.h * 0.3), 0.19, 0.78, 'idle');
   return out;
 }
 export function castOf(lines) { const c = []; for (const l of lines) if (l.who !== 'narrator' && l.who !== 'audrey' && !c.includes(l.who)) c.push(l.who); return c; }
@@ -27,6 +35,7 @@ export function talkScreen(app, { chapter, beat, line = 0, job = null, then = nu
   const root = div('screen talk', app.ui, 'position:absolute;inset:0;'); app.setScene({ name: b.scene, mode: 'story' });
   const cast = castOf(lines); const fig = stageFigures(app, root, null, { cast, epilogue: beat === 'epilogue' });
   const L = app.L; const bx = L.land ? [L.biscuit.x + 4, L.h - 150] : [8, L.h - 150];
+  if (!(beat === 'epilogue')) sceneAnimals(app, root, b.scene);
   const bis = animalEl('biscuit', 90, 'sit'); bis.style.left = `${L.land ? L.w * 0.28 : L.w * 0.5}px`; bis.style.top = `${L.h - 150 - 70}px`; bis.style.zIndex = '10'; root.appendChild(bis); void bx;
   if (chapter === 1 && beat === 'open') for (const [id, x, hh] of [['pearl', 0.78, 120], ['pickle', 0.9, 170]]) { if (!L.land && id === 'pickle') continue; const a = animalEl(id, hh, 'idle'); a.style.left = `${L.w * x - a.w / 2}px`; a.style.top = `${L.h - 150 - hh + 6}px`; a.style.zIndex = '9'; root.appendChild(a); }
   const home = button(() => app.onHome(), { icon: 'home', label: 'Home', size: 80, cls: 'paper', name: 'home' }); root.appendChild(home); place(home, L.home);
@@ -57,7 +66,8 @@ export function talkScreen(app, { chapter, beat, line = 0, job = null, then = nu
 export function noticeScreen(app, { chapter }) {
   const cs = CHAPTER_STORY[chapter]; const ids = cs.notice; const root = div('screen notice', app.ui, 'position:absolute;inset:0;'); app.setScene({ name: cs.scene, mode: 'story' });
   const L = app.L; const home = button(() => app.onHome(), { icon: 'home', label: 'Home', size: 80, cls: 'paper', name: 'home' }); root.appendChild(home); place(home, L.home);
-  const fig = stageFigures(app, root, null, { cast: [] });
+  const fig = stageFigures(app, root, null, { cast: [], audX: NOTICE_AUDREY[cs.scene] });
+  sceneAnimals(app, root, cs.scene);
   const pl = plate({ who: 'narrator', text: 'Tap the glowing things.', hear: () => app.say(pl.txt.textContent) }); root.appendChild(pl);
   const next = button(() => finish(), { icon: 'next', label: 'Next', cls: 'primary big', w: 104, h: 84, name: 'next' }); root.appendChild(next);
   const v = view(L.w, L.h); const targets = []; const found = new Set(app.state.seen.notice.filter((x) => ids.includes(x)));

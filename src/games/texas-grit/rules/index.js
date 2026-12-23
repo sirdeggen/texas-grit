@@ -59,6 +59,7 @@ export const bales = {
   apply(s, p, g) {
     const [k, v] = ref(g.from); const [tk, tv] = ref(g.to || ''); if (g.kind !== 'drag') return null; const q = clone(p);
     if (k === 'barn' && tk === 'wagon') { if (p.loaded.length >= s.slots) return no('bales-full', p); if (v === 'ten' && q.tens > 0) { q.tens--; q.loaded.push('t'); return ok(q); } if (v === 'one' && q.ones > 0) { q.ones--; q.loaded.push('o'); return ok(q); } return null; }
+    if (k === 'barn' && v === 'ten' && tk === 'barn' && tv === 'ones' && s.tie) { if (q.tens < 1) return null; q.tens--; q.ones += 10; return ok(q, { untied: true }); }
     if (k === 'tool' && v === 'twine' && tk === 'barn' && s.tie) { if (q.ones < 10) return no('bales-few', p); q.ones -= 10; q.tens++; return ok(q, { tied: true }); }
     if (k === 'loaded') { const i = +v; const x = q.loaded[i]; if (!x) return null; q.loaded.splice(i, 1); if (x === 't') q.tens++; else q.ones++; return ok(q); }
     return null;
@@ -68,9 +69,11 @@ export const bales = {
     const { t, o } = baleNeed(s); const lt = p.loaded.filter((x) => x === 't').length; const lo = p.loaded.length - lt;
     if (lt > t) return [drag(`loaded:${p.loaded.lastIndexOf('t')}`, 'barn')];
     if (lo > o) return [drag(`loaded:${p.loaded.lastIndexOf('o')}`, 'barn')];
-    const out = []; let tens = p.tens; let ones = p.ones;
-    for (let i = lt; i < t; i++) { if (tens < 1) { out.push({ kind: 'drag', from: 'tool:twine', to: 'barn:ones' }); tens++; ones -= 10; } out.push(drag('barn:ten', 'wagon')); tens--; }
-    for (let i = lo; i < o; i++) out.push(drag('barn:one', 'wagon'));
+    const needT = t - lt; const needO = o - lo; const out = []; let tens = p.tens; let ones = p.ones;
+    // tied stacks can be cut loose again, so a board that tied too many is never a dead end
+    while (ones < needO && tens > needT && s.tie) { out.push(drag('barn:ten', 'barn:ones')); tens--; ones += 10; }
+    for (let i = 0; i < needT; i++) { if (tens < 1) { out.push({ kind: 'drag', from: 'tool:twine', to: 'barn:ones' }); tens++; ones -= 10; } out.push(drag('barn:ten', 'wagon')); tens--; }
+    for (let i = 0; i < needO; i++) out.push(drag('barn:one', 'wagon'));
     return out;
   },
   solution: (s, moves) => moves.map((m) => (m.tie ? drag('tool:twine', 'barn:ones') : drag(m.load === 'ten' ? 'barn:ten' : 'barn:one', 'wagon'))).flatMap((g, i) => g),

@@ -85,7 +85,7 @@ const SCENE_MID = {
     liveOak(P, X(g, 0.1), hz + dh * 0.1, dh * 0.36, { seed: 2, hour });
     if (!pz) mesquite(P, X(g, 0.62), dh * 0.62, dh * 0.26, { season: 'spring', seed: 4, hour });
     P.plate((c, T) => { K.fenceRun(c, T, X(g, 0.3), X(g, 0.95), hz + (pz ? 14 : dh * 0.12), { h: pz ? 24 : 46, gap: 76, seed: 3 }); }, { speckle: false });
-    if (!pz) P.plate((c, T) => { pricklyPear(c, T, X(g, 0.15), Y(g, 0.83), g.land ? 1.7 : 1.9, { seed: 4 }); bluebonnets(c, X(g, 0.28), X(g, 0.42), Y(g, 0.72), Y(g, 0.76), 14, { seed: 3, s: 1.2 }); }, { speckle: false });
+    if (!pz) P.plate((c, T) => { pricklyPear(c, T, X(g, 0.82), Y(g, 0.83), g.land ? 1.5 : 1.7, { seed: 4 }); bluebonnets(c, X(g, 0.28), X(g, 0.42), Y(g, 0.72), Y(g, 0.76), 14, { seed: 3, s: 1.2 }); }, { speckle: false });
   },
   async 'summer-yard'(P, g) {
     const { hz, dw, dh, mode, hour } = g; const pz = mode === 'puzzle';

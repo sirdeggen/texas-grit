@@ -46,3 +46,21 @@ test('solution counts match the verified table', () => {
   assert.equal(KINDS.wind.solutions(PUZZLES.windbreak.setup).filter((s) => s.length === 2).length, 2);
   assert.equal(KINDS.wind.solutions(PUZZLES['two-winds'].setup).filter((s) => s.length === 6).length, 4);
 });
+
+// Hints must work from any board she can make, not only a fresh one (DESIGN 9.5): follow next() from 200 random legal boards.
+function pool(kind, setup) {
+  const R = KINDS[kind]; const out = new Map(); const add = (g) => out.set(JSON.stringify(g), g); let p = R.init(setup);
+  for (const g of R.solution(setup, PUZZLES[Object.keys(PUZZLES).find((k) => PUZZLES[k].setup === setup)].solution)) add(g);
+  for (let i = 0; i < 30; i++) { for (const g of R.next(setup, p)) add(g); const g = R.next(setup, p)[0]; if (!g) break; const r = R.apply(setup, p, g); if (!r || r.refused) break; p = r.p; if (r.skyDone === 0) p = sky.advance(p); }
+  return [...out.values()];
+}
+for (const id of PUZZLE_IDS) {
+  test(`${id}: next() reaches solved from 200 random legal boards, and its first move is never refused`, () => {
+    const job = PUZZLES[id]; const R = KINDS[job.kind]; const setup = job.setup; const gestures = pool(job.kind, setup); let seed = 7; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    for (let walk = 0; walk < 200; walk++) {
+      let p = R.init(setup); const steps = Math.floor(rnd() * 12); for (let i = 0; i < steps; i++) { const g = gestures[Math.floor(rnd() * gestures.length)]; const r = R.apply(setup, p, g); if (r && !r.refused && !(r.wrongSlip !== undefined)) { p = r.p; if (r.skyDone === 0) p = sky.advance(p); } if (R.solved(setup, p)) break; }
+      for (let i = 0; i < 60 && !R.solved(setup, p); i++) { const gs = R.next(setup, p); assert.ok(gs.length, `${id}: next() has a move`); const r = R.apply(setup, p, gs[0]); assert.ok(r && !r.refused, `${id}: first hint move legal ${JSON.stringify(gs[0])} from ${JSON.stringify(p)}`); p = r.p; if (r.skyDone === 0) p = sky.advance(p); if (r.wrongSlip !== undefined) assert.fail('hint wrote a wrong slip'); }
+      assert.ok(R.solved(setup, p), `${id}: solved by following hints`);
+    }
+  });
+}

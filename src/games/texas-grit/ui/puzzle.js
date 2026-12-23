@@ -1,7 +1,7 @@
 // A job: the work ground with its board, the plate, the controls, the hint ladder and the done moment.
 import { PUZZLES, CHAPTERS } from '../data/puzzles.js';
-import { KINDS } from '../rules/index.js';
-import { FEEDBACK } from '../data/feedback.js';
+import { KINDS, seesaw as RSEE, liftInfo, barrowForce, chimeInfo, isCalm } from '../rules/index.js';
+import { FEEDBACK, WIND_NAMES } from '../data/feedback.js';
 import { button, plate, place, div, clamp } from './hud.js';
 import { makePuppet } from '../art/people.js';
 import { animalEl } from '../art/animals.js';
@@ -32,13 +32,28 @@ export function puzzleScreen(app, { id }) {
   let curText = job.intro; let curWho = 'narrator';
   function say(text, who = 'narrator', speak = true) { curText = text; curWho = who; pl.set(text, who); if (speak) app.say(text, who); }
   function repeat() { app.say(curText, curWho); }
-  function fb(key, extra) { const t = FEEDBACK[key]; if (!t) return; const now = performance.now(); pl.set(t, 'narrator'); curText = t; curWho = 'narrator'; if (now - lastFb > 20000 && key !== lastFbKey) { lastFb = now; lastFbKey = key; app.say(t); } }
+  function fbText(t, key = t) { const now = performance.now(); pl.set(t, 'narrator'); curText = t; curWho = 'narrator'; if (now - lastFb > 20000 && key !== lastFbKey) { lastFb = now; lastFbKey = key; app.say(t); } }
+  function fb(key) { const t = FEEDBACK[key]; if (t) fbText(t, key); }
+  const windSaid = new Set(); let chimeT = 0;
+  /** What the material says about the board she has just made (2.6): spoken at most once every 20 seconds. */
+  function feedbackAfter(r, prev) {
+    if (R.solved(setup, pieces)) return; const p = pieces;
+    switch (job.kind) {
+      case 'seesaw': { const T = RSEE.torque(setup, p); if (RSEE.count(p) > 0 && T !== 0) fb(T < 0 ? 'seesaw-down' : 'seesaw-up'); break; }
+      case 'lift': { if (p.units.length) { const inf = liftInfo(setup, p); fb(!inf.lifts ? 'lift-none' : 'lift-low'); } break; }
+      case 'barrow': { if (Object.values(p.slots).every((x) => x !== null) && barrowForce(setup, p) > setup.strength) fb('barrow-down'); break; }
+      case 'chime': { clearTimeout(chimeT); chimeT = setTimeout(() => { if (destroyed || solved) return; const info = chimeInfo(setup, pieces); if (Object.values(info).some((x) => x.left > 0 && x.right > 0 && x.torque !== 0)) fb('chime-lean'); }, 2000); break; }
+      case 'recount': { if (r.counted && p.board - prev.board > 0 && p.board - prev.board < 10) fb('recount-short'); break; }
+      case 'wind': { if (p.bales.length >= setup.bales) for (const w of setup.winds) { if (windSaid.has(w)) continue; const a = setup.animals.find((x) => !isCalm(p.bales, x.c, x.r, w)); if (a) { windSaid.add(w); fbText(`${WIND_NAMES[a.id] || a.id} ${a.id === 'hens' ? 'are' : 'is'} in the wind.`.replace('A hen is', 'A hen is'), `wind-${w}`); break; } } break; }
+      default: break;
+    }
+  }
 
   // ---- persistence ----------------------------------------------------------------------------------------------
   const persist = () => app.update((s) => { s.board = { id, pieces }; s.at = { ...s.at, screen: 'puzzle', chapter: ch, job: id, beat: 'puzzle', line: 0 }; });
 
   // ---- the board ------------------------------------------------------------------------------------------------
-  const env = { ws: null, app, land: L.land, setup, job, rules: R, get: () => pieces, act: (g) => act(g), app, say, fb };
+  const env = { ws: null, app, land: L.land, setup, job, rules: R, get: () => pieces, act: (g) => act(g), say, fb };
   function size() { return board ? [board.w, board.h] : [1000, 400]; }
   function buildBoard() {
     wsHolder.textContent = ''; pointer?.destroy(); board?.destroy?.();
@@ -71,7 +86,7 @@ export function puzzleScreen(app, { id }) {
     const r = R.apply(setup, pieces, g); if (!r) return null;
     if (r.refused) { fb(r.fb); app.sfx('refuse'); if (r.p !== pieces && r.p) { pieces = r.p; persist(); board.render(pieces); } board.onRefuse?.(g, r); audrey?.setPose?.('think'); setTimeout(() => audrey?.setPose?.('idle'), 1400); return r; }
     history.push(pieces); if (history.length > 60) history.shift(); pieces = r.p; rung = 0; wiggles = 0; clearRings(); idleT = performance.now();
-    persist(); board.render(pieces, r); board.onResult?.(r, pieces); app.sfx(g.kind === 'press' ? 'tok' : 'snap');
+    persist(); board.render(pieces, r); board.onResult?.(r, pieces); app.sfx(g.kind === 'press' ? 'tok' : 'snap'); feedbackAfter(r, history.at(-1));
     audrey?.setPose?.(job.kind === 'hoist' || job.kind === 'tackle' ? 'pull' : 'work'); clearTimeout(act.t); act.t = setTimeout(() => audrey?.setPose?.('idle'), 900);
     if (r.wrongSlip !== undefined) wrongSlip(r);
     if (r.skyDone === 0) { setTimeout(() => { if (destroyed) return; pieces = R.advance(pieces); persist(); scenery(); buildBoard(); say('Later in the evening the stars have turned. Find the North Star again.'); }, 2600); return r; }
@@ -123,7 +138,7 @@ export function puzzleScreen(app, { id }) {
   const centre = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); const s = app.stage.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; };
   app.hooks = { point: (ref) => centre(ptEl(ref)), next: () => (solved ? [] : R.next(setup, pieces)), solution: () => R.solution(setup, job.solution), pieces: () => pieces, solved: () => solved, selected: () => pointer?.selected || null, hint: () => rung, puzzleId: id, lineText: () => curText };
   return {
-    destroy() { destroyed = true; clearInterval(quiet); clearTimeout(act.t); pointer?.destroy(); life?.stop(); board?.destroy?.(); },
+    destroy() { destroyed = true; clearInterval(quiet); clearTimeout(act.t); clearTimeout(chimeT); pointer?.destroy(); life?.stop(); board?.destroy?.(); },
     resize() { layoutHud(); buildBoard(); scenery(); },
     fonts() { buildBoard(); },
   };

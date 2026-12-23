@@ -41,10 +41,29 @@ export function createSoundscape(audio, getSettings = () => ({ sound: true })) {
     bell: (c, d, t, o) => bell(c, d, t, o?.f || NOTE.A4, 0.08), turn: (c, d, t) => { noise(c, d, t, 0.03, 'highpass', 2500, 1, 0.06); osc(c, d, t, 'sawtooth', 90, 90, 0.06, 0.03); },
   };
   function motif(c, d, t, key) { const [notes, beats] = motifFor(key); const beat = 60 / BPM; let at = t; notes.forEach((s, i) => { twang(c, d, at, NOTE[s.replace('#', 's')] ?? n(s), 0.08); at += (beats[i] ?? 1) * beat; }); if (key === 'epilogue') twang(c, d, at, NOTE.D4, 0.07); }
+  // ---- beds: looped noise and small random sounds, all quiet; they stop with the Sound switch and when the page is hidden
+  let want = []; let live = null; let ducked = false; let ctxRef = null; let destRef = null;
+  const noiseLoop = (ctx, dest, type, freq, q, g) => { const len = ctx.sampleRate * 2; const buf = ctx.createBuffer(1, len, ctx.sampleRate); const d = buf.getChannelData(0); let b0 = 0; for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; b0 = 0.97 * b0 + 0.03 * w; d[i] = b0 * 6; } const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true; const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q; const gn = ctx.createGain(); gn.gain.value = g; src.connect(f); f.connect(gn); return { src, f, gn }; };
+  function startBed(ctx, dest) {
+    const master = ctx.createGain(); master.gain.value = ducked ? 0.35 : 1; master.connect(dest); const nodes = []; const timers = []; const stopFns = [];
+    for (const name of want) {
+      if (name === 'wind' || name === 'norther') { const g = name === 'norther' ? BED_GAIN.norther : BED_GAIN.wind; const n = noiseLoop(ctx, master, 'bandpass', 400, 0.8, g); n.gn.connect(master); n.src.start(); nodes.push(n.src); const lfo = ctx.createOscillator(); const lg = ctx.createGain(); lfo.frequency.value = 0.07; lg.gain.value = 120; lfo.connect(lg); lg.connect(n.f.frequency); lfo.start(); nodes.push(lfo);
+        if (name === 'norther') { const gust = () => { const t = ctx.currentTime; n.gn.gain.cancelScheduledValues(t); n.gn.gain.setValueAtTime(g * 0.6, t); n.gn.gain.linearRampToValueAtTime(g * 1.3, t + 0.75); n.gn.gain.linearRampToValueAtTime(g * 0.6, t + 1.5); timers.push(setTimeout(gust, 2500 + Math.random() * 2500)); }; gust(); } }
+      else if (name === 'cicadas') { const n = noiseLoop(ctx, master, 'bandpass', 5200, 8, BED_GAIN.cicadas); n.gn.connect(master); const am = ctx.createOscillator(); const ag = ctx.createGain(); am.frequency.value = 70; ag.gain.value = BED_GAIN.cicadas * 0.8; am.connect(ag); ag.connect(n.gn.gain); n.src.start(); am.start(); nodes.push(n.src, am); }
+      else if (name === 'creek') { const n = noiseLoop(ctx, master, 'bandpass', 900, 0.5, BED_GAIN.creek); n.gn.connect(master); n.src.start(); nodes.push(n.src); }
+      else if (name === 'birds') { const chirp = () => { const t = ctx.currentTime; for (let i = 0; i < 3; i++) { const o = ctx.createOscillator(); const e = ctx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(2600 + Math.random() * 200, t + i * 0.16); o.frequency.exponentialRampToValueAtTime(3400, t + i * 0.16 + 0.12); e.gain.setValueAtTime(0.0001, t + i * 0.16); e.gain.exponentialRampToValueAtTime(BED_GAIN.birds, t + i * 0.16 + 0.02); e.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.16 + 0.12); o.connect(e); e.connect(master); o.start(t + i * 0.16); o.stop(t + i * 0.16 + 0.14); } timers.push(setTimeout(chirp, 6000 + Math.random() * 5000)); }; timers.push(setTimeout(chirp, 1500)); }
+      else if (name === 'crickets') { const pulse = () => { const t = ctx.currentTime; for (const det of [0, 18, -14]) for (let i = 0; i < 3; i++) { const o = ctx.createOscillator(); const e = ctx.createGain(); o.type = 'sine'; o.frequency.value = 4300 + det; e.gain.setValueAtTime(0.0001, t + i * 0.17); e.gain.exponentialRampToValueAtTime(BED_GAIN.crickets, t + i * 0.17 + 0.02); e.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.17 + 0.09); o.connect(e); e.connect(master); o.start(t + i * 0.17); o.stop(t + i * 0.17 + 0.1); } timers.push(setTimeout(pulse, 1400)); }; pulse(); }
+      else if (name === 'chime') { const ring = () => { const t = ctx.currentTime; bell(ctx, master, t, [NOTE.D5, NOTE.F5s, NOTE.A5][Math.floor(Math.random() * 3)], BED_GAIN.chime * 2, 1); timers.push(setTimeout(ring, 5000 + Math.random() * 4000)); }; timers.push(setTimeout(ring, 2500)); }
+    }
+    return { master, nodes, timers, stop() { timers.forEach(clearTimeout); try { master.gain.setTargetAtTime(0, ctx.currentTime, 0.1); } catch { /* closed */ } setTimeout(() => { nodes.forEach((x) => { try { x.stop(); } catch { /* stopped */ } }); try { master.disconnect(); } catch { /* gone */ } }, 500); } };
+  }
+  function applyBed() { if (live) { live.stop(); live = null; } if (!want.length || !on() || !audio) return; withMix(audio, (ctx, dest) => { if (live) return; ctxRef = ctx; destRef = dest; live = startBed(ctx, dest); }); }
   return {
+    setBed(names) { const list = Array.isArray(names) ? names : names ? [names] : []; bed = list.join('+'); if (list.join('+') === want.join('+') && live) return; want = list; applyBed(); },
+    sync() { applyBed(); },
+    duck(v) { ducked = v; if (live && ctxRef) { try { live.master.gain.setTargetAtTime(v ? 0.35 : 1, ctxRef.currentTime, v ? 0.07 : 0.2); } catch { /* closed */ } } },
     play(name, opts) { if (!on()) return; const now = performance.now(); if (name !== 'gouge' && !gate(name, now)) return; if (name === 'gouge' && now - (last.get('g') ?? -Infinity) < 60) return; if (name === 'gouge') last.set('g', now);
       withMix(audio, (ctx, dest, t) => { try { if (name === 'motif') motif(ctx, dest, t, opts?.chapter ?? 1); else if (name === 'twang') twang(ctx, dest, t, opts?.f || NOTE.D4); else (E[name] || E.tok)(ctx, dest, t, opts); } catch { /* a sound never breaks a tap */ } }); },
-    setBed(name) { bed = name; },
-    stop() { bed = null; }, pause() { hidden = true; }, resume() { hidden = false; }, get bed() { return bed; }, get alive() { return alive; }, E: Object.keys(E),
+    stop() { bed = null; want = []; if (live) { live.stop(); live = null; } }, pause() { hidden = true; if (live) { live.stop(); live = null; } }, resume() { hidden = false; applyBed(); }, get bed() { return bed; }, get alive() { return alive; }, E: Object.keys(E),
   };
 }

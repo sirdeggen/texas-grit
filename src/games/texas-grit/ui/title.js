@@ -14,7 +14,7 @@ export function titleScreen(app) {
   const has = app.hasSave();
   const chapName = () => { const c = app.state.chapter; return c >= 6 ? 'Spring again' : `Chapter ${Math.max(1, Math.min(5, app.state.at.chapter || c))}: ${CHAPTER_TITLES[Math.max(1, Math.min(5, app.state.at.chapter || c))]}`; };
   function build() {
-    life.forEach((l) => l.stop()); life = []; fig.textContent = ''; menu.textContent = ''; btn = {};
+    life.forEach((l) => l.stop()); life = []; fig.textContent = ''; menu.textContent = ''; btn = {}; root.querySelectorAll('.signhold').forEach((n) => n.remove());
     const L = app.L; const v = view(L.w, L.h); const land = v.land; const s = v.s; const G = land ? TITLE_GEOM.land : TITLE_GEOM.port; const P = (x, y) => toStage(v, x, y);
     // characters, drawn in the picture at their places
     const aud = land ? { x: 860, feet: 645, h: 246 } : { x: 513, feet: 819, h: 307 }; const pick = land ? { x: 24, feet: 645, h: 230 } : { x: 140, feet: 799, h: 266 }; const bis = land ? { x: 470, feet: 614, h: 77 } : { x: 60, feet: 819, h: 90 };
@@ -30,6 +30,8 @@ export function titleScreen(app) {
     if (has) mk('continue', 'Continue', 'next', 'primary big', rects.main, chapName(), () => resume(app), true); else mk('begin', 'Begin', 'next', 'primary big', rects.main, null, () => { startChapter(app, 1); }, true);
     if (has) { mk('new', 'New game', 'rest', 'second', rects.a, null, () => app.go('confirm')); mk('free', 'Free play', 'free', 'second', rects.b, null, () => app.go('print', { back: 'title' })); mk('ranch', 'Ranch', 'ranch', 'second', rects.c, null, () => app.go('ranch', { back: 'title' })); }
     else { mk('free', 'Free play', 'free', 'second', rects.a, null, () => app.go('print', { back: 'title' })); mk('ranch', 'Ranch', 'ranch', 'second', rects.b, null, () => app.go('ranch', { back: 'title' })); }
+    // holding the sign for 600 ms opens the Grown-ups note, like the corner button does
+    { const [hx, hy] = P(G.sign[0], G.sign[1]); const [hx2, hy2] = P(G.sign[2], G.sign[3]); const hold = document.createElement('div'); hold.className = 'signhold'; hold.setAttribute('role', 'button'); hold.setAttribute('aria-label', 'Hold to open the note for grown-ups'); hold.style.cssText = `position:absolute;left:${hx}px;top:${hy}px;width:${hx2 - hx}px;height:${hy2 - hy}px;z-index:20;`; let t = 0; hold.addEventListener('pointerdown', () => { t = setTimeout(() => app.go('grownups', { back: 'title' }), 600); }); for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) hold.addEventListener(ev, () => clearTimeout(t)); fig.parentElement.insertBefore(hold, menu); }
     const home = button(() => app.onHome(), { icon: 'home', label: 'Home', size: 80, cls: 'paper', name: 'home' }); menu.appendChild(home); place(home, L.home);
     // top right: Grown-ups, Voice, Sound
     const st = app.state.settings; const tr = (name, label, icon, on, fn, k) => { const b = button(fn, { icon, label, w: name === 'grownups' ? 92 : 74, h: 70, cls: on === false ? 'dim off paper' : 'paper', aria: name === 'voice' ? `Voice, ${on ? 'on' : 'off'}` : name === 'sound' ? `Sound, ${on ? 'on' : 'off'}` : label, name }); b.classList.add('tiny'); b.style.position = 'absolute'; b.style.left = `${L.w - 16 - L.safe.r - [92 + 74 + 74 + 20, 74 + 74 + 10, 74][k]}px`; b.style.top = `${16 + L.safe.t}px`; if (on === false) b.insertAdjacentHTML('beforeend', '<i class="slash"></i>'); menu.appendChild(b); btn[name] = b; };

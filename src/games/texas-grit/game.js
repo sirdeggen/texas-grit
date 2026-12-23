@@ -9,6 +9,7 @@ import { createSoundscape } from './sound/soundscape.js';
 import { installTestHook } from './testhook.js';
 import { SCREENS_MAP } from './ui/screens.js';
 
+const bedFor = (spec) => { const n = spec.name; const h = spec.hour; if (n === 'norther-pasture') return ['norther']; if (n === 'summer-yard') return ['wind', 'cicadas']; if (n === 'fall-grove' || n === 'chime-porch') return ['wind', 'creek']; if (n === 'spring-pen' || n === 'spring-return' || n === 'title') return ['wind', 'birds']; if (n === 'calm-dusk' || n === 'night-sky') return ['wind', 'crickets']; if (n === 'ranch') return h === 'dawn' || h === 'morning' ? ['wind', 'birds'] : h === 'dusk' || h === 'night' ? ['wind', 'crickets', 'chime'] : ['wind']; if (n === 'winter-barn' || n === 'pulley-gate') return ['wind']; return ['wind']; };
 export function mount(root, { audio = null, onHome = () => {} } = {}) {
   root.textContent = '';
   const stage = document.createElement('div'); stage.className = 'stage'; root.appendChild(stage);
@@ -26,6 +27,7 @@ export function mount(root, { audio = null, onHome = () => {} } = {}) {
   const sound = createSoundscape(audio, () => app.state.settings);
   app.sound = sound; app.sfx = (n, o) => sound.play(n, o);
   speech.setOn(app.state.settings.voice);
+  app.listeners.add((st) => { speech.setOn(st.settings.voice); sound.sync?.(); });
 
   function safe() { const s = getComputedStyle(probe); return { t: parseFloat(s.paddingTop) || 0, r: parseFloat(s.paddingRight) || 0, b: parseFloat(s.paddingBottom) || 0, l: parseFloat(s.paddingLeft) || 0 }; }
   function measure() { const r = stage.getBoundingClientRect(); const w = Math.round(r.width) || innerWidth; const h = Math.round(r.height) || innerHeight; app.L = layout(w, h, safe()); return app.L; }
@@ -35,7 +37,7 @@ export function mount(root, { audio = null, onHome = () => {} } = {}) {
   app.update = (fn) => { fn(app.state); writeSave(app.state); for (const l of app.listeners) l(app.state); };
   app.at = (patch) => app.update((s) => { s.at = { ...s.at, ...patch }; });
   app.hasSave = () => hasSave(app.state);
-  app.say = (text, who = 'narrator') => speech.speak(text, who);
+  app.say = (text, who = 'narrator') => { sound.duck?.(true); const p = speech.speak(text, who); Promise.resolve(p).then(() => setTimeout(() => sound.duck?.(false), 600), () => sound.duck?.(false)); return p; };
   app.cancelSpeech = () => speech.cancel();
 
   // ---- scenes -----------------------------------------------------------------------------------------------
@@ -47,9 +49,16 @@ export function mount(root, { audio = null, onHome = () => {} } = {}) {
     let built = sceneCache.get(key);
     if (!built) { built = await buildScene({ ...spec, W: L.w, H: L.h, groundTop: L.groundTop, dpr: dprNow(), land: L.land, L }); if (sceneCache.size > 6) sceneCache.delete(sceneCache.keys().next().value); sceneCache.set(key, built); }
     if (my !== sceneSerial) return;
-    const sw = (cv, holder, z) => { const old = [...holder.children]; cv.style.cssText = `position:absolute;left:0;top:0;width:${L.w}px;height:${L.h}px;opacity:0;transition:opacity 300ms;`; holder.appendChild(cv); requestAnimationFrame(() => requestAnimationFrame(() => { cv.style.opacity = '1'; })); setTimeout(() => old.forEach((o) => o.remove()), 340); };
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches; const first = !bgHolder.children.length; const prevName = app.prevSceneName; app.prevSceneName = spec.name;
+    const mode = reduced || first ? 'fade' : spec.steps ? 'steps' : prevName !== spec.name ? 'wipe' : 'fade';
+    const sw = (cv, holder) => { const old = [...holder.children]; cv.style.cssText = `position:absolute;left:0;top:0;width:${L.w}px;height:${L.h}px;`;
+      if (mode === 'fade') { cv.style.opacity = '0'; cv.style.transition = `opacity ${reduced ? 150 : 300}ms`; holder.appendChild(cv); requestAnimationFrame(() => requestAnimationFrame(() => { cv.style.opacity = '1'; })); setTimeout(() => old.forEach((o) => o.remove()), reduced ? 180 : 340); return; }
+      holder.appendChild(cv); if (mode === 'wipe') { cv.style.clipPath = 'inset(0 100% 0 0)'; cv.style.transition = 'clip-path 700ms linear'; requestAnimationFrame(() => requestAnimationFrame(() => { cv.style.clipPath = 'inset(0 0 0 0)'; })); }
+      else { let k = 0; const stepTo = ['inset(0 0 66% 0)', 'inset(0 0 33% 0)', 'inset(0 0 0 0)']; cv.style.clipPath = 'inset(0 0 100% 0)'; const run = () => { cv.style.clipPath = stepTo[k++]; if (k < 3) setTimeout(run, 400); }; requestAnimationFrame(run); }
+      setTimeout(() => old.forEach((o) => o.remove()), mode === 'wipe' ? 760 : 1260); if (holder === bgHolder) roller(mode); };
+    const roller = (m) => { if (m !== 'wipe') return; const r = document.createElement('div'); r.className = 'brayer'; stage.appendChild(r); setTimeout(() => r.remove(), 800); };
     sw(built.bg, bgHolder); if (built.over) { built.over.dataset.over = '1'; sw(built.over, overHolder); } else overHolder.textContent = '';
-    app.sceneBuilt = built;
+    app.sceneBuilt = built; sound.setBed(bedFor(spec));
   };
 
   // ---- screens ------------------------------------------------------------------------------------------------

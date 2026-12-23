@@ -1407,7 +1407,5 @@ Written by the engineer who built it. Read this first if you continue the work.
 - *Controls.* Labels are 15 px in the five-button cluster ("Take back" does not fit in 84 px at 17 px) and wrap to two lines at 64 px on phones. The title's three small buttons are 116 px wide, not 88, so "New game" and "Free play" never touch the frame.
 
 **Known gaps (small)**
-- Sound beds (wind, birds, cicadas) are not implemented; the soundscape has every effect, the motifs and the animal sounds, and the bed gains are tested as constants (`setBed` only records the name).
-- The plate wipe is a 300 ms crossfade, and the hour change is a crossfade, not three printed steps. Reduced motion removes the drifting and swaying loops.
-- The Grown-ups note opens from its button only (no long press).
+- (Resolved) Sound beds, the plate wipe, the stepped hour change and the long press on the sign are built.
 - The Print Shop "Print" animation is one roller and a press; the peel is the paper settling.

@@ -165,3 +165,7 @@ button:focus-visible { outline: 4px solid var(--ochre); outline-offset: 3px; }
 
 .phone .btn.cl .lab { white-space: normal; max-width: 58px; line-height: 1; font-size: 15px; }
 .phone .btn.cl .ico { width: 26px; height: 26px; margin-top: 0; }
+
+.brayer { position: absolute; top: 0; bottom: 0; width: 180px; left: -180px; z-index: 36; background: var(--night); border-right: 8px solid var(--paper); border-left: 4px solid var(--paper); pointer-events: none; animation: brayer 700ms linear forwards; }
+@keyframes brayer { to { transform: translateX(calc(100vw + 180px)); } }
+@media (prefers-reduced-motion: reduce) { .brayer { display: none; } }

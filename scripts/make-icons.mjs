@@ -1,203 +1,34 @@
+// node scripts/make-icons.mjs: draws the Texas Grit picture (src/games/texas-grit/art/icon-shapes.js) into
+// public/favicon.svg, public/apple-touch-icon.png and public/icons/icon-192, icon-512 and icon-maskable-512.
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
+import { iconShapes, toSvg, toPolygons } from '../src/games/texas-grit/art/icon-shapes.js';
 
 const root = path.resolve(import.meta.dirname, '..');
+const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 
-function create(w, h) {
-  return { w, h, data: new Uint8ClampedArray(w * h * 4) };
-}
-
-function blend(img, x, y, r, g, b, a) {
-  if (a <= 0 || x < 0 || y < 0 || x >= img.w || y >= img.h) return;
-  const i = (y * img.w + x) * 4;
-  const sa = a / 255;
-  const da = img.data[i + 3] / 255;
-  const out = sa + da * (1 - sa);
-  if (out <= 0) return;
-  img.data[i] = (r * sa + img.data[i] * da * (1 - sa)) / out;
-  img.data[i + 1] = (g * sa + img.data[i + 1] * da * (1 - sa)) / out;
-  img.data[i + 2] = (b * sa + img.data[i + 2] * da * (1 - sa)) / out;
-  img.data[i + 3] = out * 255;
-}
-
-const PAPER = [245, 239, 228, 255];
-const BIRCH = [230, 213, 184, 255];
-const OAK = [201, 167, 124, 255];
-const WALNUT = [94, 70, 50, 255];
-const SAGE = [157, 176, 143, 255];
-const OCHRE = [212, 168, 87, 255];
-
-function fillSolid(img, color) {
-  const [r, g, b, a] = color;
-  for (let i = 0; i < img.data.length; i += 4) {
-    img.data[i] = r;
-    img.data[i + 1] = g;
-    img.data[i + 2] = b;
-    img.data[i + 3] = a;
-  }
-}
-
-function fillCircle(img, cx, cy, rad, color) {
-  const [r, g, b, a] = color;
-  const y0 = Math.max(0, Math.floor(cy - rad - 1));
-  const y1 = Math.min(img.h - 1, Math.ceil(cy + rad + 1));
-  const x0 = Math.max(0, Math.floor(cx - rad - 1));
-  const x1 = Math.min(img.w - 1, Math.ceil(cx + rad + 1));
-  for (let y = y0; y <= y1; y += 1) {
-    for (let x = x0; x <= x1; x += 1) {
-      const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy);
-      const cov = Math.max(0, Math.min(1, rad + 0.75 - d));
-      if (cov > 0) blend(img, x, y, r, g, b, a * cov);
+/** Even-odd polygon fill with 4x4 supersampling, over an RGBA buffer. */
+function raster(size, polys, scale) {
+  const data = new Uint8ClampedArray(size * size * 4); const SS = 4;
+  for (const { pts, fill } of polys) {
+    const [r, g, b] = hex(fill); const P = pts.map(([x, y]) => [x * scale, y * scale]); let y0 = Infinity; let y1 = -Infinity; let x0 = Infinity; let x1 = -Infinity;
+    for (const [x, y] of P) { y0 = Math.min(y0, y); y1 = Math.max(y1, y); x0 = Math.min(x0, x); x1 = Math.max(x1, x); }
+    for (let py = Math.max(0, Math.floor(y0)); py <= Math.min(size - 1, Math.ceil(y1)); py++) for (let px = Math.max(0, Math.floor(x0)); px <= Math.min(size - 1, Math.ceil(x1)); px++) {
+      let hit = 0;
+      for (let sy = 0; sy < SS; sy++) for (let sx = 0; sx < SS; sx++) { const x = px + (sx + 0.5) / SS; const y = py + (sy + 0.5) / SS; let inside = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, yi] = P[i]; const [xj, yj] = P[j]; if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside; } if (inside) hit++; }
+      const a = hit / (SS * SS); if (!a) continue; const i = (py * size + px) * 4; const da = data[i + 3] / 255; const oa = a + da * (1 - a);
+      data[i] = (r * a + data[i] * da * (1 - a)) / oa; data[i + 1] = (g * a + data[i + 1] * da * (1 - a)) / oa; data[i + 2] = (b * a + data[i + 2] * da * (1 - a)) / oa; data[i + 3] = oa * 255;
     }
   }
+  return data;
 }
+const crcTable = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+const crc = (buf) => { let c = 0xffffffff; for (const b of buf) c = crcTable[(c ^ b) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+const chunk = (type, data) => { const len = Buffer.alloc(4); len.writeUInt32BE(data.length); const body = Buffer.concat([Buffer.from(type), data]); const c = Buffer.alloc(4); c.writeUInt32BE(crc(body)); return Buffer.concat([len, body, c]); };
+function png(size, rgba) { const head = Buffer.alloc(13); head.writeUInt32BE(size, 0); head.writeUInt32BE(size, 4); head[8] = 8; head[9] = 6; const raw = Buffer.alloc((size * 4 + 1) * size); for (let y = 0; y < size; y++) { raw[y * (size * 4 + 1)] = 0; Buffer.from(rgba.buffer, y * size * 4, size * 4).copy(raw, y * (size * 4 + 1) + 1); } return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', head), chunk('IDAT', zlib.deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0))]); }
 
-function fillEllipse(img, cx, cy, rx, ry, color, rot = 0) {
-  const [r, g, b, a] = color;
-  const pad = Math.max(rx, ry) + 2;
-  const y0 = Math.max(0, Math.floor(cy - pad));
-  const y1 = Math.min(img.h - 1, Math.ceil(cy + pad));
-  const x0 = Math.max(0, Math.floor(cx - pad));
-  const x1 = Math.min(img.w - 1, Math.ceil(cx + pad));
-  const cos = Math.cos(rot);
-  const sin = Math.sin(rot);
-  for (let y = y0; y <= y1; y += 1) {
-    for (let x = x0; x <= x1; x += 1) {
-      const dx = x + 0.5 - cx;
-      const dy = y + 0.5 - cy;
-      const lx = dx * cos + dy * sin;
-      const ly = -dx * sin + dy * cos;
-      const d = Math.hypot(lx / rx, ly / ry);
-      const cov = Math.max(0, Math.min(1, 1.08 - d));
-      if (cov > 0) blend(img, x, y, r, g, b, a * cov * 0.92 + (d < 1 ? a * 0.08 : 0));
-    }
-  }
-}
-
-function pointInPoly(x, y, pts) {
-  let inside = false;
-  for (let i = 0, j = pts.length - 1; i < pts.length; j = i, i += 1) {
-    const xi = pts[i][0];
-    const yi = pts[i][1];
-    const xj = pts[j][0];
-    const yj = pts[j][1];
-    const intersect = (yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi + 0.00001) + xi;
-    if (intersect) inside = !inside;
-  }
-  return inside;
-}
-
-function fillPoly(img, pts, color) {
-  const [r, g, b, a] = color;
-  let minX = img.w;
-  let minY = img.h;
-  let maxX = 0;
-  let maxY = 0;
-  for (const [x, y] of pts) {
-    minX = Math.min(minX, x);
-    minY = Math.min(minY, y);
-    maxX = Math.max(maxX, x);
-    maxY = Math.max(maxY, y);
-  }
-  const x0 = Math.max(0, Math.floor(minX));
-  const y0 = Math.max(0, Math.floor(minY));
-  const x1 = Math.min(img.w - 1, Math.ceil(maxX));
-  const y1 = Math.min(img.h - 1, Math.ceil(maxY));
-  for (let y = y0; y <= y1; y += 1) {
-    for (let x = x0; x <= x1; x += 1) {
-      let hits = 0;
-      for (const [ox, oy] of [[0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]]) {
-        if (pointInPoly(x + ox, y + oy, pts)) hits += 1;
-      }
-      if (hits) blend(img, x, y, r, g, b, a * (hits / 4));
-    }
-  }
-}
-
-function drawScene(img, pad) {
-  const s = img.w;
-  const u = (n) => pad + (n / 100) * (s - pad * 2);
-  const span = s - pad * 2;
-  fillCircle(img, u(68), u(28), span * 0.1, OCHRE);
-  fillEllipse(img, u(50), u(74), span * 0.4, span * 0.14, SAGE);
-  fillPoly(img, [
-    [u(30), u(58)],
-    [u(70), u(58)],
-    [u(70), u(82)],
-    [u(30), u(82)],
-  ], PAPER);
-  fillPoly(img, [
-    [u(24), u(60)],
-    [u(50), u(36)],
-    [u(76), u(60)],
-  ], OAK);
-  fillPoly(img, [
-    [u(45), u(68)],
-    [u(55), u(68)],
-    [u(55), u(82)],
-    [u(45), u(82)],
-  ], WALNUT);
-}
-
-function render(size, maskable) {
-  const img = create(size, size);
-  fillSolid(img, BIRCH);
-  drawScene(img, maskable ? size * 0.18 : size * 0.08);
-  return img;
-}
-
-function crc32(buf) {
-  let c = ~0;
-  for (let i = 0; i < buf.length; i += 1) {
-    c ^= buf[i];
-    for (let k = 0; k < 8; k += 1) c = (c >>> 1) ^ (0xedb88320 & -(c & 1));
-  }
-  return ~c >>> 0;
-}
-
-function chunk(type, data) {
-  const length = Buffer.alloc(4);
-  length.writeUInt32BE(data.length, 0);
-  const name = Buffer.from(type);
-  const body = Buffer.concat([name, data]);
-  const crc = Buffer.alloc(4);
-  crc.writeUInt32BE(crc32(body), 0);
-  return Buffer.concat([length, name, data, crc]);
-}
-
-function encodePNG(img) {
-  const stride = img.w * 4 + 1;
-  const raw = Buffer.alloc(stride * img.h);
-  for (let y = 0; y < img.h; y += 1) {
-    raw[y * stride] = 0;
-    Buffer.from(img.data.buffer, img.data.byteOffset + y * img.w * 4, img.w * 4).copy(raw, y * stride + 1);
-  }
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(img.w, 0);
-  ihdr.writeUInt32BE(img.h, 4);
-  ihdr[8] = 8;
-  ihdr[9] = 6;
-  const sig = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
-  return Buffer.concat([
-    sig,
-    chunk('IHDR', ihdr),
-    chunk('IDAT', zlib.deflateSync(raw)),
-    chunk('IEND', Buffer.alloc(0)),
-  ]);
-}
-
-const outputs = [
-  ['public/apple-touch-icon.png', 180, false],
-  ['public/icons/icon-192.png', 192, false],
-  ['public/icons/icon-512.png', 512, false],
-  ['public/icons/icon-maskable-512.png', 512, true],
-];
-
-for (const [file, size, maskable] of outputs) {
-  const png = encodePNG(render(size, maskable));
-  const dest = path.join(root, file);
-  fs.mkdirSync(path.dirname(dest), { recursive: true });
-  fs.writeFileSync(dest, png);
-  console.log(file, png.length);
-}
+const write = (rel, buf) => { const p = path.join(root, rel); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, buf); console.log('wrote', rel); };
+const art = toPolygons(iconShapes()); const maskable = toPolygons(iconShapes({ maskable: true }));
+write('public/favicon.svg', toSvg(iconShapes(), 100, 100, { label: false }));
+for (const [rel, size, set] of [['public/icons/icon-192.png', 192, art], ['public/icons/icon-512.png', 512, art], ['public/icons/icon-maskable-512.png', 512, maskable], ['public/apple-touch-icon.png', 180, maskable]]) write(rel, png(size, raster(size, set, size / 100)));

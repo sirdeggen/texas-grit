@@ -69,6 +69,7 @@ export function mount(root, { audio = null, onHome = () => {} } = {}) {
   if (document.fonts?.addEventListener) document.fonts.addEventListener('loadingdone', () => { app.screen?.fonts?.(); });
 
   installTestHook(app);
+  if (import.meta.env?.DEV) window.__tgApp = app;
   app.go('title');
   app.destroy = () => { ro.disconnect(); app.screen?.destroy?.(); speech.destroy(); sound.stop?.(); };
   return app;

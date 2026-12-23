@@ -3,7 +3,7 @@ import { WHO, ALL_LINES, fill } from './story.js';
 
 /** Words the voice says better spelled for the ear. Only the voice sees these; the cards never change. */
 export const RESPELL = {
-  mesquite: 'mess-keet', pecan: 'pih-kahn', pecans: 'pih-kahns', trough: 'troff', troughs: 'troffs', cenizo: 'sen-ee-so', windlass: 'wind lass',
+  mesquite: 'mess-keet', pecan: 'pih-kahn', pecans: 'pih-kahns', trough: 'troff', cenizo: 'sen-ee-so', windlass: 'wind lass',
   Fahrenheit: 'fair en height', fulcrum: 'full krum', heeler: 'heel er', Orion: 'oh rye un', cicadas: 'sih kay dahs', mobile: 'mo beel', bluebonnet: 'blue bonnet',
 };
 export const BETWEEN_SPEAKERS_MS = 300;

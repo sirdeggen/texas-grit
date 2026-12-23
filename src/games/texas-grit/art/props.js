@@ -28,7 +28,14 @@ export function shed(c, T, x, y, w, { hay = true, seed = 5 } = {}) {
   for (const px of [x0 + 6, x + w / 2 - 6]) post(c, T, px, y, h - 6, { seed: seed + (px | 0), w: 10 });
   if (hay) { for (let i = 0; i < 3; i++) for (let j = 0; j <= i; j++) { const bx = x - 40 + i * 4 + j * 26; const by = y - 4 - (2 - i) * 22; c.fillStyle = C.dust; c.fill(polyPath([[bx, by - 20], [bx + 24, by - 20], [bx + 24, by], [bx, by]], { amp: 0.8, seed: i * 3 + j })); c.fillStyle = C.ochre; c.fill(polyPath([[bx + 1, by - 22], [bx + 23, by - 22], [bx + 23, by - 6], [bx + 1, by - 6]], { amp: 0.8, seed: 9 + i * 3 + j })); } T.cut((g) => { const r = rng(seed); for (let i = 0; i < 14; i++) gouge(g, x - 40 + r() * 80, y - 56 + r() * 52, 14, 0.1, 2, { seed: i }); }); }
 }
-export function haystack(c, T, x, y, w, { seed = 2 } = {}) { c.fillStyle = C.dust; c.fill(wobble(blobPoints(x + 3, y - w * 0.2 + 3, w * 0.5, w * 0.34, { seed }), { amp: 1.4, seed })); c.fillStyle = C.ochre; c.fill(wobble(blobPoints(x, y - w * 0.22, w * 0.5, w * 0.34, { seed: seed + 1 }), { amp: 1.4, seed: seed + 1 })); T.cut((g) => { const r = rng(seed); for (let i = 0; i < 16; i++) gouge(g, x - w * 0.4 + r() * w * 0.8, y - w * 0.45 + r() * w * 0.4, w * 0.2, -0.3 + r() * 0.6, 2.4, { seed: i }); }); }
+export function haystack(c, T, x, y, w, { seed = 2 } = {}) {
+  // a round stack with a peaked crown: the straw falls from the top in long cuts, and a rope band holds it
+  const h = w * 0.64; const body = (dx, dy, k = 1) => [[x - w * 0.5 * k + dx, y + dy], [x - w * 0.47 * k + dx, y - h * 0.42 + dy], [x - w * 0.24 * k + dx, y - h * 0.86 + dy], [x + dx, y - h + dy], [x + w * 0.24 * k + dx, y - h * 0.86 + dy], [x + w * 0.47 * k + dx, y - h * 0.42 + dy], [x + w * 0.5 * k + dx, y + dy]];
+  c.fillStyle = C.night; c.fill(polyPath(body(4, 4), { amp: 1.4, step: 16, seed })); c.fillStyle = C.ochre; c.fill(polyPath(body(0, 0), { amp: 1.4, step: 16, seed: seed + 1 }));
+  c.fillStyle = C.dust; c.fill(polyPath([[x + w * 0.04, y], [x + w * 0.02, y - h * 0.98], [x + w * 0.24, y - h * 0.86], [x + w * 0.47, y - h * 0.42], [x + w * 0.5, y]], { amp: 1.2, step: 16, seed: seed + 2 }));
+  c.fillStyle = C.rust; c.fillRect(x - w * 0.48, y - h * 0.42, w * 0.96, 5);
+  T.cut((g) => { const r = rng(seed); for (let i = 0; i < 22; i++) { const t = (i / 22) * 2 - 1; gouge(g, x + t * w * 0.05 + (r() - 0.5) * 6, y - h * 0.96 + r() * h * 0.2, h * (0.45 + r() * 0.4), Math.PI / 2 - t * 0.7, 2.4, { seed: i, bend: 0.05 }); } });
+}
 export function porch(c, T, x, y, w, { chime = true, seed = 6, broken = false } = {}) {
   const h = w * 0.8; const x0 = x - w / 2;
   boards(c, T, x0, y - h * 0.7, x0 + w, y, { seed, base: C.ochre, n: Math.round(w / 12) });

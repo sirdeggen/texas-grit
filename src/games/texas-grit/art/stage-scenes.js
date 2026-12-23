@@ -98,7 +98,7 @@ const SCENE_MID = {
     const { hz, dw, dh, mode, hour } = g; const pz = mode === 'puzzle';
     P.plate((c, T) => { K.shed(c, T, X(g, 0.82), hz + (pz ? 16 : dh * 0.16), dw * (g.land ? 0.22 : 0.3), { seed: 5 }); }, { speckle: true });
     mesquite(P, X(g, 0.08), hz + (pz ? 20 : dh * 0.14), dh * 0.34, { season: 'summer', seed: 6, hour });
-    if (!pz) P.plate((c, T) => { K.haystack(c, T, X(g, 0.1), Y(g, 0.52) + 40, 90, { seed: 3 }); K.lizard(c, X(g, 0.84), Y(g, 0.87), 1.6); K.boulder(c, T, X(g, 0.86), Y(g, 0.9), 70, { seed: 4 }); K.trough(c, T, X(g, 0.15), Y(g, 0.88), 120, { seed: 2 }); }, { speckle: false });
+    if (!pz) P.plate((c, T) => { K.haystack(c, T, X(g, 0.1), Y(g, 0.52) + 40, 90, { seed: 3 }); K.lizard(c, X(g, 0.84), Y(g, 0.8), 1.6); K.boulder(c, T, X(g, 0.9), Y(g, 0.78), 70, { seed: 4 }); K.trough(c, T, X(g, 0.5), Y(g, 0.84), 110, { seed: 2 }); }, { speckle: false });
   },
   async 'fall-grove'(P, g) {
     const { hz, dw, dh, mode, hour } = g; const pz = mode === 'puzzle'; const n = g.land ? 5 : 3;

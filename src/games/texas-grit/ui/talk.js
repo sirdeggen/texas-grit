@@ -11,7 +11,7 @@ import { iconSvg } from '../art/icons.js';
 const SCENE_ANIMALS = { 1: ['pearl', 'pickle', 'biscuit'], 2: ['biscuit'], 3: ['biscuit'], 4: ['biscuit'], 5: ['biscuit'] };
 
 function stageFigures(app, root, who, { audrey = true, mood = 'idle', cast = [], epilogue = false, audX = null } = {}) {
-  const L = app.L; const out = { puppets: {}, stop: [] }; const land = L.land; const feet = L.h - (L.phone ? 190 : 150);
+  const L = app.L; const out = { puppets: {}, stop: [] }; const land = L.land; const feet = L.h - (L.phone ? 214 : 150);
   const audH = Math.round(L.h * (L.phone ? 0.26 : land ? 0.45 : 0.32)); const adultH = Math.round(audH * 1.3);
   const mk = (id, H, x, z = 10) => { const p = makePuppet(id, H, { pose: 'idle' }); p.el.style.left = `${x - p.L.cx}px`; p.el.style.top = `${feet - H}px`; p.el.style.zIndex = String(z); root.appendChild(p.el); out.stop.push(puppetLife(p).stop); out.puppets[id] = p; return p; };
   if (epilogue) { const order = ['mommy', 'daddy', 'bella', 'hugh', 'tristan', 'olivia', 'mia', 'luke']; const H1 = Math.round(L.h * (land ? 0.3 : 0.2)); order.forEach((id, i) => { const adult = id === 'mommy' || id === 'daddy'; const rowY = land ? 0 : (i % 2 ? 0.07 : 0); const H = adult ? Math.round(H1 * 1.45) : Math.round(H1 * 1.05); const p = mk(id, H, L.w * (0.1 + i * (land ? 0.115 : 0.115)), 8); p.el.style.top = `${feet - H - (land ? 0 : rowY * L.h) - (i % 2 && !land ? 40 : 0)}px`; }); mk('audrey', Math.round(L.h * (land ? 0.42 : 0.3)), L.w * (land ? 0.5 : 0.5), 11); return out; }
@@ -24,8 +24,8 @@ function stageFigures(app, root, who, { audrey = true, mood = 'idle', cast = [],
 export function sceneAnimals(app, root, scene) {
   const L = app.L; const v = view(L.w, L.h); const at = (fx, fy) => toStage(v, fx * v.dw, fy * v.dh); const out = [];
   const add = (kind, h, fx, fy, pose = 'idle', flip = false) => { const a = animalEl(kind, h, pose); const [x, y] = at(fx, fy); a.style.left = `${x - a.w / 2}px`; a.style.top = `${y - a.h}px`; a.style.zIndex = '9'; if (flip) a.firstChild.style.transform = 'scaleX(-1)'; root.appendChild(a); out.push(a); return a; };
-  if (scene === 'summer-yard') { add('hen', Math.round(L.h * 0.085), 0.11, 0.9, 'idle'); add('hen', Math.round(L.h * 0.08), 0.17, 0.92, 'rust'); add('hen', Math.round(L.h * 0.075), 0.22, 0.89, 'speck'); }
-  if (scene === 'winter-barn') add('button', Math.round(L.h * 0.3), 0.19, 0.78, 'idle');
+  if (scene === 'summer-yard') { add('hen', Math.round(L.h * 0.085), 0.34, 0.83, 'idle'); add('hen', Math.round(L.h * 0.08), 0.39, 0.85, 'rust'); add('hen', Math.round(L.h * 0.075), 0.43, 0.82, 'speck'); }
+  if (scene === 'winter-barn') add('button', Math.round(L.h * 0.3), L.land ? 0.44 : 0.5, 0.8, 'idle');
   return out;
 }
 const GESTURE = ['gesture', 'idle', 'hips', 'gesture', 'reach'];
@@ -51,6 +51,9 @@ export function talkScreen(app, { chapter, beat, line = 0, job = null, then = nu
   if (!(beat === 'epilogue')) sceneAnimals(app, root, b.scene);
   const bis = animalEl('biscuit', 90, 'sit'); bis.style.left = `${L.land ? L.w * 0.28 : L.w * 0.5}px`; bis.style.top = `${L.h - 150 - 70}px`; bis.style.zIndex = '10'; root.appendChild(bis); void bx;
   if (chapter === 1 && beat === 'open') for (const [id, x, hh] of [['pearl', 0.78, 120], ['pickle', 0.9, 170]]) { if (!L.land && id === 'pickle') continue; const a = animalEl(id, hh, 'idle'); a.style.left = `${L.w * x - a.w / 2}px`; a.style.top = `${L.h - 150 - hh + 6}px`; a.style.zIndex = '9'; root.appendChild(a); }
+  // the Norther opens at dusk with Audrey alone against a big dark mesa: Daddy walks the fence line with a lantern, so there is someone to talk to and a warm light
+  if (chapter === 5 && beat === 'open' && !fig.puppets.daddy) { const H = Math.round(L.h * (L.phone ? 0.34 : L.land ? 0.5 : 0.36)); const dad = makePuppet('daddy', H, { pose: 'hold', face: 'idle' }); const feet = L.h - (L.phone ? 214 : 150); const x = L.w * (L.land ? 0.68 : 0.7); dad.el.style.left = `${x - dad.L.cx}px`; dad.el.style.top = `${feet - H}px`; dad.el.style.zIndex = '9'; root.appendChild(dad.el); fig.stop.push(puppetLife(dad).stop);
+    const lx = x + H * 0.02; const ly = feet - H * 0.36; const lan = div('lantern', root, `position:absolute;left:${lx - 130}px;top:${ly - 130}px;width:260px;height:260px;z-index:11;pointer-events:none;`); lan.innerHTML = `<div style="position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(242,200,91,.6),rgba(242,200,91,.18) 42%,rgba(242,200,91,0) 68%)"></div><svg viewBox="0 0 40 56" width="${Math.round(H * 0.17)}" height="${Math.round(H * 0.24)}" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-30%)"><path d="M10 12 Q20 -4 30 12" fill="none" stroke="#14173F" stroke-width="3.5"/><rect x="6" y="10" width="28" height="6" fill="#14173F"/><rect x="8" y="16" width="24" height="30" fill="#14173F"/><rect x="11" y="19" width="18" height="24" fill="#F2C85B"/><rect x="15" y="23" width="6" height="12" fill="#F7F1E3"/><rect x="6" y="44" width="28" height="6" fill="#14173F"/></svg>`; }
   const home = button(() => app.onHome(), { icon: 'home', label: 'Home', size: 80, cls: 'paper', name: 'home' }); root.appendChild(home); place(home, L.home);
   const pl = plate({ who: 'narrator', text: '', hear: () => speak(false) }); root.appendChild(pl); pl.classList.add('talkplate');
   const back = button(() => step(-1), { icon: 'back', label: 'Back', size: 84, cls: 'second', name: 'back' }); const next = button(() => step(1), { icon: 'next', label: 'Next', cls: 'primary big', w: 104, h: 84, name: 'next' }); root.append(back, next);
@@ -58,7 +61,9 @@ export function talkScreen(app, { chapter, beat, line = 0, job = null, then = nu
     const L2 = app.L; place(home, L2.home); const bw = 84; const margin = 16 + L2.safe.l; const bot = L2.h - 24 - L2.safe.b;
     back.style.cssText += `position:absolute;left:${margin}px;top:${bot - 84}px;`; next.style.cssText += `position:absolute;left:${L2.w - margin - 104}px;top:${bot - 84}px;`;
     const pw = Math.min(L2.land ? L2.w * 0.66 : L2.w - 2 * (margin + 100 + 12), L2.w - 2 * (margin + 110)); const px = L2.land ? margin + 100 + 12 : margin + 100 + 12;
-    pl.style.cssText += `left:${px}px;width:${Math.min(pw, L2.w - px - margin - 104 - 12)}px;bottom:${24 + L2.safe.b}px;top:auto;min-height:92px;font-size:${L2.phone ? 24 : 26}px;`;
+    // on a phone the buttons keep the bottom row and the line takes the full width just above them
+    if (L2.phone) pl.style.cssText += `left:${12 + L2.safe.l}px;width:${L2.w - 24 - L2.safe.l - L2.safe.r}px;bottom:${24 + 84 + 10 + L2.safe.b}px;top:auto;min-height:64px;font-size:24px;`;
+    else pl.style.cssText += `left:${px}px;width:${Math.min(pw, L2.w - px - margin - 104 - 12)}px;bottom:${24 + L2.safe.b}px;top:auto;min-height:92px;font-size:26px;`;
   }
   function show() {
     const l = lines[i]; if (!l) return finish(); pl.set(l.text, l.who); app.at({ screen: 'talk', chapter, beat, line: i, job });

@@ -21,7 +21,7 @@ export function puzzleScreen(app, { id }) {
   let skyRot = null;
   const root = div('screen puzzle', app.ui, 'position:absolute;inset:0;'); root.dataset.job = id; if (app.L.phone) root.classList.add('phone');
   const wsHolder = div('wsh', root, 'position:absolute;inset:0;z-index:8;');
-  let L = app.L; let board = null; let ws = null; let pointer = null; let audrey = null; let life = null; let biscuit = null; let wsInfo = null;
+  let textObs = null; let L = app.L; let board = null; let ws = null; let pointer = null; let audrey = null; let life = null; let biscuit = null; let wsInfo = null;
   const ptEl = (ref) => board?.ref?.(ref) || null;
 
   // ---- fixed controls ------------------------------------------------------------------------------------------
@@ -64,8 +64,12 @@ export function puzzleScreen(app, { id }) {
     ws.appendChild(board.root); board.scale = () => wsInfo.s;
     board.busy = () => app.busy || solved; board.act = env.act;
     board.render(pieces); pointer = createPointer(wsHolder, board, { reduced });
-    if (wsInfo.s < 1) ws.querySelectorAll('.btn').forEach((b) => { const w = parseFloat(b.style.getPropertyValue('--bw')) || 84; const h = parseFloat(b.style.getPropertyValue('--bh')) || 84; const k = Math.max(1, 64 / (Math.min(w, h) * wsInfo.s)); if (k > 1.02) { b.style.transform = `scale(${k.toFixed(3)})`; b.style.transformOrigin = '50% 50%'; } });
+    if (wsInfo.s < 1) ws.querySelectorAll('.btn').forEach((b) => { const w = parseFloat(b.style.getPropertyValue('--bw')) || 84; const h = parseFloat(b.style.getPropertyValue('--bh')) || 84; const k = Math.max(1, 64 / (Math.min(w, h) * wsInfo.s), 15.4 / (15 * wsInfo.s)); if (k > 1.02) { b.style.transform = `scale(${k.toFixed(3)})`; b.style.transformOrigin = '50% 50%'; } });
     ws.style.touchAction = 'none';
+    // no label on a board is smaller than 15 px on the glass, whatever the board is scaled to
+    textObs?.disconnect(); let raf = 0;
+    const fixText = () => { raf = 0; const need = 15.4 / wsInfo.s; ws.querySelectorAll('*').forEach((e) => { if (e.children.length || !e.textContent.trim() || e.closest('.btn') || e.dataset.fz) return; const fs = parseFloat(getComputedStyle(e).fontSize); if (fs && fs < need - 0.3) { e.style.fontSize = `${need.toFixed(1)}px`; e.dataset.fz = '1'; } }); };
+    textObs = new MutationObserver(() => { if (!raf) raf = requestAnimationFrame(fixText); }); textObs.observe(ws, { childList: true, subtree: true, characterData: false }); fixText();
   }
   function layoutHud() {
     L = app.L; place(home, L.home); home.style.setProperty('--bw', `${L.home.w}px`); home.style.setProperty('--bh', `${L.home.h}px`);
@@ -142,7 +146,7 @@ export function puzzleScreen(app, { id }) {
   const centre = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); const s = app.stage.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; };
   app.hooks = { point: (ref) => centre(ptEl(ref)), next: () => (solved ? [] : R.next(setup, pieces)), solution: () => R.solution(setup, job.solution), pieces: () => pieces, solved: () => solved, selected: () => pointer?.selected || null, hint: () => rung, puzzleId: id, lineText: () => curText };
   return {
-    destroy() { destroyed = true; clearInterval(quiet); clearTimeout(act.t); clearTimeout(chimeT); pointer?.destroy(); life?.stop(); board?.destroy?.(); },
+    destroy() { destroyed = true; textObs?.disconnect(); clearInterval(quiet); clearTimeout(act.t); clearTimeout(chimeT); pointer?.destroy(); life?.stop(); board?.destroy?.(); },
     resize() { layoutHud(); buildBoard(); scenery(); },
     fonts() { buildBoard(); },
   };

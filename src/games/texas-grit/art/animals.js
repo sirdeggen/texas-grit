@@ -21,11 +21,21 @@ const DRAW = {
   pickle(P, w, h, pose) {
     const S = []; const add = (c, p, key = true) => S.push({ c, p, key }); const lw = Math.max(1.6, h * 0.009); const worried = pose === 'worried'; const glad = pose === 'glad';
     const by = h * 0.5; const hx = w * (worried ? 0.86 : 0.84); const hy = worried ? h * 0.4 : glad ? h * 0.16 : h * 0.22;
-    // legs first, thick and plain, then the body over their tops
-    for (const [fx, d] of [[0.26, 0], [0.34, 1], [0.58, 0], [0.66, 1]]) { const x = w * fx; add(C.dust, polyPath([[x - h * 0.065, by], [x + h * 0.065, by], [x + h * 0.045, h * 0.9], [x - h * 0.045, h * 0.9]], { amp: 0.8, seed: 3 + d + fx * 9 })); add(C.night, polyPath([[x - h * 0.055, h * 0.88], [x + h * 0.055, h * 0.88], [x + h * 0.07, h * 0.99], [x - h * 0.07, h * 0.99]], { amp: 0.5, seed: 2 })); }
-    add(C.night, polyPath([[w * 0.2, by - h * 0.12], [w * 0.1, by + h * 0.1], [w * 0.15, by + h * 0.22], [w * 0.2, by + h * 0.18], [w * 0.17, by + h * 0.02]], { amp: 0.8, seed: 5 }));
-    add(C.dust, B(w * 0.45, by, w * 0.3, h * 0.2, 2, 0.02));
+    // legs with a bend: far pair first (darker), then the near pair; the hind leg has a hock, the fore leg a knee
+    const hoof = (x, y, sd = 1) => add(C.night, polyPath([[x - h * 0.036, y - h * 0.02], [x + h * 0.036, y - h * 0.02], [x + h * 0.052 * sd, y + h * 0.075], [x - h * 0.05, y + h * 0.075]], { amp: 0.4, seed: 2 }));
+    const hind = (x, near) => { const c0 = near ? C.dust : C.rust; add(c0, limbPath(x + w * 0.02, by + h * 0.02, x - w * 0.03, by + h * 0.3, h * 0.14, h * 0.07, 3 + x)); add(c0, limbPath(x - w * 0.03, by + h * 0.3, x + w * 0.0, h * 0.9, h * 0.065, h * 0.045, 4 + x)); hoof(x + w * 0.0, h * 0.9); };
+    const fore = (x, near, bend) => { const c0 = near ? C.dust : C.rust; add(c0, limbPath(x, by + h * 0.04, x + w * bend, by + h * 0.3, h * 0.1, h * 0.06, 5 + x)); add(c0, limbPath(x + w * bend, by + h * 0.3, x + w * bend * 0.4, h * 0.9, h * 0.058, h * 0.042, 6 + x)); hoof(x + w * bend * 0.4, h * 0.9); };
+    hind(w * 0.25, false); fore(w * 0.6, false, 0.025); hind(w * 0.34, true); fore(w * 0.67, true, -0.012);
+    // tail: a dark tuft that hangs from the croup
+    add(C.night, polyPath([[w * 0.2, by - h * 0.14], [w * 0.1, by + h * 0.02], [w * 0.1, by + h * 0.24], [w * 0.15, by + h * 0.2], [w * 0.17, by + h * 0.02], [w * 0.22, by - h * 0.06]], { amp: 0.8, seed: 5 }));
+    // barrel, a big rounded haunch and a high shoulder, so the body has a back end and a front end
+    add(C.dust, B(w * 0.44, by, w * 0.28, h * 0.17, 2, 0.02));
+    add(C.dust, B(w * 0.31, by + h * 0.015, w * 0.14, h * 0.2, 12, 0.02));
+    add(C.dust, B(w * 0.6, by - h * 0.01, w * 0.11, h * 0.19, 13, 0.02));
+    add(C.paper, polyPath([[w * 0.32, by + h * 0.13], [w * 0.5, by + h * 0.16], [w * 0.62, by + h * 0.13], [w * 0.5, by + h * 0.19], [w * 0.36, by + h * 0.19]], { amp: 0.5, seed: 14 }), false);
     add(C.dust, polyPath([[w * 0.58, by - h * 0.16], [w * 0.72, by - h * 0.12], [hx + w * 0.03, hy + h * 0.14], [hx - w * 0.1, hy + h * 0.02]], { amp: 1.2, seed: 7 }));
+    // a short standing mane along the crest of the neck
+    add(C.night, polyPath([[w * 0.57, by - h * 0.2], [w * 0.6, by - h * 0.25], [w * 0.64, by - h * 0.2], [w * 0.68, by - h * 0.25], [w * 0.7, by - h * 0.18], [hx - w * 0.07, hy - h * 0.04], [hx - w * 0.1, hy - h * 0.09], [w * 0.64, by - h * 0.16]], { amp: 0.6, seed: 15 }), false);
     // the head: a long, deep wedge with a pale muzzle
     add(C.dust, polyPath([[hx - w * 0.07, hy - h * 0.06], [hx + w * 0.03, hy - h * 0.1], [hx + w * 0.15, hy + h * 0.1], [hx + w * 0.14, hy + h * 0.2], [hx + w * 0.02, hy + h * 0.18], [hx - w * 0.07, hy + h * 0.08]], { amp: 0.9, seed: 8 }));
     add(C.paper, B(hx + w * 0.115, hy + h * 0.15, w * 0.045, h * 0.055, 6, 0.04), false);
@@ -86,9 +96,9 @@ const DRAW = {
       layered(P, S, { lw, detail: (c) => { c.lineWidth = lw; c.lineCap = 'round'; c.beginPath(); c.arc(w * 0.78, h * 0.61, h * 0.04, 0.1 * Math.PI, 0.9 * Math.PI); c.stroke(); const r = rng(2); for (let i = 0; i < 8; i++) gouge(c, w * (0.2 + r() * 0.5), h * (0.5 + r() * 0.25), h * 0.1, 0.3 + r() * 0.5, h * 0.02, { seed: i }); } });
       return;
     }
-    const sit = pose === 'sit' || pose === 'idle' || pose === 'glad' || pose === 'worried';
+    const sit = pose === 'sit' || pose === 'glad' || pose === 'worried';
     add(C.ember, B(w * 0.42, h * 0.6, w * 0.26, h * 0.24, 2, 0.03));
-    add(C.dust, limbPath(w * 0.3, h * 0.7, w * 0.3, h * 0.97, h * 0.15, h * 0.1, 3)); add(C.dust, limbPath(w * 0.58, h * 0.68, w * 0.6, h * 0.97, h * 0.12, h * 0.09, 4));
+    if (pose === 'trot' || pose === 'idle') { add(C.dust, limbPath(w * 0.26, h * 0.72, w * 0.18, h * 0.96, h * 0.12, h * 0.07, 3)); add(C.dust, limbPath(w * 0.36, h * 0.72, w * 0.42, h * 0.97, h * 0.12, h * 0.07, 5)); add(C.dust, limbPath(w * 0.56, h * 0.7, w * 0.66, h * 0.8, h * 0.1, h * 0.07, 4)); add(C.dust, limbPath(w * 0.66, h * 0.8, w * 0.7, h * 0.7, h * 0.07, h * 0.06, 6)); add(C.dust, limbPath(w * 0.5, h * 0.7, w * 0.5, h * 0.97, h * 0.1, h * 0.07, 7)); } else { add(C.dust, B(w * 0.3, h * 0.84, w * 0.13, h * 0.13, 3, 0.03)); add(C.dust, polyPath([[w * 0.26, h * 0.93], [w * 0.46, h * 0.93], [w * 0.47, h * 0.99], [w * 0.25, h * 0.99]], { amp: 0.4, seed: 4 })); add(C.dust, limbPath(w * 0.56, h * 0.68, w * 0.58, h * 0.97, h * 0.11, h * 0.08, 5)); add(C.dust, limbPath(w * 0.65, h * 0.68, w * 0.67, h * 0.97, h * 0.11, h * 0.08, 6)); }
     add(C.ember, polyPath([[w * 0.2, h * 0.7], [w * 0.05, h * 0.52], [w * 0.1, h * 0.46], [w * 0.28, h * 0.62]], { amp: 0.6, seed: 5 }));
     const hx = w * 0.72; const hy = h * 0.32; const up = pose === 'glad' ? -h * 0.03 : 0;
     add(C.ember, polyPath([[w * 0.5, h * 0.5], [w * 0.62, h * 0.46], [hx + w * 0.02, hy + h * 0.14], [hx - w * 0.08, hy + h * 0.16]], { amp: 0.8, seed: 6 }));

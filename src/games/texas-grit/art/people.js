@@ -5,11 +5,11 @@ import { CAST, SKIN } from '../../../cast.js';
 
 const D = (a) => (a * Math.PI) / 180;
 const T = {
-  audrey: { hair: CAST.audrey.hair, style: 'ponytail', hat: 'wide', hatC: C.ochre, band: C.indigo, shirt: C.orange, cuff: C.rust, vest: C.ochre, bottom: 'jeans', pants: C.indigo, scarf: C.turq, hw: 0.3, kid: true, buttons: true, glove: C.dust },
-  daddy: { hair: CAST.daddy.hair, style: 'short', hat: 'straw', hatC: C.ochre, band: C.rust, shirt: C.turq, cuff: C.teal, vest: C.rust, bottom: 'jeans', pants: C.indigo, hw: 0.215, kid: false, stubble: true, glove: C.dust },
-  mommy: { hair: CAST.mommy.hair, style: 'braid', hat: null, bandana: true, shirt: C.orange, cuff: C.rust, vest: null, bottom: 'apron', pants: C.indigo, skirt: C.indigo, hw: 0.215, kid: false, buttons: true },
-  bella: { hair: CAST.bella.hair, style: 'long', ribbon: C.turq, shirt: C.turq, cuff: C.teal, bottom: 'skirt', skirt: C.ochre, pants: C.indigo, hw: 0.285, kid: true, apron: C.paper },
-  hugh: { hair: CAST.hugh.hair, style: 'short', hat: 'cap', hatC: C.indigo, band: C.indigo, shirt: C.rust, plaid: true, cuff: C.rust, bottom: 'overalls', pants: C.indigo, hw: 0.28, kid: true },
+  audrey: { hair: CAST.audrey.hair, style: 'ponytail', hat: 'wide', hatC: C.ochre, band: C.indigo, shirt: C.orange, cuff: C.rust, vest: C.ochre, bottom: 'jeans', pants: C.indigo, scarf: C.turq, hw: 0.3, kid: true, buttons: true, glove: C.dust, bw: 1.08 },
+  daddy: { hair: CAST.daddy.hair, style: 'short', hat: 'straw', hatC: C.ochre, band: C.rust, shirt: C.turq, cuff: C.teal, vest: C.rust, bottom: 'jeans', pants: C.indigo, hw: 0.215, kid: false, stubble: true, glove: C.dust, bw: 1.42, sq: true },
+  mommy: { hair: CAST.mommy.hair, style: 'braid', hat: null, bandana: true, shirt: C.orange, cuff: C.rust, vest: null, bottom: 'apron', pants: C.indigo, skirt: C.indigo, hw: 0.215, kid: false, buttons: true, bw: 1.04, long: true },
+  bella: { hair: CAST.bella.hair, style: 'long', ribbon: C.turq, shirt: C.turq, cuff: C.teal, bottom: 'skirt', skirt: C.ochre, pants: C.indigo, hw: 0.285, kid: true, apron: C.paper, bw: 0.96 },
+  hugh: { hair: CAST.hugh.hair, style: 'short', hat: 'cap', hatC: C.indigo, band: C.indigo, shirt: C.rust, plaid: true, cuff: C.rust, bottom: 'overalls', pants: C.indigo, hw: 0.3, kid: true, bw: 0.9 },
   tristan: { hair: CAST.tristan.hair, style: 'short', hat: null, shirt: C.teal, cuff: C.dust, vest: C.dust, bottom: 'jeans', pants: C.indigo, hw: 0.275, kid: true, glove: C.dust },
   olivia: { hair: CAST.olivia.hair, style: 'bun', shirt: C.ember, cuff: C.rust, jacket: C.orange, scarf: C.mint, bottom: 'skirt', skirt: C.rust, pants: C.indigo, hw: 0.285, kid: true },
   mia: { hair: CAST.mia.hair, style: 'long', shirt: C.ochre, cuff: C.dust, jacket: C.ochre, bottom: 'jeans', pants: C.teal, hw: 0.28, kid: true },
@@ -40,7 +40,7 @@ export const POSES = {
 const layout = (spec, H) => {
   const hw = spec.hw * H; const headTop = 0.1 * H; const kid = spec.kid;
   const ys = headTop + hw + 0.035 * H; const tl = (kid ? 0.265 : 0.3) * H; const yh = ys + tl; const boot = 0.088 * H;
-  const tw = Math.max(0.112 * H, hw * 0.44); const ua = (kid ? 0.118 : 0.135) * H; const fa = (kid ? 0.112 : 0.13) * H;
+  const tw = Math.max(0.112 * H, hw * 0.44) * (spec.bw || 1); const ua = (kid ? 0.118 : 0.135) * H; const fa = (kid ? 0.112 : 0.13) * H;
   return { hw, headTop, ys, tl, yh, boot, tw, ua, fa, cx: 0.46 * H, W: Math.ceil(0.92 * H), headCy: headTop + hw * 0.5, yf: H - boot };
 };
 
@@ -81,11 +81,15 @@ function drawBody(P, spec, pz, H) {
   if (spec.bottom === 'overalls' || spec.bottom === 'jeans') { /* seams drawn in detail */ }
   // skirt / apron over leggings, knee length
   if (spec.bottom === 'skirt' || spec.bottom === 'apron') {
-    const kn = yh + (yf - yh) * 0.62; const sw = tw * 1.42;
+    const kn = yh + (yf - yh) * (spec.long ? 0.93 : 0.62); const sw = tw * (spec.long ? 1.75 : 1.42);
     S(spec.skirt || C.indigo, polyPath([[cx - tw * 0.9, yh - H * 0.03], [cx + tw * 0.9, yh - H * 0.03], [cx + sw, kn], [cx + sw * 0.35, kn + H * 0.012], [cx - sw * 0.35, kn + H * 0.012], [cx - sw, kn]], { amp: 1.4, seed: 21 }));
   }
   // torso
-  const torso = polyPath([[cx - tw * 0.98, ys], [cx + tw * 0.98, ys], [cx + tw * 1.0, yh - H * 0.02], [cx + tw * 0.86, yh + H * 0.015], [cx - tw * 0.86, yh + H * 0.015], [cx - tw * 1.0, yh - H * 0.02]], { amp: 1.4, seed: 31 });
+  // a barrel of a body: rounded shoulders, a chest, a waist and a little flare at the hip (the square build of Daddy is the same shape, wider)
+  const sq = spec.sq ? 1.06 : 1; const ps = []; const mir = (a) => [...a.map(([x, y]) => [cx - x, y]), ...a.slice().reverse().map(([x, y]) => [cx + x, y])];
+  const half = [[0.5, -0.012], [0.82, 0.004], [0.99 * sq, 0.034], [1.02 * sq, 0.09], [0.98, 0.5], [0.86, 0.9], [0.92, 1.0]];
+  for (const [fx, fy] of half) ps.push([fx * tw, ys + (fy <= 0.1 ? fy * H : fy * (yh - ys) + H * (fy > 0.9 ? 0.015 : 0))]);
+  const torso = polyPath([...ps.map(([x, y]) => [cx - x, y]), ...ps.slice().reverse().map(([x, y]) => [cx + x, y])].map(([x, y]) => [x, y]), { amp: 1.0, seed: 31, step: 9 }); void mir;
   S(spec.jacket || spec.shirt, torso);
   if (spec.vest) {
     S(spec.vest, polyPath([[cx - tw * 0.98, ys + H * 0.004], [cx - tw * 0.16, ys + H * 0.004], [cx - tw * 0.12, yh + H * 0.01], [cx - tw * 0.86, yh + H * 0.012], [cx - tw * 1.0, yh - H * 0.02]], { amp: 1.2, seed: 33 }), false);
@@ -123,12 +127,21 @@ function drawBody(P, spec, pz, H) {
     // vest front, folds on the shirt, pockets
     c.beginPath(); c.moveTo(cx, ys + H * 0.04); c.lineTo(cx, yh - H * 0.03); c.stroke();
     for (let i = 0; i < 3; i++) gouge(c, cx - tw * 0.55 + i * tw * 0.55, ys + H * 0.15 + i * H * 0.01, H * 0.06, 1.35, H * 0.012, { seed: 3 + i });
-    for (const a of arms) { gouge(c, a.elbow[0] - 3, a.elbow[1] - 6, H * 0.04, 1.5, H * 0.011, { seed: 7 }); }
+    for (const a of arms) { gouge(c, a.elbow[0] - 3, a.elbow[1] - 6, H * 0.04, 1.5, H * 0.011, { seed: 7 }); for (let k = -1; k <= 1; k++) { c.lineWidth = Math.max(1.2, H * 0.005); c.beginPath(); c.moveTo(a.hand[0] + k * a.hr * 0.42 - a.side * a.hr * 0.1, a.hand[1] + a.hr * 0.25); c.lineTo(a.hand[0] + k * a.hr * 0.46 - a.side * a.hr * 0.1, a.hand[1] + a.hr * 1.0); c.stroke(); } }
+    // a collar, so the head sits on a body and not on a plank
+    c.beginPath(); c.moveTo(cx - tw * 0.36, ys - H * 0.008); c.lineTo(cx, ys + H * 0.06); c.lineTo(cx + tw * 0.36, ys - H * 0.008); c.lineWidth = Math.max(1.6, H * 0.007); c.stroke();
     if (spec.plaid) { c.lineWidth = 1.4; for (let i = 0; i < 5; i++) { c.beginPath(); c.moveTo(cx - tw * 0.95, ys + H * (0.04 + i * 0.045)); c.lineTo(cx + tw * 0.95, ys + H * (0.04 + i * 0.045)); c.stroke(); } for (let i = -3; i <= 3; i++) { c.beginPath(); c.moveTo(cx + i * tw * 0.28, ys + H * 0.01); c.lineTo(cx + i * tw * 0.28, yh - H * 0.03); c.stroke(); } }
     if (spec.bottom === 'skirt' || spec.bottom === 'apron') { for (let i = 0; i < 4; i++) gouge(c, cx - tw * 0.8 + i * tw * 0.52, yh + H * 0.05, H * 0.08, 1.55, H * 0.012, { seed: 11 + i }); }
     for (const sd of [-1, 1]) { const x = cx + sd * (legGap + legW / 2); gouge(c, x - sd * 3, yf + boot * 0.15, boot * 0.5, 0, H * 0.01, { seed: 5 }); }
   }, { reg: 2, speckle: false });
   formShade(P, shapes, { alpha: 0.42, dx: H * 0.03, dy: H * 0.018, gap: 520 });
+  // three tones of cut on the clothes: dark hatch on the shade side, pale hatch on the light side, in place of speckle
+  P.plate((c) => {
+    const r = rng(hashStr(spec.hair || 'x') + 3); c.save(); const cp = new Path2D(); for (const sh of shapes) if (sh.c !== C.skin && sh.c !== spec.hair) cp.addPath(sh.p); c.clip(cp);
+    c.fillStyle = C.night; c.globalAlpha = 0.34; for (let y = ys; y < yf; y += H * 0.024) for (let x = cx - H * 0.3; x < cx + H * 0.3; x += H * 0.05) if (x > cx - H * 0.02 && r() > 0.35) gouge(c, x + r() * 4, y + r() * 3, H * 0.045, 1.15 + (r() - 0.5) * 0.3, H * 0.007, { seed: (y | 0) % 9 + (x | 0) % 7, bend: 0.1 });
+    c.fillStyle = C.paper; c.globalAlpha = 0.4; for (let y = ys; y < yf; y += H * 0.03) for (let x = cx - H * 0.3; x < cx + H * 0.3; x += H * 0.055) if (x < cx - H * 0.05 && r() > 0.5) gouge(c, x + r() * 4, y + r() * 3, H * 0.04, 1.15 + (r() - 0.5) * 0.3, H * 0.006, { seed: (y | 0) % 9 + (x | 0) % 5, bend: 0.1 });
+    c.restore();
+  }, { reg: 4, speckle: false });
   P.plate((c) => {
     c.fillStyle = C.paper;
     if (spec.buttons) for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(cx, ys + H * (0.05 + i * 0.05), H * 0.0075, 0, 7); c.fill(); }
@@ -143,9 +156,9 @@ const MOUTH = ['smile', 'grin', 'open', 'flat', 'sorry', 'o'];
 export const FACES = { idle: { mouth: 'smile', eyes: 'open', brow: 0 }, glad: { mouth: 'grin', eyes: 'open', brow: 1 }, think: { mouth: 'flat', eyes: 'upleft', brow: 1 }, sorry: { mouth: 'sorry', eyes: 'down', brow: 2 }, talk: { mouth: 'open', eyes: 'open', brow: 0 }, blink: { mouth: 'smile', eyes: 'blink', brow: 0 }, work: { mouth: 'flat', eyes: 'open', brow: 3 }, worried: { mouth: 'sorry', eyes: 'open', brow: 2 } };
 
 /** Head sprite: hair, face, hat. Canvas is wider than the head for brims and long hair, and reaches down to the shoulders. */
-export function headSprite(id, face = 'idle', H = 300, dpr = dprNow()) {
-  const spec = T[id]; const f = FACES[face] || FACES.idle; const L = layout(spec, H);
-  return sprite(`head:${id}:${face}`, L.W, Math.ceil(L.ys + H * 0.16), (P) => drawHead(P, spec, f, H, L), { dpr, seed: hashStr(id) + 1, regScale: H / 330 });
+export function headSprite(id, face = 'idle', H = 300, dpr = dprNow(), look = 0) {
+  const spec = T[id]; const f = { ...(FACES[face] || FACES.idle), look }; const L = layout(spec, H);
+  return sprite(`head:${id}:${face}:${look}`, L.W, Math.ceil(L.ys + H * 0.16), (P) => drawHead(P, spec, f, H, L), { dpr, seed: hashStr(id) + 1, regScale: H / 330 });
 }
 
 function drawHead(P, spec, f, H, L) {
@@ -189,14 +202,17 @@ function drawHead(P, spec, f, H, L) {
   P.plate((c) => {
     // cheeks: a flat warm tone
     c.globalAlpha = 0.45; c.fillStyle = C.ember;
-    for (const sd of [-1, 1]) { c.beginPath(); c.ellipse(cx + sd * hr * 0.58, headCy + hr * 0.3, hr * 0.17, hr * 0.13, 0, 0, 7); c.fill(); }
+    for (const sd of [-1, 1]) { const lk = f.look || 0; const nearer = lk === 0 || sd !== Math.sign(lk); c.beginPath(); c.ellipse(cx + lk * hr * 0.3 + sd * hr * 0.58 * (nearer ? 1 : 0.8), headCy + hr * 0.3, hr * 0.17 * (nearer ? 1 : 0.7), hr * 0.13, 0, 0, 7); c.fill(); }
     c.globalAlpha = 1;
   }, { reg: 4, speckle: false });
   P.plate((c, Tt) => {
     c.fillStyle = C.night; c.strokeStyle = C.night; c.lineCap = 'round'; c.lineJoin = 'round';
-    const ey = headCy + hr * 0.04; const ex = hr * 0.38; const rx = hr * 0.155; const ry = hr * 0.195; const lwb = Math.max(1.4, H * 0.0065);
+    const ey = headCy + hr * 0.04; const ex = hr * 0.38; const lwb = Math.max(1.4, H * 0.0065);
+    // a quarter turn of the face: the features slide toward the side she looks to, the far eye narrows and the near cheek widens
+    const lk = f.look || 0; const tx = lk * hr * 0.3;
     for (const sd of [-1, 1]) {
-      const x = cx + sd * ex;
+      const far = lk !== 0 && sd === Math.sign(lk) ? 1 - 0.28 * Math.abs(lk) : 1 + 0.08 * Math.abs(lk); const rx = hr * 0.155 * far; const ry = hr * 0.195;
+      const x = cx + tx + sd * ex * (lk !== 0 && sd === Math.sign(lk) ? 1 - 0.22 * Math.abs(lk) : 1 + 0.05 * Math.abs(lk));
       if (f.eyes === 'blink') { c.lineWidth = lwb * 1.3; c.beginPath(); c.arc(x, ey, rx * 0.9, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke(); } else {
         const ox = f.eyes === 'upleft' ? -rx * 0.35 : 0; const oy = f.eyes === 'upleft' ? -ry * 0.3 : f.eyes === 'down' ? ry * 0.35 : 0;
         c.beginPath(); c.ellipse(x, ey, rx, ry, 0, 0, 7); c.fill();
@@ -208,9 +224,9 @@ function drawHead(P, spec, f, H, L) {
       c.stroke();
     }
     // nose: one curved gouge
-    c.lineWidth = lwb * 1.1; c.beginPath(); c.moveTo(cx + hr * 0.04, ey + ry * 1.0); c.quadraticCurveTo(cx + hr * 0.16, ey + ry * 1.9, cx - hr * 0.02, ey + ry * 2.0); c.stroke();
+    { const ry = hr * 0.195; const nx = cx + tx * 1.35; c.lineWidth = lwb * 1.1; c.beginPath(); c.moveTo(nx + hr * 0.04, ey + ry * 1.0); c.quadraticCurveTo(nx + hr * 0.16 + (lk ? lk * hr * 0.12 : 0), ey + ry * 1.9, nx - hr * 0.02, ey + ry * 2.0); c.stroke(); }
     // mouth
-    const my = headCy + hr * 0.58; const mw = hr * 0.3;
+    const my = headCy + hr * 0.58; const mw = hr * 0.3 * (1 - 0.16 * Math.abs(lk)); const cx0 = cx; { const cxm = cx0 + tx * 1.1; c.save(); c.translate(cxm - cx0, 0); }
     c.lineWidth = lwb * 1.3;
     if (f.mouth === 'smile') { c.beginPath(); c.moveTo(cx - mw, my - hr * 0.04); c.quadraticCurveTo(cx, my + hr * 0.2, cx + mw, my - hr * 0.04); c.stroke(); }
     else if (f.mouth === 'grin') { c.beginPath(); c.moveTo(cx - mw * 1.15, my - hr * 0.06); c.quadraticCurveTo(cx, my + hr * 0.38, cx + mw * 1.15, my - hr * 0.06); c.closePath(); c.fill(); c.fillStyle = C.paper; c.fillRect(cx - mw * 0.8, my - hr * 0.02, mw * 1.6, hr * 0.07); c.fillStyle = C.night; }
@@ -218,6 +234,7 @@ function drawHead(P, spec, f, H, L) {
     else if (f.mouth === 'flat') { c.beginPath(); c.moveTo(cx - mw * 0.7, my + hr * 0.05); c.quadraticCurveTo(cx, my + hr * 0.1, cx + mw * 0.7, my + hr * 0.02); c.stroke(); }
     else if (f.mouth === 'sorry') { c.beginPath(); c.moveTo(cx - mw * 0.8, my + hr * 0.12); c.quadraticCurveTo(cx, my - hr * 0.08, cx + mw * 0.8, my + hr * 0.12); c.stroke(); }
     else { c.beginPath(); c.ellipse(cx, my + hr * 0.05, mw * 0.28, hr * 0.12, 0, 0, 7); c.fill(); }
+    c.restore();
     // hair gouges and the hat's grain
     const r = rng(9); c.fillStyle = C.night;
     for (let i = 0; i < 6; i++) gouge(c, cx - hr * 0.7 + i * hr * 0.28, headCy - hr * 0.82 + r() * hr * 0.2, hr * 0.38, 1.5 + (i - 3) * 0.15, hr * 0.07, { seed: 2 + i });
@@ -257,11 +274,13 @@ export function makePuppet(id, H, { pose = 'idle', face = 'idle' } = {}) {
   let pony = null; if (spec.style === 'ponytail') { pony = document.createElement('div'); pony.className = 'pup-pony'; const ps = ponySprite(id, H, dpr); const pc = document.createElement('canvas'); pc.width = ps.width; pc.height = ps.height; pc.style.width = `${ps.width / dpr}px`; pc.style.height = `${ps.height / dpr}px`; pc.getContext('2d').drawImage(ps, 0, 0); pony.appendChild(pc); pony.style.cssText = `left:${L.cx + L.hw * 0.34}px;top:${L.headTop + L.hw * 0.05}px;width:${ps.width / dpr}px;height:${ps.height / dpr}px;transform-origin:20% 10%;`; el.appendChild(pony); }
   const body = mk('pup-body'); const headWrap = document.createElement('div'); headWrap.className = 'pup-head'; headWrap.style.cssText = `transform-origin:${L.cx}px ${L.headTop + L.hw}px;`; el.appendChild(headWrap);
   const head = document.createElement('canvas'); head.className = 'pup-headc'; head.width = Math.ceil(L.W * dpr); head.height = Math.ceil((L.ys + H * 0.16) * dpr); head.style.width = `${L.W}px`; head.style.height = `${L.ys + H * 0.16}px`; headWrap.appendChild(head);
-  const state = { pose, face };
+  const state = { pose, face, look: 0 };
   const api = {
     el, spec, H, L,
     setPose(p) { if (!POSES[p]) p = 'idle'; state.pose = p; draw(body, bodySprite(id, p, H, dpr)); el.dataset.pose = p; },
-    setFace(f) { if (!FACES[f]) f = 'idle'; state.face = f; draw(head, headSprite(id, f, H, dpr)); },
+    setFace(f) { if (!FACES[f]) f = 'idle'; state.face = f; draw(head, headSprite(id, f, H, dpr, state.look)); },
+    /** Turn the face a quarter toward -1 (her left on the screen) or +1; 0 looks straight out. */
+    setLook(l) { state.look = l > 0 ? 0.9 : l < 0 ? -0.9 : 0; draw(head, headSprite(id, state.face, H, dpr, state.look)); },
     get pose() { return state.pose; }, get face() { return state.face; },
   };
   api.setPose(pose); api.setFace(face);

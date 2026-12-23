@@ -63,7 +63,8 @@ export function talkScreen(app, { chapter, beat, line = 0, job = null, then = nu
   function show() {
     const l = lines[i]; if (!l) return finish(); pl.set(l.text, l.who); app.at({ screen: 'talk', chapter, beat, line: i, job });
     const all = Object.entries(fig.puppets); stopTalk?.(); const mood = moodOf(l.text, l.who);
-    for (const [id, p] of all) { const me = id === l.who; const rp = REST_POSE[id] || ['idle', '']; p.setPose(me ? mood.pose : rp[0]); p.setFace(me ? mood.face : 'idle'); p.el.dataset.tilt = me ? mood.tilt : rp[1]; }
+    const spx = fig.puppets[l.who] ? parseFloat(fig.puppets[l.who].el.style.left) : null;
+    for (const [id, p] of all) { const me = id === l.who; const rp = REST_POSE[id] || ['idle', '']; p.setPose(me ? mood.pose : rp[0]); const mx = parseFloat(p.el.style.left); p.setLook(me || spx === null ? 0 : Math.sign(spx - mx)); p.setFace(me ? mood.face : 'idle'); p.el.dataset.tilt = me ? mood.tilt : rp[1]; }
     const sp = fig.puppets[l.who]; if (sp) stopTalk = talkFor(sp, speechMs(l.text), mood.face);
     speak(true); back.style.visibility = i === 0 && !['open'].includes(beat) ? 'hidden' : (i === 0 ? 'hidden' : 'visible');
     app.hooks.lineText = () => l.text;

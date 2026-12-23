@@ -4,7 +4,9 @@ import { HOURS, SEASONS, windmill, skyBands, sunDisc, moon, cloud, mesa, hills, 
 
 export function design(W, H) { return H >= W ? { dw: 768, dh: 1024, land: false } : { dw: 1024, dh: 768, land: true }; }
 /** Cover fit of the design space on the stage. */
-export function view(W, H) { const d = design(W, H); const s = Math.max(W / d.dw, H / d.dh); return { ...d, s, ox: (W - d.dw * s) / 2, oy: (H - d.dh * s) / 2, W, H }; }
+export function view(W, H, up = 0.5) { const d = design(W, H); const s = Math.max(W / d.dw, H / d.dh); return { ...d, s, ox: (W - d.dw * s) / 2, oy: (H - d.dh * s) * up, W, H }; }
+/** The title crops its foreground first, so that the sign with the name stays in the window on a wide screen. */
+export const titleView = (W, H) => view(W, H, 0.12);
 export const toStage = (v, x, y) => [v.ox + x * v.s, v.oy + y * v.s];
 
 class ScenePrint extends Print {
@@ -32,7 +34,7 @@ export const TITLE_GEOM = {
 /** A phone is narrow: the picture is cut at the sides, so it gets its own gate and sign inside the visible part. */
 export const titleGeom = (v) => (v.land ? TITLE_GEOM.land : v.W / v.H < 0.62 ? TITLE_GEOM.phone : TITLE_GEOM.port);
 export async function drawTitle(W, H, { dpr = dprNow(), fontReady = true, hour = 'dawn', schedule } = {}) {
-  const P = newScenePrint(W, H, 11, dpr); const v = P.v; const g = titleGeom(v); const dw = v.dw; const dh = v.dh;
+  const P = new ScenePrint(titleView(W, H), { dpr, seed: 11, paper: true }); const v = P.v; const g = titleGeom(v); const dw = v.dw; const dh = v.dh;
   const hr = HOURS[hour]; const hz = g.horizon; const [sx, sy, sr] = g.sun;
   // sky: seven bands over the sky, sun and rays
   const ext = 60; // draw past the design edges so a cover crop never shows paper

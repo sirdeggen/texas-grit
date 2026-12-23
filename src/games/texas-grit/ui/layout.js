@@ -41,5 +41,33 @@ export function layout(w, h, safe = {}) {
   const wsW = land ? 1000 : 720;
   return { w, h, mode, land, phone, btn, gap, home, plate, hear, ground, groundTop, aud, biscuit, pbis, cluster, ws, wsW, safe: { t: st, r: sr, b: sb, l: sl }, done: { y: ground.y + ground.h / 2 - 42 }, pause: { y: Math.round(h * 0.4) } };
 }
+/**
+ * The title's buttons. They belong to the window, never to the picture: the picture is cropped on a wide window, and
+ * buttons that are fixed to it go off the screen with it. k scales a whole button, with its label and icon.
+ */
+export function titleMenu(L) {
+  const { w, h, safe } = L; const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  if (L.phone) { const y0 = h - 250 - safe.b; const cw = (w - 52) / 3; return { k: 1, main: R(16, y0, w - 32, 96), a: R(16, y0 + 112, cw, 84), b: R(26 + cw, y0 + 112, cw, 84), c: R(36 + 2 * cw, y0 + 112, cw, 84) }; }
+  if (L.land) {
+    const k = clamp(Math.min(w / 1024, h / 768), 0.72, 1.7); const y = h - 16 - safe.b - 96 * k; const total = 660 * k; const x0 = clamp(154 * k + (w - 1024 * k) * 0.3, 16 + safe.l, Math.max(16 + safe.l, w - 16 - safe.r - total));
+    return { k, main: R(x0, y, 276, 96), a: R(x0 + 288 * k, y, 116, 96), b: R(x0 + 412 * k, y, 116, 96), c: R(x0 + 536 * k, y, 116, 96) };
+  }
+  const k = clamp(Math.min((w - 32) / 624, h / 1024), 0.7, 1.7); const x0 = (w - 624 * k) / 2; const y = h - safe.b - 88 * k;
+  return { k, main: R((w - 320 * k) / 2, y - 108 * k, 320, 96), a: R(x0, y, 200, 84), b: R(x0 + 212 * k, y, 200, 84), c: R(x0 + 424 * k, y, 200, 84) };
+}
+/** Grown-ups, Voice and Sound: one row at the top right; on a short window two rows, so that they leave the sign free. */
+export function titleTop(L) {
+  const { w, h, safe } = L; const y = 16 + safe.t; const right = w - 16 - safe.r;
+  if (L.land && h < 480) return { grownups: R(right - 116, y + 76, 116, 70), voice: R(right - 178, y, 84, 70), sound: R(right - 84, y, 84, 70) };
+  const [g, v, s] = L.phone ? [104, 72, 72] : [116, 84, 84];
+  return { grownups: R(right - g - v - s - 20, y, g, 70), voice: R(right - v - s - 10, y, v, 70), sound: R(right - s, y, s, 70) };
+}
+/** A "look closer" mark sits on its thing in the picture, but always whole in the window and never under the words or Next. */
+export function noticeMark(L, x, y, plate, S = 96) {
+  const r = R(Math.max(8 + L.safe.l, Math.min(L.w - S - 8 - L.safe.r, x - S / 2)), Math.max(8 + L.safe.t, Math.min(L.h - S - 8 - L.safe.b, y - S / 2)), S, S);
+  const next = R(L.w - 120 - L.safe.r, L.h - 108 - L.safe.b, 104, 84); const words = R(plate.x, plate.top, plate.w, L.h - plate.top);
+  if (overlaps(r, next) || overlaps(r, words)) r.y = Math.min(r.y, Math.min(overlaps(r, next) ? next.y : L.h, overlaps(r, words) ? words.y : L.h) - S - 6);
+  return r;
+}
 export function overlaps(a, b) { return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h; }
 export const VIEWPORTS = [[1024, 768], [768, 1024], [1366, 1024], [744, 1133], [390, 844]];

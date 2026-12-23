@@ -138,3 +138,24 @@ button:focus-visible { outline: 4px solid var(--ochre); outline-offset: 3px; }
 .tile .tcheck { position: absolute; right: 12px; top: 10px; z-index: 3; width: 26px; height: 26px; background: var(--orange); border: 3px solid var(--night); border-radius: 50%; }
 .tile:active .tface, .tile:active > * { transform: translate(3px, 3px); }
 .talkplate { z-index: 30; }
+
+.cluster .lab, .btn.cl .lab { font-size: 15px; padding: 0 1px; }
+.nplate { background: var(--night); border: 3px solid var(--paper); box-shadow: 5px 5px 0 #000; color: var(--paper); text-align: center; padding: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.nplate .nl { font: 700 17px/1 var(--text); } .nplate .nv { font: 400 56px/1 var(--display); color: var(--gold); }
+.nplate.live .nv { color: var(--paper); } .nplate.live.ok .nv { color: var(--turq); }
+.slotn { border: 3px dashed rgba(247, 241, 227, .5); border-radius: 6px; display: flex; align-items: flex-end; justify-content: center; pointer-events: none; color: var(--paper); font: 700 20px/1 var(--text); padding-bottom: 6px; }
+.tagbox { background: var(--night); border: 3px solid var(--paper); color: var(--paper); display: flex; align-items: center; justify-content: center; gap: 6px; pointer-events: none; padding: 2px 8px; }
+.tagbox b { font: 700 28px/1 var(--text); color: var(--gold); } .tagbox i { font: 700 17px/1 var(--text); font-style: normal; }
+.emptyst { border: 3px dashed rgba(247, 241, 227, .35); border-radius: 6px; pointer-events: none; }
+.slip { background: var(--paper); border: 4px solid var(--night); box-shadow: 6px 6px 0 var(--night); pointer-events: none; }
+.slip i { position: absolute; top: 5px; left: 10px; font: 700 17px/1 var(--text); font-style: normal; color: var(--night); }
+.slip .sd { position: absolute; top: 30px; width: 100px; height: 100px; border: 4px dashed var(--night); border-radius: 6px; font: 400 80px/92px var(--display); text-align: center; color: var(--orange); pointer-events: auto; }
+.slip .sd[data-d="0"] { left: 24px; } .slip .sd[data-d="1"] { left: 146px; }
+@keyframes popin { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.pc i.wt { position: absolute; right: 2px; bottom: 2px; background: var(--paper); border: 2px solid var(--night); font: 700 18px/20px var(--text); font-style: normal; color: var(--night); min-width: 22px; text-align: center; padding: 0 3px; pointer-events: none; }
+.liftinfo { color: var(--paper); font: 700 18px/1.5 var(--text); text-align: right; } .liftinfo b, .liftinfo i { display: block; font-style: normal; }
+.lvlchk { pointer-events: none; }
+.swingb { z-index: 9; }
+.lamp { border: 3px solid var(--night); background: var(--paper); border-radius: 50%; pointer-events: none; text-align: center; font: 700 15px/22px var(--text); color: var(--night); opacity: .85; }
+.lamp b { font-weight: 700; } .lamp.lit { background: var(--gold); opacity: 1; box-shadow: 0 0 0 3px var(--turq); }
+.windinfo { display: flex; gap: 22px; color: var(--paper); font: 700 20px/1 var(--text); } .windinfo .wi { display: flex; align-items: center; gap: 8px; }

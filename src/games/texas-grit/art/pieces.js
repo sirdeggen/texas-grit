@@ -8,9 +8,9 @@ export const el = (cv, w, h, cls = '') => { const e = spriteEl(cv, w, h); if (cl
 const num = (c, t, x, y, size = 26, col = C.night) => { c.save(); c.font = `700 ${size}px Andika, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = col; c.fillText(String(t), x, y); c.restore(); };
 
 /** The tray plank: Rust boards with grain gouges and a 6 px Ochre carved border, a chapter stripe along the top edge. */
-export function trayPlank(w, h, stripe = C.turq) {
-  return mk(`tray:${px(w)}x${px(h)}:${stripe}`, w, h, (P) => {
-    P.plate((c, T) => { c.fillStyle = C.night; c.fill(polyPath([[2, 2], [w - 2, 2], [w - 2, h - 2], [2, h - 2]], { amp: 1, seed: 1 })); c.fillStyle = C.rust; c.fill(polyPath([[5, 5], [w - 5, 5], [w - 5, h - 5], [5, h - 5]], { amp: 1.2, seed: 2 })); c.fillStyle = stripe; c.fillRect(8, 7, w - 16, 7);
+export function trayPlank(w, h, stripe = C.turq, fill = C.rust) {
+  return mk(`tray:${px(w)}x${px(h)}:${stripe}:${fill}`, w, h, (P) => {
+    P.plate((c, T) => { c.fillStyle = C.night; c.fill(polyPath([[2, 2], [w - 2, 2], [w - 2, h - 2], [2, h - 2]], { amp: 1, seed: 1 })); c.fillStyle = fill; c.fill(polyPath([[5, 5], [w - 5, 5], [w - 5, h - 5], [5, h - 5]], { amp: 1.2, seed: 2 })); c.fillStyle = stripe; c.fillRect(8, 7, w - 16, 7);
       T.cut((g) => { const r = rng(3); for (let i = 0; i < Math.max(8, w / 40); i++) gouge(g, 14 + r() * (w - 80), 22 + r() * (h - 36), 40 + r() * 90, 0.01, 2.6, { seed: i, bend: 0.01 }); }); }, { reg: 1 });
     P.plate((c) => { c.strokeStyle = C.ochre; c.lineWidth = 4; c.setLineDash([10, 4]); c.strokeRect(10, 10, w - 20, h - 20); c.setLineDash([]); c.fillStyle = C.dust; for (const [x, y] of [[16, 18], [w - 16, 18], [16, h - 16], [w - 16, h - 16]]) { c.beginPath(); c.arc(x, y, 3, 0, TAU); c.fill(); } }, { reg: 2, speckle: false });
   });

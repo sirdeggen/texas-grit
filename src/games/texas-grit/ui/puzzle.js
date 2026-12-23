@@ -28,7 +28,7 @@ export function puzzleScreen(app, { id }) {
   const home = button(() => app.onHome(), { icon: 'home', label: 'Home', size: 80, cls: 'paper', name: 'home' }); root.appendChild(home);
   const pl = plate({ who: 'narrator', text: job.intro, hear: () => repeat() }); root.appendChild(pl);
   const names = ['Help', 'Take back', 'Again', 'Hear', 'Jobs']; const icons = ['help', 'undo', 'again', 'hear', 'jobs']; const cls = ['primary', 'second', 'second', 'second', 'second'];
-  const cluster = names.map((n, i) => { const b = button(() => ({ 0: help, 1: undo, 2: again, 3: repeat, 4: toJobs })[i](), { icon: icons[i], label: n, cls: cls[i], size: 84, aria: n, name: ['help', 'undo', 'again', 'hear', 'jobs'][i], repeat: i === 1 }); root.appendChild(b); return b; });
+  const cluster = names.map((n, i) => { const b = button(() => ({ 0: help, 1: undo, 2: again, 3: repeat, 4: toJobs })[i](), { icon: icons[i], label: n, cls: `${cls[i]} cl`, size: 84, aria: n, name: ['help', 'undo', 'again', 'hear', 'jobs'][i], repeat: i === 1 }); root.appendChild(b); return b; });
   let curText = job.intro; let curWho = 'narrator';
   function say(text, who = 'narrator', speak = true) { curText = text; curWho = who; pl.set(text, who); if (speak) app.say(text, who); }
   function repeat() { app.say(curText, curWho); }
@@ -38,13 +38,13 @@ export function puzzleScreen(app, { id }) {
   const persist = () => app.update((s) => { s.board = { id, pieces }; s.at = { ...s.at, screen: 'puzzle', chapter: ch, job: id, beat: 'puzzle', line: 0 }; });
 
   // ---- the board ------------------------------------------------------------------------------------------------
-  const env = { ws: null, land: L.land, setup, job, rules: R, get: () => pieces, act: (g) => act(g), app, say, fb };
+  const env = { ws: null, app, land: L.land, setup, job, rules: R, get: () => pieces, act: (g) => act(g), app, say, fb };
   function size() { return board ? [board.w, board.h] : [1000, 400]; }
   function buildBoard() {
     wsHolder.textContent = ''; pointer?.destroy(); board?.destroy?.();
     L = app.L; env.land = L.land;
     ws = document.createElement('div'); ws.className = 'ws'; wsHolder.appendChild(ws); env.ws = ws;
-    board = BOARDS[job.kind](env); const [uw, uh] = [board.w, board.h]; wsInfo = L.ws(uw, uh);
+    board = BOARDS[job.kind](env); const [uw, uh] = [board.w, board.h]; wsInfo = board.full ? { x: 0, y: 0, s: 1, w: L.w, h: L.h } : L.ws(uw, uh);
     ws.style.cssText = `position:absolute;left:${wsInfo.x}px;top:${wsInfo.y}px;width:${uw}px;height:${uh}px;transform:scale(${wsInfo.s});transform-origin:0 0;`;
     ws.appendChild(board.root); board.scale = () => wsInfo.s;
     board.busy = () => app.busy || solved; board.act = env.act;
@@ -56,7 +56,7 @@ export function puzzleScreen(app, { id }) {
     pl.style.cssText += `left:${L.plate.x}px;top:${L.plate.y}px;width:${L.plate.w}px;min-height:${L.plate.h - (L.phone ? 0 : 0)}px;${L.phone ? 'font-size:24px;' : ''}`;
     cluster.forEach((b, i) => { const r = L.cluster[i]; b.style.position = 'absolute'; b.style.left = `${r.x}px`; b.style.top = `${r.y}px`; b.style.setProperty('--bw', `${r.w}px`); b.style.setProperty('--bh', `${r.h}px`); });
     // Audrey on the back edge of the work ground, Biscuit bottom left
-    if (audrey) audrey.el.remove(); audrey = null; life?.stop(); if (L.aud) { audrey = makePuppet('audrey', L.aud.h, { pose: 'idle' }); audrey.el.style.left = `${L.aud.x}px`; audrey.el.style.top = `${L.aud.feet - L.aud.h}px`; audrey.el.style.zIndex = '9'; root.appendChild(audrey.el); life = puppetLife(audrey); }
+    if (audrey) audrey.el.remove(); audrey = null; life?.stop(); if (L.aud && !(job.kind === 'trail' && L.land)) { audrey = makePuppet('audrey', L.aud.h, { pose: 'idle' }); audrey.el.style.left = `${L.aud.x}px`; audrey.el.style.top = `${L.aud.feet - L.aud.h}px`; audrey.el.style.zIndex = '9'; root.appendChild(audrey.el); life = puppetLife(audrey); }
     if (biscuit) biscuit.remove(); biscuit = animalEl('biscuit', L.biscuit.h, 'idle'); biscuit.style.left = `${L.biscuit.x}px`; biscuit.style.top = `${L.biscuit.y}px`; biscuit.style.zIndex = '9'; root.appendChild(biscuit);
   }
   async function scenery() { const info = { name: scene, mode: 'puzzle' }; if (scene === 'night-sky') { skyRot = [270, 180][Math.min(pieces.sky || 0, 1)]; info.rot = skyRot; info.extra = `rot${skyRot}`; } await app.setScene(info); }
@@ -75,7 +75,7 @@ export function puzzleScreen(app, { id }) {
     audrey?.setPose?.(job.kind === 'hoist' || job.kind === 'tackle' ? 'pull' : 'work'); clearTimeout(act.t); act.t = setTimeout(() => audrey?.setPose?.('idle'), 900);
     if (r.wrongSlip !== undefined) wrongSlip(r);
     if (r.skyDone === 0) { setTimeout(() => { if (destroyed) return; pieces = R.advance(pieces); persist(); scenery(); buildBoard(); say('Later in the evening the stars have turned. Find the North Star again.'); }, 2600); return r; }
-    if (R.solved(setup, pieces)) finish();
+    if (R.solved(setup, pieces)) { const hold = job.kind === 'seesaw' ? 1000 : 0; if (hold) setTimeout(() => { if (!destroyed && !solved && R.solved(setup, pieces)) finish(); }, hold); else finish(); }
     return r;
   }
   function wrongSlip(r) { const { numberWords } = window.__tgNumbers || {}; import('../speech.js').then(({ numberWords: nw }) => { const t = `Bella counts: ${nw(r.truth)}. The slip says ${nw(r.wrongSlip)}.`; app.update((s) => { if (!s.choices.slip) s.choices.slip = 'wrong-first'; }); say(`${t} ${job.wrongSlip?.mend || 'Write what is true on the slip.'}`.slice(0, 200), 'bella'); }); }

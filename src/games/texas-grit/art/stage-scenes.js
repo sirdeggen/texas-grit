@@ -62,11 +62,13 @@ async function landscape(spec) {
   P.plate((c, T) => {
     c.fillStyle = hr.mid; hills(c, T, hz + 8, 18, dw + 80, { seed: 4, cut: 8 }); c.fillRect(-60, hz + 22, dw + 120, dh);
     c.fillStyle = groundInk; hills(c, T, hz + (mode === 'puzzle' ? 6 : 20), 12, dw + 80, { seed: 5 }); c.fillRect(-60, hz + (mode === 'puzzle' ? 12 : 40), dw + 120, dh);
-    if (mode !== 'puzzle') { c.fillStyle = hr.near; hills(c, T, hz + (dh - hz) * 0.56, 22, dw + 80, { seed: 6 }); c.fillRect(-60, hz + (dh - hz) * 0.6, dw + 120, dh); }
-    else { c.fillStyle = nearInk; c.fillRect(-60, gt, dw + 120, dh); }
-    tufts(T, -40, dw + 40, mode === 'puzzle' ? gt + 6 : hz + (dh - hz) * 0.6, dh, mode === 'puzzle' ? 60 : 120, { seed: 7, len: [14, 38] });
     ticks(T, -40, dw + 40, hz + 20, mode === 'puzzle' ? gt - 2 : hz + (dh - hz) * 0.5, 70, { seed: 3, len: 9 });
-    if (mode === 'puzzle') { const r = rng(21); T.cut((cg) => { for (let i = 0; i < 46; i++) gouge(cg, r() * dw, gt + 14 + r() * (dh - gt - 40), 30 + r() * 60, 0.02 + (r() - 0.5) * 0.06, 2.8, { seed: i, bend: 0.02 }); }); }
+  }, { speckle: true });
+  // the near ground is its own plate: the gouges in it show the lighter ink of the field beneath
+  P.plate((c, T) => {
+    c.fillStyle = nearInk; if (mode !== 'puzzle') hills(c, T, hz + (dh - hz) * 0.56, 22, dw + 80, { seed: 6 }); c.fillRect(-60, mode === 'puzzle' ? gt : hz + (dh - hz) * 0.6, dw + 120, dh);
+    tufts(T, -40, dw + 40, mode === 'puzzle' ? gt + 8 : hz + (dh - hz) * 0.62, dh, mode === 'puzzle' ? 46 : 110, { seed: 7, len: [12, 30], w: 2.4 });
+    if (mode === 'puzzle') { const r = rng(21); T.cut((cg) => { for (let i = 0; i < 34; i++) gouge(cg, r() * dw, gt + 14 + r() * (dh - gt - 40), 24 + r() * 44, 0.02 + (r() - 0.5) * 0.06, 2.4, { seed: i, bend: 0.02 }); }); }
   }, { speckle: true });
   await yieldFrame(sch);
   await SCENE_MID[name]?.(P, { dw, dh, hz, gt, land, mode, hour, season, hr, spec });

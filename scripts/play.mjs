@@ -31,7 +31,7 @@ export async function play({ page, shot, reload, assert, tap, drag, viewport, br
   };
   const solveJob = async (id, tapTap) => {
     await waitFor((s) => s.puzzleId === id, `job ${id}`); await idle(); await page.waitForTimeout(450); await shot(`board-${id}`);
-    for (let guard = 0; guard < 40; guard++) { const s = await state(); if (s.solved) break; const gs = await T(() => window.__sparkleTest.next()); assert(gs.length, `${id}: next() has a move`); await perform(gs[0], tapTap); }
+    for (let guard = 0; guard < 40; guard++) { const s = await state(); if (s.solved) break; const gs = await T(() => window.__sparkleTest.next()); if (!gs.length) { await page.waitForTimeout(400); continue; } await perform(gs[0], tapTap); }
     await waitFor((s) => s.solved, `${id} solved`); await waitButton('jobs-next', 6000); await page.waitForTimeout(300); await shot(`solved-${id}`);
   };
   const tile = await waitButton('job:first-rail'); await tap(tile.x, tile.y);

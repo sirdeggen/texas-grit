@@ -302,7 +302,7 @@ export const sky = {
   atPolaris: (s, p) => { const g = skyGeom(s, p); return p.head === 'dubhe' && g.miss !== null && angDiff(p.tail, g.line) < 0.01 && g.miss <= s.tolerance; },
   solved: (s, p) => p.solved.includes(0) && p.solved.includes(1),
   advance: (p) => ({ sky: Math.min(1, p.sky + 1), head: null, tail: null, solved: [...p.solved] }),
-  next(s, p) { if (p.head !== 'merak' && p.head !== 'dubhe') return [drag('pin:head', 'star:merak')]; if (p.head === 'merak') return [drag('pin:head', 'star:dubhe')]; return [drag('pin:tail', 'star:polaris')]; },
+  next(s, p) { if (p.solved.includes(p.sky)) return []; if (p.head !== 'merak' && p.head !== 'dubhe') return [drag('pin:head', 'star:merak')]; if (p.head === 'merak') return [drag('pin:head', 'star:dubhe')]; return [drag('pin:tail', 'star:polaris')]; },
   solution: (s, moves) => moves.map((m) => (m.head ? drag('pin:head', `star:${m.head}`) : drag('pin:tail', `star:${m.tail}`))),
   sanitize(s, p) { const q = sky.init(); if (Array.isArray(p?.solved)) q.solved = [...new Set(p.solved.map(Number).filter((x) => x === 0 || x === 1))]; q.sky = q.solved.includes(0) ? 1 : 0; if (['merak', 'dubhe'].includes(p?.head)) { q.head = p.head; const t = Number(p.tail); q.tail = Number.isFinite(t) ? ((t % 360) + 360) % 360 : null; } return q; },
 };

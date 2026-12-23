@@ -23,7 +23,8 @@ export function createPointer(root, board, { reduced = false } = {}) {
     if (destroyed || board.busy?.()) return;
     const el = e.target.closest?.('.pc[data-ref]'); const tg = e.target.closest?.('.tg[data-ref]');
     if (held) { secondary = true; return; }
-    if (!el) { if (tg && selected && board.canDrop(selected.dataset.ref, tg.dataset.ref)) { e.preventDefault(); const from = selected.dataset.ref; deselect(); perform(from, tg.dataset.ref, { tap: true }); return; } if (selected) deselect(); return; }
+    if (!el) { if (tg && !selected && board.tapTarget) { board.tapTarget(tg.dataset.ref); return; } if (tg && selected && board.canDrop(selected.dataset.ref, tg.dataset.ref)) { e.preventDefault(); const from = selected.dataset.ref; deselect(); perform(from, tg.dataset.ref, { tap: true }); return; } if (selected) deselect(); return; }
+    if (selected && el !== selected) { const t = nearest(selected.dataset.ref, e.clientX, e.clientY, null); if (t) { e.preventDefault(); const from = selected.dataset.ref; deselect(); perform(from, t.dataset.ref, { tap: true }); return; } }
     if (el.dataset.drag === '0') return;
     e.preventDefault(); try { el.setPointerCapture?.(e.pointerId); } catch { /* fine */ }
     const r = el.getBoundingClientRect(); held = { el, ref: el.dataset.ref, id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: e.clientX - (r.left + r.width / 2), oy: e.clientY - (r.top + r.height / 2), t0: performance.now(), moved: false, x: 0, y: 0, tx: 0, ty: 0, wasSel: selected === el };

@@ -44,14 +44,14 @@ export function hoistBoard(env) {
 }
 
 export function windlassBoard(env) {
-  const { ws, land, setup, job } = env; const W = land ? 1000 : 720; const H = land ? 390 : 600; const ax = land ? 200 : 300; const ay = 110;
+  const { ws, land, setup, job } = env; const W = land ? 1000 : 720; const H = land ? 390 : 700; const ax = land ? 200 : 210; const ay = 110;
   const root = mkDiv(ws, 'bd'); abs(root, 0, 0, W, H); const layer = new Layer(root); const sv = svgEl(W, H); root.appendChild(sv);
   // the well house
   const house = mkDiv(root, 'house', ax - 190, 30, 380, 300); house.innerHTML = '<svg viewBox="0 0 380 300" width="380" height="300"><path d="M10 80 L190 10 L370 80 L360 98 L190 34 L20 98Z" fill="#14173F"/><path d="M26 82 L190 20 L354 82 L346 90 L190 30 L34 90Z" fill="#C9531C"/><rect x="26" y="90" width="22" height="200" fill="#14173F"/><rect x="332" y="90" width="22" height="200" fill="#14173F"/><rect x="30" y="94" width="14" height="194" fill="#DDA03A"/><rect x="336" y="94" width="14" height="194" fill="#DDA03A"/><rect x="10" y="270" width="360" height="30" fill="#14173F"/><rect x="14" y="274" width="352" height="22" fill="#B7822E"/><rect x="90" y="274" width="200" height="22" fill="#0B0D2B"/></svg>'; house.style.pointerEvents = 'none';
   target(root, 'axle', ax - 90, ay - 50, 180, 120, 'The axle');
-  const shelfX = land ? 610 : 40; const shelfY = land ? 10 : 340; tray(root, shelfX, shelfY, land ? 380 : W - 80, land ? 370 : 250, STRIPE[job.chapter]); label(root, 'Drums', shelfX + 20, shelfY + 20, 80); label(root, 'Cranks', shelfX + 20, shelfY + (land ? 150 : 130), 80);
-  const sc = dial(root, land ? 410 : 40, land ? 20 : 190, 6, setup.strength); const scl = label(root, 'Audrey can turn this much', land ? 400 : 30, land ? 142 : 312, 210); void scl; const fl = text(root, '', land ? 400 : 30, land ? 170 : 336, { size: 20, color: 'var(--gold)' });
-  const turn = button(() => env.act({ kind: 'press', from: 'turn' }), { icon: 'turn-right', label: 'Turn', cls: 'primary', w: 120, h: 96, name: 'turn' }); turn.style.position = 'absolute'; turn.style.left = `${land ? 440 : 520}px`; turn.style.top = `${land ? 270 : 220}px`; turn.dataset.ref = 'turn'; root.appendChild(turn);
+  const shelfX = land ? 610 : 40; const shelfY = land ? 10 : 340; tray(root, shelfX, shelfY, land ? 380 : W - 80, land ? 370 : 350, STRIPE[job.chapter]); label(root, 'Drums', shelfX + 20, shelfY + 20, 80); label(root, 'Cranks', shelfX + 20, shelfY + (land ? 150 : 130), 80);
+  const sc = dial(root, land ? 410 : 450, land ? 20 : 30, 6, setup.strength); const scl = label(root, 'Audrey can turn this much', land ? 400 : 440, land ? 142 : 152, 210); void scl; const fl = text(root, '', land ? 400 : 440, land ? 170 : 176, { size: 20, color: 'var(--gold)' });
+  const turn = button(() => env.act({ kind: 'press', from: 'turn' }), { icon: 'turn-right', label: 'Turn', cls: 'primary', w: 120, h: 96, name: 'turn' }); turn.style.position = 'absolute'; turn.style.left = `${land ? 440 : 480}px`; turn.style.top = `${land ? 270 : 230}px`; turn.dataset.ref = 'turn'; root.appendChild(turn);
   const api = {
     w: W, h: H, root,
     render(pc) {
@@ -73,18 +73,18 @@ export function windlassBoard(env) {
 }
 
 export function tackleBoard(env) {
-  const { ws, land, setup, job } = env; const W = land ? 1000 : 720; const H = land ? 440 : 520; const NOTCH = 48; const topY = 40; const baseBeam = land ? 270 : 300; const cxm = land ? 360 : 330;
+  const { ws, land, setup, job } = env; const W = land ? 1000 : 720; const H = land ? 440 : 600; const NOTCH = 48; const topY = 40; const baseBeam = land ? 270 : 300; const cxm = land ? 360 : 330;
   const root = mkDiv(ws, 'bd'); abs(root, 0, 0, W, H); const layer = new Layer(root); const sv = svgEl(W, H); root.appendChild(sv);
   const bar = mkDiv(root, 'tbar', cxm - 240, topY - 14, 480, 22); bar.appendChild(el(plankSprite(472, 18), 480, 26)); bar.style.pointerEvents = 'none';
   const slotX = (side, i, n) => cxm - 150 + (i * 300) / Math.max(1, n - 1 || 1) * (n > 1 ? 1 : 0) + (n === 1 ? 150 : 0);
   const topX = (i) => cxm - 120 + i * 120; const botX = (i) => cxm - 120 + i * 120 + 0;
   for (let i = 0; i < setup.top; i++) target(root, `top:${i}`, topX(i) - 40, topY + 6, 80, 80, `Hook above, ${i + 1}`);
-  const heightMark = mkDiv(root, 'hmark', cxm - 250, 0, 500, 4); heightMark.style.cssText += 'background:#F7F1E3;pointer-events:none;'; const hl = text(root, 'height mark', cxm + 262, 0, { size: 17, color: 'var(--paper)' });
+  const heightMark = mkDiv(root, 'hmark', cxm - 250, 0, 500, 4); heightMark.style.cssText += 'background:#F7F1E3;pointer-events:none;'; const hl = text(root, 'height mark', land ? cxm + 262 : 18, 0, { size: 17, color: 'var(--paper)' });
   const beam = mkDiv(root, 'tbeam', cxm - 190, 0, 380, 70); beam.style.cssText += 'transition:top 500ms cubic-bezier(.3,1.5,.5,1);pointer-events:none;'; beam.innerHTML = `<div style="position:absolute;left:0;right:0;top:30px;height:34px;background:#8D3414;border:4px solid #14173F"></div><div style="position:absolute;left:150px;top:36px;width:80px;height:22px;background:#F7F1E3;border:3px solid #14173F;font:700 20px/20px var(--text);color:#14173F;text-align:center">${setup.weight}</div>`;
   const bTg = []; for (let i = 0; i < setup.bottom; i++) bTg.push(target(root, `bottom:${i}`, 0, 0, 80, 80, `Hook on the beam, ${i + 1}`));
   const trayX = land ? 700 : 40; const trayY = land ? 220 : 400; tray(root, trayX, trayY, land ? 280 : W - 80, land ? 180 : 100, STRIPE[job.chapter]); target(root, 'tray', trayX, trayY, land ? 280 : W - 80, land ? 180 : 100, 'The tray');
   const sc = dial(root, land ? 780 : 480, land ? 20 : 20, 6, setup.strength); label(root, 'Audrey can pull this much', land ? 770 : 470, land ? 142 : 142, 210); const fl = text(root, '', land ? 790 : 490, land ? 170 : 170, { size: 18, color: 'var(--gold)' });
-  const coil = piece(root, 'rope', null, land ? 560 : 560, land ? 330 : 330, 100, 90, { label: 'The rope end. Pull it down.' }); coil.innerHTML = '<svg viewBox="0 0 100 90" width="100" height="90"><circle cx="50" cy="50" r="34" fill="#14173F"/><circle cx="50" cy="50" r="28" fill="#DDA03A"/><circle cx="50" cy="50" r="18" fill="#B7822E"/><circle cx="50" cy="50" r="7" fill="#14173F"/><path d="M50 16 V0" stroke="#14173F" stroke-width="10"/><path d="M50 16 V0" stroke="#DDA03A" stroke-width="5"/></svg>';
+  const ropeX = land ? 600 : 130; const coil = piece(root, 'rope', null, ropeX - 40, land ? 330 : 306, 100, 90, { label: 'The rope end. Pull it down.' }); coil.innerHTML = '<svg viewBox="0 0 100 90" width="100" height="90"><circle cx="50" cy="50" r="34" fill="#14173F"/><circle cx="50" cy="50" r="28" fill="#DDA03A"/><circle cx="50" cy="50" r="18" fill="#B7822E"/><circle cx="50" cy="50" r="7" fill="#14173F"/><path d="M50 16 V0" stroke="#14173F" stroke-width="10"/><path d="M50 16 V0" stroke="#DDA03A" stroke-width="5"/></svg>';
   target(root, 'ground', 40, H - 56, land ? 640 : 640, 50, 'Pull down to the ground'); const feed = mkDiv(root, 'dlab', 40, H - 52, land ? 640 : 640, 40); feed.textContent = 'Pull the rope down here'; feed.style.cssText += 'font:700 19px/40px var(--text);color:#F7F1E3;text-align:center;pointer-events:none;border-top:4px dotted #F7F1E3;';
   const rope = mkDiv(root, 'ropeinfo', land ? 560 : 560, land ? 414 : 414, 200, 20); void rope;
   const api = {
@@ -99,9 +99,9 @@ export function tackleBoard(env) {
       // rope: over each wheel above, down to the beam wheels, finally out to the rope end
       let d = ''; const n = tackleN(pc); const reach = pc.bottom > pc.top || pc.top < 1;
       for (let i = 0; i < pc.bottom; i++) d += `<path d="M${botX(i) - 28} ${by} V${topY + 46}"/><path d="M${botX(i) + 28} ${by} V${topY + 46}"/>`; if (pc.bottom === 0) d += `<path d="M${cxm} ${by + 30} V${topY + 46}"/>`;
-      d += `<path d="M${topX(Math.max(0, pc.top - 1)) + 30} ${topY + 46} Q${(topX(Math.max(0, pc.top - 1)) + 560) / 2} ${topY + 120} 600 ${reach ? 200 : 340}"/>`;
+      d += `<path d="M${topX(Math.max(0, pc.top - 1)) + 30} ${topY + 46} Q${(topX(Math.max(0, pc.top - 1)) + ropeX) / 2} ${topY + 120} ${ropeX + 10} ${reach ? 200 : 340}"/>`;
       sv.innerHTML = `<g fill="none" stroke="#14173F" stroke-width="7" stroke-linecap="round">${d}</g><g fill="none" stroke="#DDA03A" stroke-width="3" stroke-linecap="round">${d}</g>`;
-      const f = setup.weight / n; sc.set(f); fl.textContent = `Needs ${+f.toFixed(2)} of ${setup.strength}`; void slotX; coil.style.left = '560px';
+      const f = setup.weight / n; sc.set(f); fl.textContent = `Needs ${+f.toFixed(2)} of ${setup.strength}`; void slotX; coil.style.left = `${ropeX - 40}px`;
     },
     canDrop: (a, b) => genericCanDrop(env, a, b), drop: dropSimple(env),
     ref(ref) { return [...layer.map.values()].find((n) => n.dataset.ref === ref) || root.querySelector(`[data-ref="${ref}"]`); },

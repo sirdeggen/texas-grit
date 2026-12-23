@@ -212,3 +212,8 @@ button:focus-visible { outline: 4px solid var(--ochre); outline-offset: 3px; }
 .bd .tray, .bd .trayTg { transition: opacity 500ms, transform 600ms; }
 .bd.solved .tray, .bd.solved .trayTg { opacity: 0; transform: translateY(70px); pointer-events: none; }
 .bd.solved .rpost ~ .ut { opacity: 0; }
+.tagbox b { font-size: 34px; } .tagbox i { font-size: 20px; } .tagbox { padding: 4px 12px; }
+/* things drawn into a board's dynamic layer stand above its static planks */
+.bd .hole, .bd .tagbox, .bd .emptyst, .bd .slotn, .bd .gapst, .bd .day, .bd .tick { z-index: 3; }
+.bd .tagbox { z-index: 5; }
+.bd .tagbox { white-space: nowrap; box-sizing: border-box; }

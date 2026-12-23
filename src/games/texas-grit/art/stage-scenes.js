@@ -48,7 +48,7 @@ async function landscape(spec) {
   const sch = spec.schedule;
   skyBands(P, hour, dw, -ext, hz + 4, 3);
   skyCuts(P, dw, -ext + 20, hz - 4, { seed: 11 + name.length });
-  if (cfg.sun) { const r = cfg.sun.r * dh; if (r > 0) sunDisc(P, dw * cfg.sun.x, hz + cfg.sun.y * dh, r, hour, { half: !!cfg.sun.half, seed: 8, ring: true }); }
+  if (cfg.sun) { const r = cfg.sun.r * dh; if (r > 0) sunDisc(P, dw * (mode === 'puzzle' && cfg.sun.y < -0.1 ? 0.62 : cfg.sun.x), mode === 'puzzle' && cfg.sun.y < -0.1 ? hz * 0.58 : hz + cfg.sun.y * dh, mode === 'puzzle' && cfg.sun.y < -0.1 ? r * 1.15 : r, hour, { half: !!cfg.sun.half, seed: 8, ring: true }); }
   if (cfg.moon) moon(P, dw * cfg.moon.x, dh * cfg.moon.y, dh * 0.035);
   for (const [cx, cy, s] of cfg.clouds || []) cloud(P, dw * cx, hz * cy * 2 * (mode === 'puzzle' ? 0.7 : 1), s * (land ? 1 : 0.85), { under: hour === 'dusk' || hour === 'golden' ? C.indigo : C.mint, seed: Math.round(cx * 100) });
   if (cfg.wall) {

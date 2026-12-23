@@ -28,7 +28,7 @@ export function balesBoard(env) {
       // loose bales: a heap of at most 12, the top one can be lifted
       const nShow = Math.min(p.ones, 12); const baseY = pileY + (land ? 214 : 110); const rowsN = [5, 4, 2, 1]; let idx = 0;
       for (let row = 0; row < rowsN.length && idx < nShow; row++) for (let col = 0; col < rowsN[row] && idx < nShow; col++, idx++) { const top = idx === nShow - 1; const x = pileX + col * 56 + row * 28; const y = baseY + 96 - row * 40; const b = piece(dyn, top ? 'barn:one' : `barn:one#${idx}`, baleSprite('one'), x, y, 68, 54, { label: 'A loose bale', drag: top }); b.style.zIndex = String(4 + row); if (!top) b.style.pointerEvents = 'none'; }
-      const tg2 = mkDiv(dyn, 'tagbox', pileX + 4, baseY + 152, 170, 40); tg2.innerHTML = `<b>${p.ones}</b><i>loose bales</i>`;
+      const tg2 = mkDiv(dyn, 'tagbox', pileX + 4, baseY + 150, 230, 46); tg2.innerHTML = `<b>${p.ones}</b><i>loose bales</i>`;
       if (setup.tie) piece(dyn, 'tool:twine', twineSprite(), land ? 296 : 330, land ? 296 : 150, 88, 88, { label: 'Twine. Drop it on the loose bales to tie ten.' });
       // the wagon
       p.loaded.forEach((x, i) => { const cx = bedX + (i % perRow) * 100; const cy = bedY + Math.floor(i / perRow) * 110; const ten = x === 't'; const b = piece(dyn, `loaded:${i}`, baleSprite(ten ? 'ten' : 'one'), cx + (ten ? 2 : 10), cy + (ten ? 2 : 22), ten ? 96 : 80, ten ? 96 : 64, { label: ten ? 'Ten bales, on the wagon' : 'One bale, on the wagon' }); if (ev?.p && i === p.loaded.length - 1) b.classList.add('pop'); });
@@ -72,7 +72,7 @@ export function recountBoard(env) {
       piece(dyn, 'tool:twine', twineSprite(), bX + 612 > W - 60 ? bX + 580 : bX + 612, bY + 8, 88, 88, { label: 'Twine. Drop it on a full row to tie ten.' });
       for (let d = 0; d < 10; d++) piece(dyn, `tile:${d}`, tileSprite(d), (land ? 330 : 40) + d * 66, rackY, 64, 64, { label: `Number ${d}` });
       const dig = sl.querySelectorAll('.sd'); dig[0].textContent = p.slip[0] === null ? '' : p.slip[0]; dig[1].textContent = p.slip[1] === null ? '' : p.slip[1];
-      const tot = mkDiv(dyn, 'tagbox', land ? bX - 14 : bX + 300, land ? bY + 142 : bY + 142, 190, 36); tot.innerHTML = `<b>${p.board}</b><i>bales counted</i>`;
+      const tot = mkDiv(dyn, 'tagbox', land ? bX - 14 : bX + 300, bY + 140, 250, 46); tot.innerHTML = `<b>${p.board}</b><i>bales counted</i>`;
       sl.querySelectorAll('.sd').forEach((d, i) => { d.onclick = null; });
       bella.setPose(ev?.given !== undefined || p.given ? 'glad' : 'idle');
     },

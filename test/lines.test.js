@@ -32,3 +32,8 @@ test('every RESPELL word is used by some line, title or fact', () => {
 test('number words and templates', () => { assert.equal(numberWords(59), 'fifty-nine'); assert.equal(numberWords(62), 'sixty-two'); assert.equal(numberWords(0), 'zero'); assert.equal(numberWords(13), 'thirteen'); assert.equal(fill('{brand}. Go.', { brand: 'Rocking A' }), 'Rocking A. Go.'); assert.deepEqual(partsOf('Hello', 'daddy'), [{ text: 'Hello', who: 'daddy' }]); });
 test('the longest line of the game fits two lines of a 26 px plate', () => { const longest = Math.max(...ALL_LINES.map((l) => l.text.length), ...PUZZLE_IDS.flatMap((id) => ['intro', 'look', 'step', 'done', 'fact'].map((f) => PUZZLES[id][f].length))); assert.ok(longest <= 78, `longest line is ${longest} characters`); });
 test('the grown-ups note has five short parts', () => { assert.equal(GROWNUPS.length, 5); for (const g of GROWNUPS) assert.ok(g.t.length > 20 && g.h.length > 3); });
+test('chapter 1 closes with "I tried again" only after a rail was too long', async () => {
+  const { beatOf } = await import('../src/games/texas-grit/flow.js'); const { fresh } = await import('../src/games/texas-grit/save.js');
+  const a = fresh(); assert.deepEqual(beatOf(1, 'close', a).lines.map((l) => l.id), ['1.20', '1.23', '1.22']);
+  const b = fresh(); b.seen.mid.push('tl1'); assert.deepEqual(beatOf(1, 'close', b).lines.map((l) => l.id), ['1.20', '1.21', '1.22']);
+});

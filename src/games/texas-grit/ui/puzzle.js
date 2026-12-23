@@ -83,13 +83,14 @@ export function puzzleScreen(app, { id }) {
   layoutHud(); buildBoard(); scenery(); say(job.intro);
   if (job.kind === 'trail') pl.set(job.intro);
   app.at({ screen: 'puzzle', chapter: ch, job: id, beat: 'puzzle', line: 0 });
+  if (!solved && !saved) persist(); // opening a job saves it, so Continue lands on the board
 
   // ---- moves ------------------------------------------------------------------------------------------------------
   let ev = null;
   function act(g) {
     if (solved || destroyed) return null;
     const r = R.apply(setup, pieces, g); if (!r) return null;
-    if (r.refused) { fb(r.fb); app.sfx('refuse'); if (r.p !== pieces && r.p) { pieces = r.p; persist(); board.render(pieces); } board.onRefuse?.(g, r); audrey?.setPose?.('think'); setTimeout(() => audrey?.setPose?.('idle'), 1400); return r; }
+    if (r.refused) { if (r.fb === 'rails-long' && ch === 1) app.update((s) => { if (!s.seen.mid.includes('tl1')) s.seen.mid.push('tl1'); }); fb(r.fb); app.sfx('refuse'); if (r.p !== pieces && r.p) { pieces = r.p; persist(); board.render(pieces); } board.onRefuse?.(g, r); audrey?.setPose?.('think'); setTimeout(() => audrey?.setPose?.('idle'), 1400); return r; }
     history.push(pieces); if (history.length > 60) history.shift(); pieces = r.p; rung = 0; wiggles = 0; clearRings(); idleT = performance.now();
     persist(); board.render(pieces, r); board.onResult?.(r, pieces); app.sfx(g.kind === 'press' ? 'tok' : 'snap'); feedbackAfter(r, history.at(-1));
     audrey?.setPose?.(job.kind === 'hoist' || job.kind === 'tackle' ? 'pull' : 'work'); clearTimeout(act.t); act.t = setTimeout(() => audrey?.setPose?.('idle'), 900);

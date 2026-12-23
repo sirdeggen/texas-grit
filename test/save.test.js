@@ -42,3 +42,13 @@ test('SAVE_KEY is the only sparkle- literal in the game folder', () => {
   walk(new URL('../src/games/texas-grit', import.meta.url).pathname); assert.deepEqual([...found], ['sparkle-texas-grit']);
 });
 test('print bits round trip', () => { const bits = new Uint8Array(2304); for (let i = 0; i < 2304; i++) bits[i] = (i * 7919) % 3 === 0 ? 1 : 0; assert.deepEqual(decode(encode(bits)), bits); });
+
+test('a tied ten survives a reload: Tie a Ten keeps its stored loaded list and counts', async () => {
+  const { KINDS } = await import('../src/games/texas-grit/rules/index.js'); const { PUZZLES } = await import('../src/games/texas-grit/data/puzzles.js');
+  const job = PUZZLES['tie-a-ten']; const R = KINDS.bales; let p = R.init(job.setup); const move = (from, to) => { const r = R.apply(job.setup, p, { kind: 'drag', from, to }); assert.ok(r && !r.refused); p = r.p; };
+  move('tool:twine', 'barn:ones'); for (let i = 0; i < 4; i++) move('barn:ten', 'wagon'); move('barn:one', 'wagon');
+  assert.deepEqual(p.loaded, ['t', 't', 't', 't', 'o']); assert.equal(p.ones, 14);
+  const back = R.sanitize(job.setup, JSON.parse(JSON.stringify(p))); assert.deepEqual(back, p);
+  const bad = R.sanitize(job.setup, { ...p, ones: 3 }); assert.deepEqual(bad, R.init(job.setup));
+  const s = sanitize({ v: 3, at: { screen: 'puzzle', chapter: 2, job: 'tie-a-ten' }, board: { id: 'tie-a-ten', pieces: p } }); assert.equal(s.at.screen, 'puzzle'); assert.deepEqual(s.board.pieces, p);
+});

@@ -77,7 +77,18 @@ export const bales = {
     return out;
   },
   solution: (s, moves) => moves.map((m) => (m.tie ? drag('tool:twine', 'barn:ones') : drag(m.load === 'ten' ? 'barn:ten' : 'barn:one', 'wagon'))).flatMap((g, i) => g),
-  sanitize(s, p) { const q = { tens: s.tens, ones: s.ones, loaded: [] }; for (const x of Array.isArray(p?.loaded) ? p.loaded : []) { if (q.loaded.length >= s.slots) break; if (x === 't' && q.tens > 0) { q.tens--; q.loaded.push('t'); } else if (x === 'o' && q.ones > 0) { q.ones--; q.loaded.push('o'); } } if (s.tie) { const t = num(p?.tens, 0, 20, s.tens); const o = num(p?.ones, 0, 40, s.ones); if (t * 10 + o + 10 * 0 === s.tens * 10 + s.ones - sum(q.loaded.map((x) => (x === 't' ? 10 : 1))) + 0 || true) { /* keep what the stored counts say when consistent */ const tot = s.tens * 10 + s.ones - sum(q.loaded.map((x) => (x === 't' ? 10 : 1))); if (t * 10 + o === tot) { q.tens = t; q.ones = o; } } } return q; },
+  sanitize(s, p) {
+    const q = { tens: s.tens, ones: s.ones, loaded: [] };
+    if (s.tie) {
+      // a tied ten is part of the saved board: keep the stored loaded list and counts when they still add up to the same bales
+      const loaded = (Array.isArray(p?.loaded) ? p.loaded : []).filter((x) => x === 't' || x === 'o').slice(0, s.slots); const t = num(p?.tens, 0, 20, -1); const o = num(p?.ones, 0, 40, -1);
+      const lt = loaded.filter((x) => x === 't').length; const lo = loaded.length - lt; const all = s.tens * 10 + s.ones;
+      if (t >= 0 && o >= 0 && (t + lt) * 10 + (o + lo) === all) { q.tens = t; q.ones = o; q.loaded = loaded; }
+      return q;
+    }
+    for (const x of Array.isArray(p?.loaded) ? p.loaded : []) { if (q.loaded.length >= s.slots) break; if (x === 't' && q.tens > 0) { q.tens--; q.loaded.push('t'); } else if (x === 'o' && q.ones > 0) { q.ones--; q.loaded.push('o'); } }
+    return q;
+  },
 };
 
 // ---------------------------------------------------------------- recount

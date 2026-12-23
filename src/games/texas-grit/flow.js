@@ -19,7 +19,7 @@ export function beatOf(ch, key, state) {
   const cs = CHAPTER_STORY[ch]; const L = (ids) => ids.map((id) => LINES[id]).filter(Boolean);
   if (key === 'open') return { lines: L(cs.open), scene: cs.scene };
   if (key === 'afterNotice') return { lines: L(cs.afterNotice), scene: cs.scene };
-  if (key === 'close') { const ids = ch === 3 ? ['3.21'] : cs.close; return { lines: L(ids), scene: ch === 5 ? 'calm-dusk' : cs.scene, kind: 'close' }; }
+  if (key === 'close') { const ids = ch === 3 ? ['3.21'] : ch === 1 && !state.seen.mid.includes('tl1') ? ['1.20', '1.23', '1.22'] : cs.close; return { lines: L(ids), scene: ch === 5 ? 'calm-dusk' : cs.scene, kind: 'close' }; }
   if (key === 'close2') return { lines: L(['3.23']), scene: cs.scene, kind: 'close' };
   if (key.startsWith('mid:')) { const m = cs.mid.find((b) => (b.job ? `mid:${b.job}` : 'mid:third') === key); return { lines: L(m.lines), scene: m.choice?.scene === 'chime-porch' ? 'chime-porch' : cs.scene, choice: m.choice || null }; }
   if (key.startsWith('after:')) { const id = key.slice(6); const a = cs.afterJob[id]; if (!a) return { lines: [], scene: cs.scene }; let ids = [...(a.wrong && state.choices.slip === 'wrong-first' ? a.wrong : []), ...a.lines]; return { lines: L(ids), scene: a.scene || cs.scene }; }

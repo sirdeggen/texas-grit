@@ -17,6 +17,7 @@ const L = [
   ['1.20', 'N', 'Pearl walks back into the pen and lies down in the grass.'],
   ['1.21', 'A', 'Some rails were too long. I tried again.'],
   ['1.22', 'D', 'That is how a fence gets built.'],
+  ['1.23', 'A', 'I counted the notches. Every rail fit.'],
   ['R1', 'N', 'The fence runs straight, and Pearl is home.'],
   ['2.01', 'N', 'Summer noon. The grass is gold and the cicadas are loud.'],
   ['2.02', 'N', "Bella's wagon rattles up the road."],

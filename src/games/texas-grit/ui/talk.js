@@ -28,6 +28,9 @@ export function sceneAnimals(app, root, scene) {
   if (scene === 'winter-barn') add('button', Math.round(L.h * 0.3), 0.19, 0.78, 'idle');
   return out;
 }
+const GESTURE = ['gesture', 'idle', 'hips', 'gesture', 'reach'];
+/** How each person stands while listening: no two neighbours stand alike. */
+export const REST_POSE = { audrey: ['idle', ''], daddy: ['hips', ''], mommy: ['idle', ''], tristan: ['lean', 'lean'], bella: ['hips', ''], hugh: ['lean', 'lean'], olivia: ['hips', ''], mia: ['idle', ''], luke: ['lean', 'lean'] };
 /** How a speaker stands and looks while saying a line: a greeting waves, an apology looks down, a question thinks, a cheer is glad. */
 export function moodOf(text, who) {
   const t = text.trim();
@@ -36,7 +39,7 @@ export function moodOf(text, who) {
   if (/\?$/.test(t)) return { pose: 'think', face: 'think', tilt: 'think' };
   if (/(!|Look at|Good ranching|Fine work|lovely|great|Sharp eyes)/.test(t)) return { pose: 'glad', face: 'glad', tilt: '' };
   if (/(Look at the fence|over there|Start with)/.test(t)) return { pose: 'point', face: 'idle', tilt: '' };
-  return { pose: 'idle', face: 'idle', tilt: '' };
+  return { pose: GESTURE[(t.length + who.length) % GESTURE.length], face: 'idle', tilt: '' };
 }
 export function castOf(lines) { const c = []; for (const l of lines) if (l.who !== 'narrator' && l.who !== 'audrey' && !c.includes(l.who)) c.push(l.who); return c; }
 
@@ -60,7 +63,7 @@ export function talkScreen(app, { chapter, beat, line = 0, job = null, then = nu
   function show() {
     const l = lines[i]; if (!l) return finish(); pl.set(l.text, l.who); app.at({ screen: 'talk', chapter, beat, line: i, job });
     const all = Object.entries(fig.puppets); stopTalk?.(); const mood = moodOf(l.text, l.who);
-    for (const [id, p] of all) { const me = id === l.who; p.setPose(me ? mood.pose : 'idle'); p.setFace(me ? mood.face : 'idle'); p.el.dataset.tilt = me ? mood.tilt : ''; }
+    for (const [id, p] of all) { const me = id === l.who; const rp = REST_POSE[id] || ['idle', '']; p.setPose(me ? mood.pose : rp[0]); p.setFace(me ? mood.face : 'idle'); p.el.dataset.tilt = me ? mood.tilt : rp[1]; }
     const sp = fig.puppets[l.who]; if (sp) stopTalk = talkFor(sp, speechMs(l.text), mood.face);
     speak(true); back.style.visibility = i === 0 && !['open'].includes(beat) ? 'hidden' : (i === 0 ? 'hidden' : 'visible');
     app.hooks.lineText = () => l.text;

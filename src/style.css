@@ -181,3 +181,4 @@ button:focus-visible { outline: 4px solid var(--ochre); outline-offset: 3px; }
 /* the carved seal that stamps a finished job in the sky corner */
 .seal { border-radius: 50%; background: #C9531C; border: 5px solid var(--night); box-shadow: 5px 5px 0 var(--night), inset 0 0 0 4px #C9531C, inset 0 0 0 7px var(--paper); display: grid; place-items: center; animation: press 420ms cubic-bezier(.3, 1.4, .5, 1); pointer-events: none; }
 .seal canvas { width: 64% !important; height: 64% !important; }
+.pup[data-tilt="lean"] { transform: rotate(5deg); transform-origin: 50% 100%; }

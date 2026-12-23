@@ -1,6 +1,6 @@
 // People as carved puppets: a body (with its arms in a pose), a head (with its face) and a ponytail or braid that sways.
 // Everyone wears ordinary covering clothes. Faces are plain children's faces: round eyes, no lashes, no make-up.
-import { C, Print, poly, polyPath, blob, blobPoints, wobble, gouge, hatch, sprite, hashStr, rng, dprNow } from './ink.js';
+import { C, Print, formShade, poly, polyPath, blob, blobPoints, wobble, gouge, hatch, sprite, hashStr, rng, dprNow } from './ink.js';
 import { CAST, SKIN } from '../../../cast.js';
 
 const D = (a) => (a * Math.PI) / 180;
@@ -30,6 +30,11 @@ export const POSES = {
   wave2: { L: [8, 12], R: [132, 128] },
   point: { L: [8, 12], R: [100, 100] },
   hold: { L: [26, 230], R: [26, 230] },
+  hips: { L: [44, -42], R: [44, -42] },
+  gesture: { L: [8, 12], R: [64, 92] },
+  reach: { L: [10, 14], R: [150, 168] },
+  cheer: { L: [146, 176], R: [146, 176] },
+  lean: { L: [20, 64], R: [8, 12] },
 };
 
 const layout = (spec, H) => {
@@ -46,7 +51,7 @@ function arm(P, c, ctx, L, spec, H, shoulder, side, a, f, pose) {
   const w1 = H * 0.052; const w2 = H * 0.046;
   const limb = (xa, ya, xb, yb, wa, wb) => { const dx = xb - xa; const dy = yb - ya; const l = Math.hypot(dx, dy) || 1; const nx = (-dy / l); const ny = dx / l; return polyPath([[xa + nx * wa / 2, ya + ny * wa / 2], [xb + nx * wb / 2, yb + ny * wb / 2], [xb - nx * wb / 2, yb - ny * wb / 2], [xa - nx * wa / 2, ya - ny * wa / 2]], { amp: 1, seed: 11 + side }); };
   const hand = (pose.glove && spec.glove) ? spec.glove : SKIN;
-  return { upper: limb(x0, y0, ex, ey, w1, w2), fore: limb(ex, ey, hx, hy, w2, w2 * 0.92), elbow: [ex, ey], hand: [hx, hy], hr: H * 0.034, handC: hand, cuffC: spec.cuff, sleeve: spec.jacket || spec.shirt };
+  return { side: s, upper: limb(x0, y0, ex, ey, w1, w2), fore: limb(ex, ey, hx, hy, w2, w2 * 0.92), elbow: [ex, ey], hand: [hx, hy], hr: H * 0.034, handC: hand, cuffC: spec.cuff, sleeve: spec.jacket || spec.shirt };
 }
 
 /** The body sprite: legs, boots, torso, clothes and arms in the given pose. Width 0.92H, height H. */
@@ -103,7 +108,7 @@ function drawBody(P, spec, pz, H) {
   for (const side of [-1, 1]) { const ar = pz[side < 0 ? 'L' : 'R']; arms.push(arm(P, C, null, L, spec, H, [cx + side * tw * 0.92, sh], side, ar[0], ar[1], pz)); }
   for (const a of arms) { S(a.sleeve, a.upper); S(a.sleeve, a.fore); }
   for (const a of arms) { S(a.cuffC, polyPath(cuffPoly(a, H), { amp: 0.6, seed: 4 }), false); }
-  for (const a of arms) { S(a.handC, wobble(blobPoints(a.hand[0], a.hand[1], a.hr, a.hr * 1.05, { seed: 6, n: 10, amp: 0.05 }), { amp: 0.9, step: 6, seed: 6 })); }
+  for (const a of arms) { S(a.handC, wobble(blobPoints(a.hand[0], a.hand[1], a.hr * 1.12, a.hr * 1.2, { seed: 6, n: 10, amp: 0.05 }), { amp: 0.9, step: 6, seed: 6 })); S(a.handC, wobble(blobPoints(a.hand[0] + a.side * a.hr * 0.95, a.hand[1] - a.hr * 0.25, a.hr * 0.5, a.hr * 0.72, { seed: 8, n: 8, amp: 0.05 }), { amp: 0.7, step: 6, seed: 8 })); }
   // held hat (sorry)
   if (pz.hatHeld && spec.hat) { const a = arms[1]; S(spec.hatC, wobble(blobPoints(a.hand[0] - H * 0.02, a.hand[1] - H * 0.005, H * 0.15, H * 0.05, { seed: 3 }), { amp: 1, seed: 8 })); S(spec.band, polyPath([[a.hand[0] - H * 0.07, a.hand[1] - H * 0.045], [a.hand[0] + H * 0.03, a.hand[1] - H * 0.045], [a.hand[0] + H * 0.025, a.hand[1] - H * 0.01], [a.hand[0] - H * 0.065, a.hand[1] - H * 0.01]], { amp: 0.6, seed: 4 }), false); }
 
@@ -123,7 +128,7 @@ function drawBody(P, spec, pz, H) {
     if (spec.bottom === 'skirt' || spec.bottom === 'apron') { for (let i = 0; i < 4; i++) gouge(c, cx - tw * 0.8 + i * tw * 0.52, yh + H * 0.05, H * 0.08, 1.55, H * 0.012, { seed: 11 + i }); }
     for (const sd of [-1, 1]) { const x = cx + sd * (legGap + legW / 2); gouge(c, x - sd * 3, yf + boot * 0.15, boot * 0.5, 0, H * 0.01, { seed: 5 }); }
   }, { reg: 2, speckle: false });
-  P.plate((c) => { c.save(); c.beginPath(); c.rect(cx + tw * 0.22, 0, H, H); c.clip(); c.fillStyle = C.indigo; for (const s of shapes) if (s.c !== C.skin || true) c.fill(s.p); c.restore(); }, { reg: 1, mode: 'source-atop', alpha: 0.24, speckle: false });
+  formShade(P, shapes, { alpha: 0.42, dx: H * 0.03, dy: H * 0.018, gap: 520 });
   P.plate((c) => {
     c.fillStyle = C.paper;
     if (spec.buttons) for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(cx, ys + H * (0.05 + i * 0.05), H * 0.0075, 0, 7); c.fill(); }
@@ -180,7 +185,7 @@ function drawHead(P, spec, f, H, L) {
 
   P.plate((c) => { c.fillStyle = C.night; c.strokeStyle = C.night; c.lineWidth = lw * 2; c.lineJoin = 'round'; for (const s of shapes) if (s.key) { c.stroke(s.p); c.fill(s.p); } }, { reg: 0, speckle: false });
   P.plate((c) => { for (const s of shapes) { c.fillStyle = s.c; c.fill(s.p); } }, { reg: 1 });
-  P.plate((c) => { c.save(); c.beginPath(); c.rect(cx + hr * 0.3, 0, H, H); c.clip(); c.fillStyle = C.indigo; for (const s of shapes) c.fill(s.p); c.restore(); }, { reg: 1, mode: 'source-atop', alpha: 0.2, speckle: false });
+  formShade(P, shapes, { alpha: 0.34, dx: H * 0.016, dy: H * 0.014, gap: 900 });
   P.plate((c) => {
     // cheeks: a flat warm tone
     c.globalAlpha = 0.45; c.fillStyle = C.ember;
@@ -189,7 +194,7 @@ function drawHead(P, spec, f, H, L) {
   }, { reg: 4, speckle: false });
   P.plate((c, Tt) => {
     c.fillStyle = C.night; c.strokeStyle = C.night; c.lineCap = 'round'; c.lineJoin = 'round';
-    const ey = headCy + hr * 0.04; const ex = hr * 0.38; const rx = hr * 0.135; const ry = hr * 0.17; const lwb = Math.max(1.4, H * 0.0065);
+    const ey = headCy + hr * 0.04; const ex = hr * 0.38; const rx = hr * 0.155; const ry = hr * 0.195; const lwb = Math.max(1.4, H * 0.0065);
     for (const sd of [-1, 1]) {
       const x = cx + sd * ex;
       if (f.eyes === 'blink') { c.lineWidth = lwb * 1.3; c.beginPath(); c.arc(x, ey, rx * 0.9, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke(); } else {

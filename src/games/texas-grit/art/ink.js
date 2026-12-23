@@ -175,7 +175,12 @@ export function yieldFrame(schedule) {
 export function layered(P, shapes, { lw = 2, detail = null, light = null, shadeFrom = null } = {}) {
   P.plate((c) => { c.fillStyle = C.night; c.strokeStyle = C.night; c.lineWidth = lw * 2; c.lineJoin = 'round'; for (const s of shapes) if (s.key !== false) { c.stroke(s.p); c.fill(s.p); } }, { reg: 0, speckle: false });
   P.plate((c) => { for (const s of shapes) { c.fillStyle = s.c; c.fill(s.p); } }, { reg: 1 });
-  if (shadeFrom !== null) P.plate((c) => { c.save(); c.beginPath(); c.rect(shadeFrom, -9999, 99999, 99999); c.clip(); c.fillStyle = C.indigo; for (const s of shapes) c.fill(s.p); c.restore(); }, { reg: 1, mode: 'source-atop', alpha: 0.24, speckle: false });
+  // the form shadow: a crescent on the lower-right side of every shape (a copy of the shape shifted up and left is cut out of it), carved with hatch bands that follow the form
+  if (shadeFrom !== null) P.plate((c, T) => {
+    const dx = P.w * 0.045; const dy = P.h * 0.05; c.fillStyle = C.indigo; for (const s of shapes) c.fill(s.p);
+    c.save(); c.globalCompositeOperation = 'destination-out'; c.translate(-dx, -dy); for (const s of shapes) c.fill(s.p); c.restore();
+    T.cut((g) => { const r = rng(P.seed + 5); for (let i = 0; i < Math.round(P.w * P.h / 700); i++) gouge(g, r() * P.w, r() * P.h, 7 + r() * 9, -0.9 + (r() - 0.5) * 0.3, 1.4, { seed: i, bend: 0.1 }); });
+  }, { reg: 1, mode: 'source-atop', alpha: 0.5, speckle: false });
   if (detail) P.plate((c, T) => { c.fillStyle = C.night; c.strokeStyle = C.night; c.lineCap = 'round'; c.lineJoin = 'round'; detail(c, T); }, { reg: 2, speckle: false });
   if (light) P.plate((c, T) => { c.fillStyle = C.paper; c.strokeStyle = C.paper; c.lineCap = 'round'; light(c, T); }, { reg: 3, speckle: false });
 }

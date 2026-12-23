@@ -12,7 +12,7 @@ export const THINGS = {
   'hay-shed': [[0.58, 0.7, 0.17], [0.66, 0.74, 0.3]], 'hay-stack': [[0.72, 0.8, 0.12], [0.84, 0.82, 0.2]], 'true-slip': [[0.545, 0.64, 0.05], [0.58, 0.68, 0.07]],
   seesaw: [[0.5, 0.84, 0.12], [0.46, 0.85, 0.2]], cornerstone: [[0.655, 0.64, 0.05], [0.58, 0.64, 0.09]], 'pecan-sacks': [[0.6, 0.8, 0.1], [0.6, 0.82, 0.14]], chime: [[0.955, 0.56, 0.04], [0.95, 0.56, 0.06]],
   hoist: [[0.86, 0.43, 0.07], [0.86, 0.45, 0.1]], well: [[0.44, 0.64, 0.09], [0.44, 0.65, 0.14]], 'barn-beam': [[0.82, 0.64, 0.28], [0.74, 0.65, 0.42]], 'barn-roof': [[0.82, 0.64, 0.28], [0.74, 0.65, 0.42]],
-  vane: [[0.82, 0.37, 0.04], [0.74, 0.41, 0.07]], 'star-post': [[0.05, 0.92, 0.05], [0.08, 0.92, 0.07]], latch: [[0.31, 0.84, 0.08], [0.52, 0.84, 0.14]], 'windbreak-ring': [[0.08, 0.6, 0.3], [0.06, 0.62, 0.44]], sign: [[0.43, 0.82, 0.08], [0.36, 0.81, 0.14]],
+  vane: [[0.82, 0.37, 0.04], [0.74, 0.41, 0.07]], 'star-post': [[0.05, 0.92, 0.05], [0.08, 0.92, 0.07]], latch: [[0.31, 0.84, 0.08], [0.52, 0.84, 0.14]], 'windbreak-ring': [[0.08, 0.6, 0.3], [0.06, 0.62, 0.44]], sign: [[0.41, 0.76, 0.08], [0.36, 0.78, 0.14]],
 };
 export const thingsOf = (done) => { const out = done.map((id) => PUZZLES[id].ranch); const ix = out.indexOf('barn-beam'); if (out.includes('barn-roof') && ix >= 0) out.splice(ix, 1); return out; };
 export const BRAND_WORD = { plain: '', bar: 'Bar ', rocking: 'Rocking ', lazy: 'Lazy ', circle: 'Circle ', diamond: 'Diamond ', box: 'Box ', flying: 'Flying ' };
@@ -47,6 +47,15 @@ export async function drawRanch(spec) {
   P.plate((c, T) => { c.fillStyle = hr.mid; hills(c, T, hz + 8, 18, dw + 80, { seed: 4, cut: 8 }); c.fillRect(-60, hz + 22, dw + 120, dh); c.fillStyle = ground; hills(c, T, hz + 22, 12, dw + 80, { seed: 5 }); c.fillRect(-60, hz + 40, dw + 120, dh); ticks(T, -40, dw + 40, hz + 30, hz + (dh - hz) * 0.4, 70, { seed: 3, len: 9 }); }, { speckle: true });
   P.plate((c, T) => { c.fillStyle = hr.near; hills(c, T, hz + (dh - hz) * 0.7, 18, dw + 80, { seed: 6 }); c.fillRect(-60, hz + (dh - hz) * 0.74, dw + 120, dh); tufts(T, -40, dw + 40, hz + (dh - hz) * 0.76, dh, 70, { seed: 7, len: [12, 30], w: 2.4 }); }, { speckle: true });
   await yieldFrame(spec.schedule);
+  // a worn path from the near foreground up to the gate, and a contact shadow under everything that stands on the ground
+  const shade = hr.shade < 1 ? C.night : C.deep;
+  P.plate((c, T) => {
+    c.fillStyle = C.ochre; c.fill(wobble([[X(land ? 0.5 : 0.42), dh + 4], [X(land ? 0.66 : 0.6), dh + 4], [X(land ? 0.68 : 0.58), Y(0.8)], [X(land ? 0.64 : 0.55), Y(0.7)], [X(land ? 0.6 : 0.52), Y(0.66)], [X(land ? 0.58 : 0.5), Y(0.7)], [X(land ? 0.56 : 0.46), Y(0.8)]], { amp: 4, step: 22, seed: 12 }));
+    T.cut((g) => { const r = rng(14); for (let i = 0; i < 16; i++) { const t = r(); gouge(g, X(land ? 0.54 : 0.45) + t * X(0.1), Y(0.7) + r() * (dh - Y(0.7)), 40 + r() * 70, 1.5 + (r() - 0.5) * 0.3, 2.2, { seed: i, bend: 0.03 }); } });
+  }, { speckle: true });
+  P.plate((c) => { c.fillStyle = shade; for (const t of things) { const th = THINGS[t]; if (!th) continue; const [x, y, w] = th[idx]; c.beginPath(); c.ellipse(X(x), Y(y) + 3, Math.max(18, dw * w * 0.55), 8, 0, 0, TAU); c.fill(); } }, { alpha: 0.35, speckle: false });
+  // in the spring after the year, the field behind the ranch has bloomed
+  if (spec.bloom) P.plate((c) => { bluebonnets(c, -10, dw + 10, Y(0.55), Y(0.66), land ? 120 : 90, { seed: 11, s: 1.0 }); }, { speckle: false });
   // the bare ranch: the mesquite, the gate posts
   mesquite(P, X(land ? 0.36 : 0.5), Y(land ? 0.6 : 0.6), dh * 0.24, { season, seed: 5, hour });
   if (has('well')) P.plate((c, T) => { const [x, y, w] = T3('well'); K.well(c, T, X(x), Y(y), dw * w); }, { speckle: true });

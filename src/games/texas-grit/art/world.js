@@ -40,10 +40,16 @@ export function skyBands(P, hr, W, y0, y1, seed = 1) {
 export function sunDisc(P, x, y, r, hr, { rays = true, ring: ringOn = true, half = false, seed = 5, haloColor = null } = {}) {
   const col = HOURS[hr].sun; const Wd = P.dw ?? P.w; const Hd = P.dh ?? P.h;
   if (rays) {
+    // carved rays: spear-shaped wedges that taper to a point, long in paper ink and short in gold, so they read as cuts and not bars
     P.plate((c, T) => {
-      c.fillStyle = haloColor || C.paper; c.globalAlpha = 0.66;
-      for (let i = 0; i < 36; i++) { const a = (i / 36) * TAU + 0.02; const L = (i % 2 ? 0.22 : 0.36) * Hd; const w = 0.022; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a - w) * (r * 1.4 + L), y + Math.sin(a - w) * (r * 1.4 + L)); c.lineTo(x + Math.cos(a + w) * (r * 1.4 + L), y + Math.sin(a + w) * (r * 1.4 + L)); c.closePath(); c.fill(); }
-    }, { speckle: false });
+      const r1 = r * 1.5;
+      for (let i = 0; i < 28; i++) {
+        const a = (i / 28) * TAU + 0.03; const long = i % 2 === 0; const len = (long ? 0.34 : 0.16) * Hd * (0.9 + 0.2 * Math.sin(i * 2.3)); const w = long ? 0.034 : 0.026;
+        c.globalAlpha = long ? 0.6 : 0.5; c.fillStyle = long ? (haloColor || C.paper) : C.gold;
+        c.beginPath(); c.moveTo(x + Math.cos(a - w) * r1, y + Math.sin(a - w) * r1); c.lineTo(x + Math.cos(a) * (r1 + len), y + Math.sin(a) * (r1 + len)); c.lineTo(x + Math.cos(a + w) * r1, y + Math.sin(a + w) * r1); c.closePath(); c.fill();
+      }
+      c.globalAlpha = 1;
+    }, { speckle: true });
   }
   P.plate((c, T) => {
     c.save(); if (half) { c.beginPath(); c.rect(x - r * 3, y - r * 3, r * 6, r * 3); c.clip(); }

@@ -361,3 +361,102 @@ Keep the existing entries (`mesquite`, `pecan`, `pecans`, `hayloft`, `trough`, `
 Lines with a `{name}` or `{brand}` are filled before they are given to the voice.
 
 ---
+
+## 3. Core interaction
+
+One verb runs the whole game: **pick up a real thing and put it where it belongs**, and the material answers. Nothing is submitted; a job ends when the thing itself is right.
+
+### 3.1 The stage and the work panel
+
+The game is one full-bleed stage (the printed scene) with a **work panel** laid on it: a flat printed plank in a deep ink (chapter colour, section 6.4) with a carved border, where the pieces live.
+The scene shows through around the panel, so the place stays visible. Design space is 1024x768 (landscape) and 768x1024 (portrait); `layout(w,h)` scales and returns these rectangles, in CSS pixels, from the stage size (measured on a `ResizeObserver` of the stage, and after `whenStyled`):
+
+| Part | Landscape (w >= h) | Portrait (h > w) |
+|---|---|---|
+| Home | 80x80 at (16,16) + safe-area; the same corner on every screen | same |
+| Instruction plate | x 112 .. w-112, y 16, height 84..110 (2 lines of 26 px Andika 600), Hear is part of the plate (a 64x64 speaker at its right end) | x 112 .. w-16, y 16, same height |
+| Work panel | (24, 120) to (w-24, h-136): 976x512 at 1024x768 | (24, 124) to (w-24, h-150): 720x750 at 768x1024 |
+| Control cluster | bottom right, y = h-24-96: Help, Take back, Again (each 84x96 = 84 square button + 17 px label inside the plate), 12 px gaps; **Next** (84x96, appears only when a job is solved) at the left of the cluster | bottom, centred as a row |
+| Biscuit | sits at the panel's lower-left corner outside the panel: (24, h-24-120), 150x120 | above the cluster at the left: (24, h-150-120) |
+| Safe area | every rectangle is inset by `env(safe-area-inset-*)` | same |
+
+At 1366x1024 the same rectangles scale; at 744x1133 portrait the panel is taller, not wider; at 390x844 (phone portrait) the instruction plate drops to 22 px with the Hear button under it, the control cluster becomes a 4-across row of 72 px buttons, and the panel is 366x560.
+Every control is at least 64 px (84 px for Next, Try, Pull, Turn, Give, Begin, Continue). No page scrolls. A job lays out in the panel's **work space**, a coordinate box 1000 wide by a height set by the kind (section 4.0), scaled to fit inside the panel with 16 px margins, so a job composes the same way at every size.
+
+### 3.2 Pointer model (drag and tap-tap)
+
+Everything uses Pointer Events with `touch-action: none` on the panel; ignore a second finger that lands while a piece is held (it may press a control). Use `src/press.js` for buttons.
+
+- **Drag.** `pointerdown` on a piece within its 12 px slop **lifts** it: scale 1.07, a hard 6 px print shadow appears, a soft "tok" plays, the piece's former place shows a faint ghost outline. The piece follows the finger with a short spring (stiffness 220, damping 22) so it trails by about one frame. While held, every legal target glows a thin turquoise outline; the nearest legal target within **48 px** (design space, scaled) brightens and shows where the piece will sit.
+- **Drop.** On release near a legal target the piece snaps with a 180 ms ease and 6% overshoot and plays the target's sound. Released anywhere else (no target within snap), the piece **stays where it was let go** if the spot is inside the panel and free space (it is a tray), otherwise it slides back (260 ms). Nothing is ever refused with a sound of failure: an illegal drop shows the material's own answer (3.4) and the piece returns.
+- **Tap-tap.** A tap (no movement beyond 10 px, under 400 ms) on a piece **selects** it: it lifts and bobs 4 px with a carved outline ring; all legal targets glow. A tap on a target moves the piece there along a short arc (260 ms). A tap on the selected piece, or on empty panel, deselects it. Selecting another piece swaps the selection.
+- **Pick up again.** Placed pieces are never locked: they can be dragged out or selected and moved at any time.
+- **Keyboard and switch.** Pieces and targets are real `<button>` elements with accessible names ("Rail, four feet", "Gap one, four feet, empty"). Enter selects, Arrow keys move between legal targets (focus ring is a 4 px ochre outline), Enter drops, Escape deselects. Names update with state ("Gap one, four feet, filled").
+- **Take back** undoes the last move of the job (stack of 60); **Again** returns every piece to its start place (it is itself undoable once with Take back). Both are always enabled when there is something to undo.
+
+### 3.3 Feedback order (what happens, in what order, for every move)
+
+1. The piece reacts physically (snap, tilt, bounce, rope tightens). 2. A short foley sound. 3. The material shows its state (plank angle, daylight, lamps). 4. If a feedback line (2.6) applies and none was spoken in the last 20 seconds, the plate shows it and the voice says it. 5. When the job's condition holds: the **done moment** (3.7).
+There is no score, no counter of attempts, no red, no cross. Colour is never the only cue: tilt has an arrow-shaped tilt mark, calm has a hatch pattern, "level" has a carved check, "fits" has a flush edge.
+
+### 3.4 Control of error: how each kind shows what is wrong
+
+| Kind | What shows the error |
+|---|---|
+| rails | A rail that is too long runs into the far post: the part that would stick out is drawn as a dotted ghost, the post shudders, the rail slides back. A gap not yet filled shows **daylight** (a turquoise strip through the gap); its remaining width is a notched strip the same width as a rail of that length. |
+| bales | Bales will not stack past the wagon's last notch: the extra bale wobbles at the edge and slides back. The wagon's live count plate always shows what is loaded. |
+| recount | A short stack, untied onto the counting board, leaves **empty round holes**. The slip shows its two digits big; a slip that is not the true count comes back from Bella (2.4, wrongSlip). |
+| seesaw, lift, barrow, chime | The plank, boulder, handles and rods tilt and move exactly as much as the torque says. A level plank snaps flat with a carved check; a plank that is not level shows which end is down by a tilt arrow. |
+| hoist | The rope pulls the bale diagonally and it swings and thumps the wall. Directly under the wheel it rises straight. |
+| windlass | The crank sticks after a few degrees and springs back; the handle's spring scale needle goes above the painted strength line. |
+| tackle | The rope end hangs high out of reach if fewer wheels are above than below; the scale needle goes above the line when it is too heavy; the coil runs out with the beam stopped short of the painted height mark. |
+| wind | Carved wind streamlines run across the panel and stop at a bale. Behind a bale (two cells) the streamlines are gone and a hatch pattern shows calm. An animal in the wind hunches and its fur, feathers or hat brim flutter. Each animal has one **lamp per wind**, lit when calm. |
+| sky | A cord end on empty sky stays dim; on a wrong star it shows a small "?" star mark. On Polaris it glows and the sky stops twinkling for a moment. |
+| trail | A touched cell without hoofprints lights a small circle of lantern light and Biscuit sniffs it. The right cell shows Button. |
+
+### 3.5 Help: the hint ladder (no penalty, no count)
+
+The **Help** button (icon: a dog paw, word "Help") steps a ladder. Each press goes one rung up; making any real move of her own goes back to rung 0. Nothing is recorded.
+
+1. **Look here.** The part of the work that matters pulses a soft ring (the gap, the plank, the hook row, the grid area...) and the job's `look` line plays.
+2. **A partial step.** The job's `step` line plays and a ring shows both the piece and the place of the next sensible move (from her current board, not a replay).
+3. **Show me.** "Watch Biscuit. Then you try." Biscuit trots to the piece, nudges it and it makes one move from the current board's best next step. Pressing again shows the next. **Biscuit never makes the last move** of a job (the final drop, or the Pull, Turn, Give, tap): he stops, wags and points his nose at it, and she does it.
+
+The next move comes from `nextMoves(state)` of the job's kind, computed from **her current board**, because most jobs have several solutions and she may not be on the stored one:
+
+| Kind | `nextMoves(state)` |
+|---|---|
+| rails | DFS over unused rails for a way to fill the open gaps given what is placed; if none exists, take back the most recent rail. |
+| bales | arithmetic: tens needed, ties needed, then loads; unload an item if the load already exceeds the need. |
+| recount | untie the first stack not yet untied; then set the two slip tiles to the true total; then (last move) Give. |
+| seesaw, barrow, chime | exhaustive search (at most 11, 6 and 3,000 states) for the completion that keeps the most of what she has placed. |
+| lift | set the fulcrum to a working notch, then add effort units from the far end. |
+| hoist | move the wheel above the lowest unlifted bale, then (last move) Pull. |
+| windlass | change the fewest of drum and crank to reach a working pair, then (last move) Turn. |
+| tackle | set wheel counts to a working pair, nearest to hers, then (last move) Pull. |
+| wind | DFS over bale cells that keeps her placed bales; take back one that blocks all solutions. |
+| sky | head to Merak, head to Dubhe, then (last move) tail to Polaris. |
+| trail | press Turn until north is up, then (last move) tap the answer cell. |
+
+**Biscuit's quiet wiggle.** After 25 seconds with no pointer input on a job, Biscuit stands, ears up, and wags once (1.6 s). It repeats at most every 45 seconds and at most three times until she moves a piece again. He never speaks and nothing else changes.
+
+### 3.6 Save moments and restore
+
+The save is written after every placed piece, take back, again, choice, slip digit, scatter stroke, print and after every story line (so a reload resumes at the same line). A job's `progress` stores the compact board (section 8 gives each kind's shape). After a reload, **Continue** opens that exact job with its pieces where she left them, the clock of the hint ladder reset.
+
+### 3.7 The done moment (about 3 seconds, never longer, never automatic past it)
+
+1. Pieces settle; the panel's carved border lights up in ochre for 600 ms. 2. A **job mark** (a small linocut brand: a different simple mark for each of the 18 jobs, drawn in `art/marks.js`) is pressed onto the panel with a thump and a print-press sound (60 ms squash, 140 ms recover). 3. The `done` line is spoken and shown. 4. The ranch thing she made appears in the scene behind the panel (the new fence, the hoist) with its own small animation (section 5.1). 5. Two equal buttons slide in: **Next job** and **Job board** (84 px). After the chapter's last job the single button is **Finish the chapter**.
+Nothing else happens until she presses one. Her Ranch Note (the job's `fact`) has been added to the notebook; the note is not announced.
+
+### 3.8 Talk scenes and Notice
+
+A talk scene is a full-bleed picture with the speaker(s) drawn large, one plate at the bottom (26 px Andika, up to two lines, max 62% of the width in landscape), a **Back** and a **Next** button (84 px; Next is the primary, at the right; Back at the left), and Hear. Lines never advance by themselves.
+**Notice**: the scene shows three things with a soft pulsing ochre ring (64+ px targets, drawn as part of the picture). Tapping one plays its line and marks it with a small carved check; the lines play in any order; after the third the next beat plays on a Next press. Notice can be skipped with Next at any time (the notes are then added silently).
+A **choice card** is a scene with the prompt plate and two big picture buttons (each 200x200 min with a caption of 17 px+ under it); no button is highlighted or pre-selected.
+
+### 3.9 Text rules
+
+Story and instruction text is Andika 26 px (never below 24 px), body weight 600; labels on buttons and chips 17 px Andika 700 (never below 15 px); numbers on pieces 28 px Andika 700; Rye is for titles, chapter names and big numerals only (a Rye numeral is always at least 40 px). Every text holder is measured with the longest line of its set at every test viewport (section 9.4) and grows before the type shrinks. No ellipsis, no clipping, no text over art without a plate.
+
+---

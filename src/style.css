@@ -169,3 +169,10 @@ button:focus-visible { outline: 4px solid var(--ochre); outline-offset: 3px; }
 .brayer { position: absolute; top: 0; bottom: 0; width: 180px; left: -180px; z-index: 36; background: var(--night); border-right: 8px solid var(--paper); border-left: 4px solid var(--paper); pointer-events: none; animation: brayer 700ms linear forwards; }
 @keyframes brayer { to { transform: translateX(calc(100vw + 180px)); } }
 @media (prefers-reduced-motion: reduce) { .brayer { display: none; } }
+
+.btn.sm .ico { width: 30px; height: 30px; margin-top: 0; }
+.btn.xs { padding-top: 4px; padding-bottom: 10px; } .btn.xs .ico { width: 24px; height: 24px; margin-top: 0; } .btn.xs .lab { font-size: 15px; padding: 0 2px; }
+.phone .btn .lab { white-space: normal; }
+.btn.cl .lab { font-size: 15px; }
+.phone .btn.cl.xs .ico { width: 20px; height: 20px; }
+.phone .btn.cl .lab { max-width: 58px; line-height: 1; }

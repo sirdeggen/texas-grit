@@ -26,10 +26,9 @@ export function balesBoard(env) {
       // tied tens, in rows of three
       for (let i = 0; i < p.tens; i++) { const x = pileX + (i % 3) * 94; const y = pileY + Math.floor(i / 3) * 100; const top = i === p.tens - 1; const b = piece(dyn, top ? 'barn:ten' : `barn:ten#${i}`, baleSprite('ten'), x, y, 96, 96, { label: 'A tied stack of ten bales', drag: top }); if (!top) b.style.pointerEvents = 'none'; }
       // loose bales: a heap of at most 12, the top one can be lifted
-      const nShow = Math.min(p.ones, 12); const baseY = pileY + (land ? 214 : 110);
-      for (let i = 0; i < nShow; i++) { const row = i < 5 ? 0 : i < 9 ? 1 : i < 11 ? 2 : 3; const col = i < 5 ? i : i < 9 ? i - 5 + 0.5 : i < 11 ? i - 9 + 1 : 1.5; const top = i === nShow - 1; const b = piece(dyn, top ? 'barn:one' : `barn:one#${i}`, baleSprite('one'), pileX + col * 52, baseY + 80 - row * 30, 62, 50, { label: 'A loose bale', drag: top }); if (!top) b.style.pointerEvents = 'none'; }
-      
-      const tg2 = mkDiv(dyn, 'tagbox', pileX + 4, baseY + 112, 150, 40); tg2.innerHTML = `<b>${p.ones}</b><i>loose bales</i>`;
+      const nShow = Math.min(p.ones, 12); const baseY = pileY + (land ? 214 : 110); const rowsN = [5, 4, 2, 1]; let idx = 0;
+      for (let row = 0; row < rowsN.length && idx < nShow; row++) for (let col = 0; col < rowsN[row] && idx < nShow; col++, idx++) { const top = idx === nShow - 1; const x = pileX + col * 56 + row * 28; const y = baseY + 96 - row * 40; const b = piece(dyn, top ? 'barn:one' : `barn:one#${idx}`, baleSprite('one'), x, y, 68, 54, { label: 'A loose bale', drag: top }); b.style.zIndex = String(4 + row); if (!top) b.style.pointerEvents = 'none'; }
+      const tg2 = mkDiv(dyn, 'tagbox', pileX + 4, baseY + 152, 170, 40); tg2.innerHTML = `<b>${p.ones}</b><i>loose bales</i>`;
       if (setup.tie) piece(dyn, 'tool:twine', twineSprite(), land ? 296 : 330, land ? 296 : 150, 88, 88, { label: 'Twine. Drop it on the loose bales to tie ten.' });
       // the wagon
       p.loaded.forEach((x, i) => { const cx = bedX + (i % perRow) * 100; const cy = bedY + Math.floor(i / perRow) * 110; const ten = x === 't'; const b = piece(dyn, `loaded:${i}`, baleSprite(ten ? 'ten' : 'one'), cx + (ten ? 2 : 10), cy + (ten ? 2 : 22), ten ? 96 : 80, ten ? 96 : 64, { label: ten ? 'Ten bales, on the wagon' : 'One bale, on the wagon' }); if (ev?.p && i === p.loaded.length - 1) b.classList.add('pop'); });

@@ -64,6 +64,7 @@ export function puzzleScreen(app, { id }) {
     ws.appendChild(board.root); board.scale = () => wsInfo.s;
     board.busy = () => app.busy || solved; board.act = env.act;
     board.render(pieces); pointer = createPointer(wsHolder, board, { reduced });
+    if (wsInfo.s < 1) ws.querySelectorAll('.btn').forEach((b) => { const w = parseFloat(b.style.getPropertyValue('--bw')) || 84; const h = parseFloat(b.style.getPropertyValue('--bh')) || 84; const k = Math.max(1, 64 / (Math.min(w, h) * wsInfo.s)); if (k > 1.02) { b.style.transform = `scale(${k.toFixed(3)})`; b.style.transformOrigin = '50% 50%'; } });
     ws.style.touchAction = 'none';
   }
   function layoutHud() {

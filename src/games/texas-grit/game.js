@@ -30,7 +30,7 @@ export function mount(root, { audio = null, onHome = () => {} } = {}) {
   app.listeners.add((st) => { speech.setOn(st.settings.voice); sound.sync?.(); });
 
   function safe() { const s = getComputedStyle(probe); return { t: parseFloat(s.paddingTop) || 0, r: parseFloat(s.paddingRight) || 0, b: parseFloat(s.paddingBottom) || 0, l: parseFloat(s.paddingLeft) || 0 }; }
-  function measure() { const r = stage.getBoundingClientRect(); const w = Math.round(r.width) || innerWidth; const h = Math.round(r.height) || innerHeight; app.L = layout(w, h, safe()); return app.L; }
+  function measure() { const r = stage.getBoundingClientRect(); const w = Math.round(r.width) || innerWidth; const h = Math.round(r.height) || innerHeight; app.L = layout(w, h, safe()); stage.classList.toggle('phone', app.L.phone); return app.L; }
   measure();
 
   /** Change the save and write it at once. */

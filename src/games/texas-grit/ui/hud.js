@@ -9,13 +9,13 @@ export const NAME = { audrey: 'Audrey', daddy: 'Daddy', mommy: 'Mommy', bella: '
 /** A carved button: hit box, shadow layer, keyline block and face layer. opts: icon, label, cls, size, w, h, aria, repeat */
 export function button(onPress, { icon = null, label = '', cls = 'second', size = 84, w = null, h = null, aria = null, repeat = false, name = null } = {}) {
   const b = document.createElement('button'); b.type = 'button'; b.className = `btn ${cls}`;
-  b.style.setProperty('--bw', `${w ?? size}px`); b.style.setProperty('--bh', `${h ?? size}px`);
+  b.style.setProperty('--bw', `${w ?? size}px`); b.style.setProperty('--bh', `${h ?? size}px`); const hh = h ?? size; if (hh <= 66) b.classList.add('xs'); else if (hh <= 78) b.classList.add('sm');
   b.innerHTML = `<span class="block"></span><span class="face"></span>${icon ? iconSvg(icon) : ''}${label ? `<span class="lab">${label}</span>` : ''}`;
   b.setAttribute('aria-label', aria || label || icon || 'button'); if (name) b.dataset.btn = name;
   bindPress(b, (e) => { b.classList.add('down'); setTimeout(() => b.classList.remove('down'), 90); onPress(e); }, { repeat });
   return b;
 }
-export function place(el, r) { el.style.left = `${r.x}px`; el.style.top = `${r.y}px`; if (r.w) el.style.setProperty('--bw', `${r.w}px`); if (r.h) el.style.setProperty('--bh', `${r.h}px`); el.style.position = 'absolute'; return el; }
+export function place(el, r) { el.style.left = `${r.x}px`; el.style.top = `${r.y}px`; if (r.w) el.style.setProperty('--bw', `${r.w}px`); if (r.h) { el.style.setProperty('--bh', `${r.h}px`); if (el.classList.contains('btn')) { el.classList.toggle('xs', r.h <= 66); el.classList.toggle('sm', r.h > 66 && r.h <= 78); } } el.style.position = 'absolute'; return el; }
 
 /** A text plate (Night ink, Paper keyline, hard shadow) with a speaker tab and a Hear button. */
 export function plate({ who = 'narrator', text = '', hear = null, name = true } = {}) {

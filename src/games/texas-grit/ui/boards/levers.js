@@ -1,9 +1,9 @@
 // Seesaw, the boulder, the barrow and Mommy's chime: planks that tip exactly as much as the weights say.
-import { plankSprite, rockSprite, weightSprite, charmSprite, el, trayPlank } from '../../art/pieces.js';
+import { plankSprite, rockSprite, weightSprite, charmSprite, wheelSprite, el, trayPlank } from '../../art/pieces.js';
 import { animalEl } from '../../art/animals.js';
 import { abs, mkDiv, piece, target, tray, text, Layer, rot, genericCanDrop, STRIPE } from './base.js';
 import { seesaw, lift, liftInfo, barrow, barrowForce, chime, chimeInfo } from '../../rules/index.js';
-import { C } from '../../art/ink.js';
+import { C, sprite, polyPath, rng, gouge } from '../../art/ink.js';
 
 const tgt = (ref, x, y, w, h, label) => target(null, ref, x, y, w, h, label);
 const dropSimple = (env) => (from, to) => { let dest = to; if (!dest && (from.startsWith('placed') || from.startsWith('load:') || from.startsWith('charm:'))) dest = 'tray'; if (!dest) return { accepted: false }; const r = env.act({ kind: 'drag', from, to: dest }); return { accepted: !!r && !r.refused }; };
@@ -78,8 +78,14 @@ export function barrowBoard(env) {
   const { ws, land, setup, job } = env; const W = land ? 1000 : 720; const H = land ? 380 : 450; const U = land ? 82 : 70; const wx = land ? 90 : 60; const wy = land ? 232 : 216;
   const root = mkDiv(ws, 'bd'); abs(root, 0, 0, W, H); const layer = new Layer(root);
   const bodyW = (setup.handle + 1.2) * U; const body = mkDiv(root, 'barrow', wx - 60, wy - 110, bodyW + 60, 150); body.style.transformOrigin = '60px 110px'; body.style.transition = 'transform 700ms cubic-bezier(.3,1.5,.5,1)'; body.style.pointerEvents = 'none';
-  const cv = document.createElement('canvas'); cv.width = bodyW + 60; cv.height = 150; body.appendChild(cv); const g = cv.getContext('2d'); g.fillStyle = '#14173F'; g.fillRect(50, 94, bodyW - 20, 12); g.fillStyle = '#B7822E'; g.fillRect(54, 96, bodyW - 28, 8); g.fillStyle = '#14173F'; g.beginPath(); g.moveTo(74, 60); g.lineTo(74 + 5.6 * U, 60); g.lineTo(70 + 5.2 * U, 100); g.lineTo(90, 100); g.fill(); g.fillStyle = '#C9531C'; g.beginPath(); g.moveTo(80, 64); g.lineTo(68 + 5.6 * U, 64); g.lineTo(64 + 5.2 * U, 96); g.lineTo(92, 96); g.fill(); g.fillStyle = '#8D3414'; g.fillRect(80, 84, 5.2 * U - 8, 8); g.fillStyle = '#14173F'; g.beginPath(); g.arc(60, 110, 38, 0, 7); g.fill(); g.fillStyle = '#DDA03A'; g.beginPath(); g.arc(60, 110, 32, 0, 7); g.fill(); g.fillStyle = '#14173F'; g.beginPath(); g.arc(60, 110, 20, 0, 7); g.fill(); g.strokeStyle = '#DDA03A'; g.lineWidth = 4; for (let i = 0; i < 8; i++) { g.beginPath(); g.moveTo(60, 110); g.lineTo(60 + Math.cos(i * 0.785) * 22, 110 + Math.sin(i * 0.785) * 22); g.stroke(); }
-  g.fillStyle = '#14173F'; g.fillRect(5.2 * U + 60, 90, 90, 12); g.fillStyle = '#DDA03A'; g.fillRect(5.2 * U + 62, 92, 86, 8);
+  const bw = Math.ceil(bodyW + 60); const spr = sprite(`barrow:${bw}:${U}`, bw, 150, (P) => {
+    const bedL = 72; const bedR = 72 + 5.3 * U; const top = 50; const bot = 98;
+    const bed = polyPath([[bedL, top], [bedR, top], [bedR - 40, bot], [bedL + 30, bot]], { amp: 1.2, seed: 3 }); const frame = polyPath([[44, 100], [bedR + 70, 96], [bedR + 70, 108], [44, 112]], { amp: 1, seed: 5 }); const leg = polyPath([[bedR - 50, 100], [bedR - 28, 100], [bedR - 40, 146], [bedR - 64, 146]], { amp: 0.8, seed: 6 }); const grip = polyPath([[bedR + 50, 92], [bedR + 96, 92], [bedR + 96, 112], [bedR + 50, 112]], { amp: 0.8, seed: 7 });
+    P.plate((c) => { c.fillStyle = C.night; c.strokeStyle = C.night; c.lineWidth = 6; c.lineJoin = 'round'; for (const sh of [bed, frame, leg, grip]) { c.stroke(sh); c.fill(sh); } }, { reg: 0, speckle: false });
+    P.plate((c, T) => { c.fillStyle = C.dust; c.fill(frame); c.fill(grip); c.fillStyle = C.ochre; c.fill(leg); c.fillStyle = C.orange; c.fill(bed); c.fillStyle = C.rust; c.fill(polyPath([[bedL + 4, top + 28], [bedR - 4, top + 28], [bedR - 26, bot - 4], [bedL + 24, bot - 4]], { amp: 1, seed: 9 })); T.cut((g) => { const r = rng(4); for (let i = 0; i < 9; i++) gouge(g, bedL + 20 + r() * (bedR - bedL - 80), top + 8 + r() * 36, 30 + r() * 40, 0.02, 3, { seed: i, bend: 0.01 }); }); }, { reg: 1 });
+    P.plate((c) => { c.fillStyle = C.paper; c.fillRect(bedL + 10, top + 4, bedR - bedL - 20, 4); }, { reg: 3, speckle: false });
+  }, { regScale: 0.9 }); const cv = document.createElement('canvas'); cv.width = spr.width; cv.height = spr.height; cv.style.cssText = `width:${bw}px;height:150px;display:block;`; cv.getContext('2d').drawImage(spr, 0, 0); body.appendChild(cv);
+  const wh = mkDiv(body, 'whl', 60 - 41, 110 - 41, 82, 82); wh.appendChild(el(wheelSprite(36), 82, 82)); wh.style.pointerEvents = 'none';
   const trayY = land ? 290 : 340; tray(root, 20, trayY, W - 40, 80, STRIPE[job.chapter]);
   const tgs = new Map(); for (const s of setup.slots) tgs.set(s, target(root, `slot:${s}`, 0, 0, U - 6, 120, `Slot ${s} from the wheel`));
   const dial = mkDiv(root, 'dial', W - 230, 6, 210, 130); dial.style.pointerEvents = 'none';

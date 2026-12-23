@@ -95,7 +95,8 @@ const DRAW = {
       c.fillStyle = C.night; c.fillRect(70, 96, 118, y - 96); c.fillStyle = '#17123A'; c.fillRect(78, 104, 102, y - 104); c.fillStyle = C.ochre; c.beginPath(); c.arc(166, y - 78, 5, 0, TAU); c.fill();
       c.strokeStyle = C.night; c.lineWidth = 3; c.beginPath(); c.moveTo(250, 34); c.lineTo(250, 78); c.stroke(); c.fillStyle = C.night; c.fillRect(236, 78, 28, 40); c.fillStyle = C.gold; c.fillRect(241, 84, 18, 28); c.fillStyle = C.paper; c.fillRect(246, 90, 8, 12);
     }, { speckle: false, reg: 2 });
-    P.plate((c) => { const g = c.createRadialGradient(250, 98, 4, 250, 98, 120); g.addColorStop(0, 'rgba(242,200,91,.45)'); g.addColorStop(1, 'rgba(242,200,91,0)'); c.fillStyle = g; c.fillRect(100, 0, 300, 230); }, { speckle: false, reg: 4 });
+    // the lantern's light in four flat steps, each ring a hair paler than the one inside it
+    P.plate((c) => { c.fillStyle = 'rgba(242,200,91,.16)'; for (const r of [120, 90, 62, 38]) { c.beginPath(); c.arc(250, 98, r, 0, TAU); c.fill(); } }, { speckle: false, reg: 4 });
     // floorboards: long cuts that run to the front
     P.plate((c, T) => { c.fillStyle = pal.ground; c.fillRect(0, y, W, H - y); T.cut((g) => { for (let k = 1; k < 6; k++) { g.fillRect(0, y + k * ((H - y) / 6), W, 2.4); } const r = rng(8); for (let i = 0; i < 40; i++) gouge(g, r() * W, y + 6 + r() * (H - y - 10), 40 + r() * 90, (r() - 0.5) * 0.02, 2, { seed: i }); }); }, { speckle: true });
     groundStrip(P, W, H, y, { ...pal, ground: 'rgba(0,0,0,0)', soil: C.rust }, 11);

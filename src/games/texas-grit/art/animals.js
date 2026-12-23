@@ -19,29 +19,25 @@ export function animalEl(id, h, pose = 'idle') {
 
 const DRAW = {
   pickle(P, w, h, pose) {
-    const S = []; const add = (c, p, key = true) => S.push({ c, p, key }); const lw = Math.max(1.6, h * 0.009);
-    const bx = w * 0.46; const by = h * 0.47; const worried = pose === 'worried'; const glad = pose === 'glad';
-    const legs = [[0.27, 0], [0.34, 1], [0.6, 0], [0.67, 1]];
-    for (const [fx, back] of legs) { const x = w * fx; add(back ? C.dust : C.dust, limbPath(x, by + h * 0.05, x + (back ? 0 : 2), h * 0.92, h * 0.085, h * 0.05, 3 + fx * 9)); add(C.night, polyPath([[x - h * 0.04, h * 0.9], [x + h * 0.04, h * 0.9], [x + h * 0.055, h * 0.99], [x - h * 0.055, h * 0.99]], { amp: 0.6, seed: 2 })); }
-    add(C.dust, B(bx, by, w * 0.3, h * 0.2, 2, 0.02));
-    // tail
-    add(C.night, polyPath([[w * 0.2, by - h * 0.1], [w * 0.1, by + h * 0.12], [w * 0.14, by + h * 0.2], [w * 0.22, by + h * 0.02]], { amp: 0.8, seed: 5 }));
-    // neck and head (right)
-    const nx = w * 0.7; const ny = by - h * 0.12; const hx = w * (worried ? 0.86 : 0.88); const hy = worried ? h * 0.44 : (glad ? h * 0.16 : h * 0.22);
-    add(C.dust, polyPath([[nx - w * 0.07, by - h * 0.14], [nx + w * 0.07, by - h * 0.1], [hx + w * 0.02, hy + h * 0.1], [hx - w * 0.09, hy - h * 0.03]], { amp: 1.2, seed: 7 }));
-    add(C.dust, B(hx, hy + h * 0.02, w * 0.095, h * 0.075, 4, 0.03));
-    add(C.paper, B(hx + w * 0.07, hy + h * 0.055, w * 0.055, h * 0.05, 6, 0.04));
-    // ears, long, rust inside
-    const eo = worried ? 1.5 : glad ? -0.1 : 0.25;
-    add(C.dust, polyPath([[hx - w * 0.06, hy - h * 0.03], [hx - w * 0.1 - eo * w * 0.04, hy - h * 0.25 + eo * h * 0.06], [hx - w * 0.03, hy - h * 0.04]], { amp: 0.7, seed: 8 }));
-    add(C.dust, polyPath([[hx - w * 0.02, hy - h * 0.03], [hx + w * 0.02 - eo * w * 0.02, hy - h * 0.25 + eo * h * 0.06], [hx + w * 0.04, hy - h * 0.02]], { amp: 0.7, seed: 9 }));
-    add(C.rust, polyPath([[hx - w * 0.06, hy - h * 0.045], [hx - w * 0.088 - eo * w * 0.035, hy - h * 0.2 + eo * h * 0.05], [hx - w * 0.04, hy - h * 0.05]], { amp: 0.5, seed: 8 }), false);
-    // mane and halter
-    add(C.night, polyPath([[nx - w * 0.04, by - h * 0.16], [nx + w * 0.05, by - h * 0.12], [hx - w * 0.06, hy - h * 0.0], [hx - w * 0.1, hy - h * 0.05]], { amp: 0.8, seed: 10 }), false);
-    add(C.rust, polyPath([[hx + w * 0.015, hy + h * 0.0], [hx + w * 0.05, hy + h * 0.005], [hx + w * 0.055, hy + h * 0.06], [hx + w * 0.02, hy + h * 0.06]], { amp: 0.5, seed: 12 }), false);
-    layered(P, S, { lw, shadeFrom: w * 0.58, detail: (c) => {
-      c.beginPath(); c.arc(hx + w * 0.008, hy - h * 0.005, h * 0.017, 0, 7); c.fill(); c.beginPath(); c.arc(hx + w * 0.115, hy + h * 0.05, h * 0.009, 0, 7); c.fill(); c.lineWidth = lw; c.beginPath(); c.moveTo(hx + w * 0.06, hy + h * 0.075); c.quadraticCurveTo(hx + w * 0.09, hy + h * 0.085, hx + w * 0.11, hy + h * 0.074); c.stroke();
-      const r = rng(4); for (let i = 0; i < 12; i++) gouge(c, w * (0.24 + r() * 0.4), by - h * 0.12 + r() * h * 0.22, h * 0.07, 0.4 + r() * 0.4, h * 0.012, { seed: i }); }, light: (c) => { c.fillStyle = C.paper; gouge(c, w * 0.34, by - h * 0.16, h * 0.18, 0.05, h * 0.016, { seed: 3 }); } });
+    const S = []; const add = (c, p, key = true) => S.push({ c, p, key }); const lw = Math.max(1.6, h * 0.009); const worried = pose === 'worried'; const glad = pose === 'glad';
+    const by = h * 0.5; const hx = w * (worried ? 0.86 : 0.84); const hy = worried ? h * 0.4 : glad ? h * 0.16 : h * 0.22;
+    // legs first, thick and plain, then the body over their tops
+    for (const [fx, d] of [[0.26, 0], [0.34, 1], [0.58, 0], [0.66, 1]]) { const x = w * fx; add(C.dust, polyPath([[x - h * 0.065, by], [x + h * 0.065, by], [x + h * 0.045, h * 0.9], [x - h * 0.045, h * 0.9]], { amp: 0.8, seed: 3 + d + fx * 9 })); add(C.night, polyPath([[x - h * 0.055, h * 0.88], [x + h * 0.055, h * 0.88], [x + h * 0.07, h * 0.99], [x - h * 0.07, h * 0.99]], { amp: 0.5, seed: 2 })); }
+    add(C.night, polyPath([[w * 0.2, by - h * 0.12], [w * 0.1, by + h * 0.1], [w * 0.15, by + h * 0.22], [w * 0.2, by + h * 0.18], [w * 0.17, by + h * 0.02]], { amp: 0.8, seed: 5 }));
+    add(C.dust, B(w * 0.45, by, w * 0.3, h * 0.2, 2, 0.02));
+    add(C.dust, polyPath([[w * 0.58, by - h * 0.16], [w * 0.72, by - h * 0.12], [hx + w * 0.03, hy + h * 0.14], [hx - w * 0.1, hy + h * 0.02]], { amp: 1.2, seed: 7 }));
+    // the head: a long, deep wedge with a pale muzzle
+    add(C.dust, polyPath([[hx - w * 0.07, hy - h * 0.06], [hx + w * 0.03, hy - h * 0.1], [hx + w * 0.15, hy + h * 0.1], [hx + w * 0.14, hy + h * 0.2], [hx + w * 0.02, hy + h * 0.18], [hx - w * 0.07, hy + h * 0.08]], { amp: 0.9, seed: 8 }));
+    add(C.paper, B(hx + w * 0.115, hy + h * 0.15, w * 0.045, h * 0.055, 6, 0.04), false);
+    add(C.rust, polyPath([[hx + w * 0.05, hy + h * 0.09], [hx + w * 0.09, hy + h * 0.09], [hx + w * 0.09, hy + h * 0.2], [hx + w * 0.05, hy + h * 0.19]], { amp: 0.4, seed: 12 }), false);
+    // two big leaf-shaped ears with rust insides
+    const eo = worried ? 0.55 : glad ? -0.05 : 0.15;
+    const ear = (x, tipx, rot) => { add(C.dust, polyPath([[x - w * 0.025, hy - h * 0.06], [tipx - w * 0.04, hy - h * (0.24 - eo * 0.18) + rot], [tipx + w * 0.02, hy - h * (0.27 - eo * 0.18) + rot], [x + w * 0.035, hy - h * 0.07]], { amp: 0.5, seed: 9 })); add(C.rust, polyPath([[x - w * 0.005, hy - h * 0.075], [tipx - w * 0.018, hy - h * (0.21 - eo * 0.15) + rot], [tipx + w * 0.008, hy - h * (0.23 - eo * 0.15) + rot], [x + w * 0.02, hy - h * 0.08]], { amp: 0.4, seed: 10 }), false); };
+    ear(hx - w * 0.03, hx - w * 0.09 - eo * w * 0.05, 0); ear(hx + w * 0.015, hx + w * 0.0 - eo * w * 0.03, h * 0.01);
+    add(C.night, polyPath([[w * 0.62, by - h * 0.18], [w * 0.7, by - h * 0.15], [hx - w * 0.06, hy - h * 0.04], [hx - w * 0.1, hy - h * 0.09], [w * 0.64, by - h * 0.22]], { amp: 0.7, seed: 11 }), false);
+    layered(P, S, { lw, shadeFrom: w * 0.55, detail: (c) => {
+      c.beginPath(); c.arc(hx + w * 0.045, hy + h * 0.045, h * 0.02, 0, 7); c.fill(); c.beginPath(); c.arc(hx + w * 0.13, hy + h * 0.14, h * 0.01, 0, 7); c.fill(); c.lineWidth = lw; c.lineCap = 'round'; c.beginPath(); c.moveTo(hx + w * 0.07, hy + h * 0.19); c.quadraticCurveTo(hx + w * 0.1, hy + h * 0.2, hx + w * 0.13, hy + h * 0.185); c.stroke();
+      const r = rng(4); for (let i = 0; i < 14; i++) gouge(c, w * (0.22 + r() * 0.44), by - h * 0.14 + r() * h * 0.26, h * 0.07, 0.4 + r() * 0.4, h * 0.012, { seed: i }); }, light: (c) => { gouge(c, w * 0.3, by - h * 0.16, h * 0.2, 0.05, h * 0.016, { seed: 3 }); } });
   },
   pearl(P, w, h, pose) {
     const S = []; const add = (c, p, key = true) => S.push({ c, p, key }); const lw = Math.max(1.5, h * 0.011); const worried = pose === 'worried'; const glad = pose === 'glad';

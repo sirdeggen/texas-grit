@@ -47,7 +47,7 @@ export async function drawTitle(W, H, { dpr = dprNow(), fontReady = true, hour =
     tufts(T, -40, dw + 40, hz + 120, dh, v.land ? 120 : 150, { seed: 7, len: [16, 44] }); ticks(T, -40, dw + 40, hz + 50, hz + 120, 80, { seed: 3, len: 10 }); }, { speckle: true });
   mist(P, dw + 2 * ext, hz + 4, 26, { seed: 9, n: 2, alpha: 0.3 });
   await yieldFrame(schedule);
-  windmill(P, v.land ? 742 : 560, hz + 22, v.land ? 118 : 120, { seed: 3, hour });
+  if (v.land) windmill(P, 742, hz + 22, 118, { seed: 3, hour });
   // the mesquite, behind the left post
   mesquite(P, g.tree[0], g.tree[1], g.tree[2], { season: 'spring', seed: 5, hour });
   // a prickly pear or two at the lower left

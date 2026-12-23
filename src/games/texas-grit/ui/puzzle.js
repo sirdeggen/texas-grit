@@ -19,7 +19,7 @@ export function puzzleScreen(app, { id }) {
   const history = []; let rung = 0; let solved = R.solved(setup, pieces); let lastFb = -1e9; let lastFbKey = ''; let idleT = 0; let wiggles = 0; let destroyed = false;
   const scene = ch === 5 ? (id === 'polaris' || id === 'find-button' ? 'night-sky' : id === 'two-winds' ? 'calm-dusk' : 'norther-pasture') : CHAPTER_SCENE[ch];
   let skyRot = null;
-  const root = div('screen puzzle', app.ui, 'position:absolute;inset:0;'); root.dataset.job = id;
+  const root = div('screen puzzle', app.ui, 'position:absolute;inset:0;'); root.dataset.job = id; if (app.L.phone) root.classList.add('phone');
   const wsHolder = div('wsh', root, 'position:absolute;inset:0;z-index:8;');
   let L = app.L; let board = null; let ws = null; let pointer = null; let audrey = null; let life = null; let biscuit = null; let wsInfo = null;
   const ptEl = (ref) => board?.ref?.(ref) || null;

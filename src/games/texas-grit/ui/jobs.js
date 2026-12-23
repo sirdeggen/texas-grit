@@ -17,7 +17,7 @@ export function jobsScreen(app, { chapter }) {
     const state = app.state; const list = jobsOnBoard(ch, state); const sug = suggested(ch, state);
     const w = L.land ? Math.round(L.w * 0.7) : Math.round(L.w * (L.phone ? 0.94 : 0.86)); const cols = L.land ? Math.min(4, list.length) : 2; const rows = Math.ceil(list.length / cols);
     const tw = L.phone ? 150 : 158; const th = L.phone ? 176 : 190; const gap = 14; const innerW = cols * tw + (cols - 1) * gap; const bw = Math.max(w, innerW + 56); const bh = 86 + rows * (th + gap) + 20;
-    const bx = Math.round((L.w - bw) / 2); const by = Math.round(Math.max(L.plate.y + 20, L.h * (L.land ? 0.2 : 0.18)));
+    const bx = Math.round((L.w - bw) / 2); const by = Math.round(Math.max(L.plate.y + (L.phone ? L.plate.h + 14 : 20), L.h * (L.land ? 0.2 : 0.18)));
     board.style.cssText = `position:absolute;left:${bx}px;top:${by}px;width:${bw}px;height:${bh}px;z-index:10;`;
     board.innerHTML = `<div class="nb-shadow"></div><div class="nb-face"><h1 class="nb-title">${CHAPTER_TITLES[ch]}</h1></div>`;
     list.forEach((id, k) => { const job = PUZZLES[id]; const r = Math.floor(k / cols); const c = k % cols; const inRow = Math.min(cols, list.length - r * cols); const rowW = inRow * tw + (inRow - 1) * gap; const x = bx + (bw - rowW) / 2 + c * (tw + gap); const y = by + 84 + r * (th + gap);

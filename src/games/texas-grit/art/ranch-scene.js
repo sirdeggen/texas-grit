@@ -8,11 +8,11 @@ import { PUZZLES } from '../data/puzzles.js';
 const TAU = Math.PI * 2;
 /** Where each thing stands: [landscape x, y, w] and [portrait x, y, w] as fractions of the stage (5.1). */
 export const THINGS = {
-  'fence-gate': [[0.2, 0.82, 0.24], [0.3, 0.8, 0.4]], 'fence-oak': [[0.2, 0.62, 0.24], [0.3, 0.64, 0.4]], 'fence-creek': [[0.36, 0.72, 0.14], [0.52, 0.72, 0.22]],
-  'hay-shed': [[0.64, 0.7, 0.2], [0.68, 0.74, 0.34]], 'hay-stack': [[0.76, 0.8, 0.14], [0.84, 0.82, 0.24]], 'true-slip': [[0.58, 0.66, 0.05], [0.6, 0.7, 0.08]],
-  seesaw: [[0.46, 0.9, 0.12], [0.48, 0.92, 0.2]], cornerstone: [[0.66, 0.6, 0.06], [0.7, 0.58, 0.1]], 'pecan-sacks': [[0.52, 0.76, 0.1], [0.56, 0.8, 0.16]], chime: [[0.9, 0.52, 0.05], [0.88, 0.5, 0.08]],
-  hoist: [[0.8, 0.46, 0.07], [0.8, 0.42, 0.12]], well: [[0.5, 0.6, 0.1], [0.46, 0.62, 0.16]], 'barn-beam': [[0.78, 0.6, 0.3], [0.74, 0.66, 0.46]], 'barn-roof': [[0.78, 0.6, 0.3], [0.74, 0.66, 0.46]],
-  vane: [[0.78, 0.37, 0.04], [0.74, 0.46, 0.07]], 'star-post': [[0.12, 0.88, 0.05], [0.18, 0.86, 0.08]], latch: [[0.42, 0.86, 0.1], [0.5, 0.88, 0.16]], 'windbreak-ring': [[0.08, 0.58, 0.32], [0.1, 0.56, 0.5]], sign: [[0.24, 0.74, 0.1], [0.32, 0.74, 0.16]],
+  'fence-gate': [[0.19, 0.86, 0.26], [0.28, 0.84, 0.4]], 'fence-oak': [[0.19, 0.66, 0.26], [0.28, 0.66, 0.4]], 'fence-creek': [[0.38, 0.78, 0.1], [0.52, 0.76, 0.14]],
+  'hay-shed': [[0.58, 0.7, 0.17], [0.66, 0.74, 0.3]], 'hay-stack': [[0.7, 0.84, 0.12], [0.82, 0.86, 0.2]], 'true-slip': [[0.545, 0.64, 0.05], [0.58, 0.68, 0.07]],
+  seesaw: [[0.5, 0.93, 0.12], [0.46, 0.94, 0.2]], cornerstone: [[0.655, 0.64, 0.05], [0.58, 0.64, 0.09]], 'pecan-sacks': [[0.6, 0.88, 0.1], [0.58, 0.9, 0.14]], chime: [[0.955, 0.56, 0.04], [0.95, 0.56, 0.06]],
+  hoist: [[0.86, 0.43, 0.07], [0.86, 0.45, 0.1]], well: [[0.44, 0.64, 0.09], [0.44, 0.65, 0.14]], 'barn-beam': [[0.82, 0.64, 0.28], [0.78, 0.65, 0.44]], 'barn-roof': [[0.82, 0.64, 0.28], [0.78, 0.65, 0.44]],
+  vane: [[0.82, 0.37, 0.04], [0.78, 0.41, 0.07]], 'star-post': [[0.05, 0.92, 0.05], [0.08, 0.92, 0.07]], latch: [[0.31, 0.86, 0.08], [0.52, 0.85, 0.14]], 'windbreak-ring': [[0.08, 0.6, 0.3], [0.06, 0.62, 0.44]], sign: [[0.45, 0.9, 0.08], [0.36, 0.915, 0.14]],
 };
 export const thingsOf = (done) => { const out = done.map((id) => PUZZLES[id].ranch); const ix = out.indexOf('barn-beam'); if (out.includes('barn-roof') && ix >= 0) out.splice(ix, 1); return out; };
 export const BRAND_WORD = { plain: '', bar: 'Bar ', rocking: 'Rocking ', lazy: 'Lazy ', circle: 'Circle ', diamond: 'Diamond ', box: 'Box ', flying: 'Flying ' };
@@ -43,12 +43,12 @@ export async function drawRanch(spec) {
   await yieldFrame(spec.schedule);
   P.plate((c, T) => { c.fillStyle = hr.far; mesa(c, T, -60, dw * 0.34, hz + 1, dh * 0.05, { seed: 3 }); mesa(c, T, dw * 0.62, dw + 80, hz + 1, dh * 0.07, { seed: 8 }); }, { speckle: true });
   if (hour === 'dawn') mist(P, dw + 120, hz - 24, 28, { seed: 6, n: 2 });
-  const ground = season === 'winter' ? (hour === 'night' ? '#232A70' : '#9ADBD2') : season === 'fall' && hour !== 'night' ? C.ember : season === 'summer' && hour !== 'night' ? C.ochre : hr.light;
+  const ground = season === 'winter' ? (hour === 'night' ? '#232A70' : '#9ADBD2') : season === 'fall' && hour !== 'night' ? '#C9822E' : season === 'summer' && hour !== 'night' ? C.ochre : hr.light;
   P.plate((c, T) => { c.fillStyle = hr.mid; hills(c, T, hz + 8, 18, dw + 80, { seed: 4, cut: 8 }); c.fillRect(-60, hz + 22, dw + 120, dh); c.fillStyle = ground; hills(c, T, hz + 22, 12, dw + 80, { seed: 5 }); c.fillRect(-60, hz + 40, dw + 120, dh); ticks(T, -40, dw + 40, hz + 30, hz + (dh - hz) * 0.4, 70, { seed: 3, len: 9 }); }, { speckle: true });
   P.plate((c, T) => { c.fillStyle = hr.near; hills(c, T, hz + (dh - hz) * 0.7, 18, dw + 80, { seed: 6 }); c.fillRect(-60, hz + (dh - hz) * 0.74, dw + 120, dh); tufts(T, -40, dw + 40, hz + (dh - hz) * 0.76, dh, 70, { seed: 7, len: [12, 30], w: 2.4 }); }, { speckle: true });
   await yieldFrame(spec.schedule);
   // the bare ranch: the mesquite, the gate posts
-  mesquite(P, X(0.58), Y(land ? 0.62 : 0.6), dh * 0.26, { season, seed: 5, hour });
+  mesquite(P, X(land ? 0.36 : 0.5), Y(land ? 0.6 : 0.6), dh * 0.24, { season, seed: 5, hour });
   if (has('well')) P.plate((c, T) => { const [x, y, w] = T3('well'); K.well(c, T, X(x), Y(y), dw * w); }, { speckle: true });
   if (has('barn-roof') || has('barn-beam')) P.plate((c, T) => { const [x, y, w] = T3('barn-roof'); K.barn(c, T, X(x), Y(y), dw * w, { roof: has('barn-roof'), beam: !has('barn-roof'), seed: 4 }); }, { speckle: true });
   if (has('vane')) P.plate((c) => { const [x, y, w] = T3('vane'); const bx = X(x); const by = Y(y); c.strokeStyle = C.night; c.fillStyle = C.night; c.lineWidth = 4; c.beginPath(); c.moveTo(bx, by + dh * 0.05); c.lineTo(bx, by - dh * 0.04); c.stroke(); c.beginPath(); c.moveTo(bx - 24, by - 12); c.lineTo(bx + 20, by - 12); c.lineTo(bx + 30, by - 20); c.lineTo(bx + 30, by - 4); c.lineTo(bx + 20, by - 12); c.stroke(); c.fill(starPath(bx - 24, by - 12, 8, 3, 4)); }, { speckle: false });
@@ -70,7 +70,7 @@ export async function drawRanch(spec) {
   if (has('latch')) P.plate((c, T) => { const [x, y, w] = T3('latch'); const bx = X(x); const by = Y(y); K.post(c, T, bx - 34, by, 58, { seed: 3, w: 9 }); K.post(c, T, bx + 34, by, 58, { seed: 4, w: 9 }); c.fillStyle = C.ochre; c.fillRect(bx - 34, by - 48, 68, 7); c.fillRect(bx - 34, by - 28, 68, 7); c.fillStyle = C.night; c.fillRect(bx + 18, by - 56, 22, 10); c.fillRect(bx + 18, by - 22, 22, 10); }, { speckle: false });
   if (has('true-slip')) P.plate((c) => { const [x, y, w] = T3('true-slip'); c.save(); c.translate(X(x), Y(y) - dh * 0.1); c.rotate(-0.05); c.fillStyle = C.night; c.fillRect(-14, -18, 30, 36); c.fillStyle = C.paper; c.fillRect(-12, -16, 26, 32); c.fillStyle = C.orange; c.font = '700 22px Rye, serif'; c.textAlign = 'center'; c.fillText('59', 1, 8); c.fillStyle = C.night; c.beginPath(); c.arc(-1, -16, 2.6, 0, TAU); c.fill(); c.restore(); }, { speckle: false });
   // the gate sign with her brand
-  if (d.done.length) P.plate((c, T) => { const [x, y, w] = T3('sign'); const bx = X(x); const by = Y(y); K.post(c, T, bx - dh * 0.07, by, dh * 0.12, { seed: 3, w: 8 }); K.post(c, T, bx + dh * 0.07, by, dh * 0.12, { seed: 4, w: 8 }); c.fillStyle = C.night; c.fillRect(bx - dh * 0.09, by - dh * 0.14, dh * 0.18, dh * 0.07 + 4); c.fillStyle = C.paper; c.fillRect(bx - dh * 0.085, by - dh * 0.135, dh * 0.17, dh * 0.07 - 2); drawBrand(c, bx, by - dh * 0.1, dh * 0.045, d.brand, C.night); }, { speckle: false });
+  if (d.done.length) P.plate((c, T) => { const [x, y, w] = T3('sign'); const bx = X(x); const by = Y(y); const sw = Math.max(54, Math.min(70, dh * 0.07)); K.post(c, T, bx - sw, by, dh * 0.09, { seed: 3, w: 7 }); K.post(c, T, bx + sw, by, dh * 0.09, { seed: 4, w: 7 }); c.fillStyle = C.night; c.fillRect(bx - sw - 8, by - dh * 0.1, sw * 2 + 16, dh * 0.06 + 4); c.fillStyle = C.paper; c.fillRect(bx - sw - 5, by - dh * 0.097, sw * 2 + 10, dh * 0.06 - 2); drawBrand(c, bx, by - dh * 0.068, dh * 0.04, d.brand, C.night); }, { speckle: false });
   // her seeds
   if (d.seeds.length) { const gx0 = 0.05; P.plate((c) => { for (const [sx, sy] of d.seeds) { const x = dw * (gx0 + sx * 0.9); const y = dh * (0.64 + sy * 0.3); if (season === 'spring') { bluebonnets(c, x - 26, x + 26, y - 4, y + 12, 7, { seed: Math.round(sx * 100), s: 1.3 }); } else { c.fillStyle = C.ochre; c.beginPath(); c.arc(x, y, 3.6, 0, TAU); c.fill(); } } }, { speckle: false }); }
   // prickly pear and foreground

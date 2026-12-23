@@ -15,7 +15,7 @@ import { iconSvg } from '../art/icons.js';
 const SEASON_ICON = { spring: ['bluebonnet', 'Spring'], summer: ['sun', 'Summer'], fall: ['leaf', 'Fall'], winter: ['frost', 'Winter'] };
 const dataOf = (s) => ({ done: [...s.done], brand: { ...s.brand }, seeds: s.seeds.map((p) => [...p]), choices: { ...s.choices } });
 export const sceneSpec = (app, hourIdx, season) => { const s = app.state; const extra = `${s.done.join(',')}|${s.brand.letter}${s.brand.mod}|${s.seeds.length}|${hourIdx}|${season}`; return { name: 'ranch', mode: 'rest', hourIdx, hour: HOUR_LIST[hourIdx], season, extra, data: dataOf(s) }; };
-export function animalSpots(done) { const has = (id) => done.includes(id); return { pickle: [0.12, 0.72], pearl: has('two-gaps') ? [0.27, 0.8] : [0.5, 0.86], hens: [0.34, 0.9], button: [0.44, 0.78] }; }
+export function animalSpots(done, land = true) { const has = (id) => done.includes(id); return land ? { pickle: [0.1, 0.8], pearl: has('two-gaps') ? [0.24, 0.82] : [0.4, 0.93], hens: [0.17, 0.93], button: [0.32, 0.82] } : { pickle: [0.12, 0.8], pearl: has('two-gaps') ? [0.3, 0.87] : [0.5, 0.95], hens: [0.22, 0.95], button: [0.44, 0.85] }; }
 
 function ranchCommon(app, root, { mode, chapter, back }) {
   const s = app.state; const season0 = SEASON_OF[Math.min(6, Math.max(1, chapter))]; const hour0 = mode === 'rest' ? HOUR_OF[Math.min(6, chapter)] : s.view.hour; let hourIdx = mode === 'rest' ? hour0 : s.view.hour; let season = mode === 'rest' ? season0 : s.view.season;
@@ -34,15 +34,15 @@ export function restScreen(app, { chapter }) {
   const defs = [['Stay and look', 'stay', 'stay', () => { app.cancelSpeech(); app.go('ranch', { back: 'rest', chapter }); }]];
   if (!epi) defs.push([chapter === 5 ? 'Spring again' : 'Next chapter', 'next', 'next-chapter', () => { app.cancelSpeech(); if (chapter === 5) playBeat(app, 5, 'epilogue', 0); else startChapter(app, chapter + 1); }]); else defs.push(['Title', 'title', 'title', () => app.go('title')]);
   defs.push(['Free play', 'free', 'free', () => { app.cancelSpeech(); app.go('print', { back: 'rest', chapter }); }]);
-  const btns = defs.map(([label, icon, name, fn]) => { const b = button(fn, { icon, label, cls: 'primary', w: 120, h: 100, name, aria: label }); root.appendChild(b); return b; });
+  const btns = defs.map(([label, icon, name, fn]) => { const b = button(fn, { icon, label, cls: 'primary', w: 150, h: 100, name, aria: label }); root.appendChild(b); return b; });
   let aud = null; let bis = null; let life = null; const animals = [];
   function layout() {
     const L = app.L; place(home, L.home); pl.style.cssText += `left:${L.plate.x}px;top:${L.plate.y}px;width:${L.plate.w}px;`;
-    const w = 120; const gap = 24; const total = 3 * w + 2 * gap; btns.forEach((b, k) => { b.style.cssText += `position:absolute;left:${(L.w - total) / 2 + k * (w + gap)}px;top:${L.h - 24 - 100 - L.safe.b}px;`; });
+    const w = 150; const gap = 20; const total = 3 * w + 2 * gap; btns.forEach((b, k) => { b.style.cssText += `position:absolute;left:${(L.w - total) / 2 + k * (w + gap)}px;top:${L.h - 24 - 100 - L.safe.b}px;`; });
     root.querySelectorAll('.fig').forEach((n) => n.remove()); life?.stop(); const v = view(L.w, L.h); const feet = (f) => toStage(v, f[0] * v.dw, f[1] * v.dh);
-    const audH = Math.round(L.h * 0.26); const [ax, ay] = feet([0.9, 0.88]); aud = makePuppet('audrey', audH, { pose: 'idle', face: 'idle' }); aud.el.classList.add('fig'); aud.el.style.left = `${ax - audH * 0.46}px`; aud.el.style.top = `${ay - audH}px`; aud.el.style.zIndex = '8'; root.appendChild(aud.el); life = puppetLife(aud);
+    const audH = Math.round(L.h * 0.26); const [ax, ay] = feet(L.land ? [0.9, 0.97] : [0.88, 0.97]); aud = makePuppet('audrey', audH, { pose: 'idle', face: 'idle' }); aud.el.classList.add('fig'); aud.el.style.left = `${ax - audH * 0.46}px`; aud.el.style.top = `${ay - audH}px`; aud.el.style.zIndex = '8'; root.appendChild(aud.el); life = puppetLife(aud);
     bis = animalEl('biscuit', Math.round(audH * 0.34), 'sleep'); bis.classList.add('fig'); bis.style.left = `${ax - audH * 0.9}px`; bis.style.top = `${ay - bis.h}px`; bis.style.zIndex = '9'; root.appendChild(bis);
-    const spots = animalSpots(s.done); for (const [id, kind, hh] of [['pickle', 'pickle', 0.2], ['pearl', 'pearl', 0.12], ['button', 'button', 0.13]]) { const [x, y] = feet(spots[id]); const a = animalEl(kind, Math.round(L.h * hh), 'idle'); a.classList.add('fig'); a.style.left = `${x - a.w / 2}px`; a.style.top = `${y - a.h}px`; a.style.zIndex = '7'; root.appendChild(a); }
+    const spots = animalSpots(s.done, L.land); for (const [id, kind, hh] of [['pickle', 'pickle', 0.2], ['pearl', 'pearl', 0.12], ['button', 'button', 0.13]]) { const [x, y] = feet(spots[id]); const a = animalEl(kind, Math.round(L.h * hh), 'idle'); a.classList.add('fig'); a.style.left = `${x - a.w / 2}px`; a.style.top = `${y - a.h}px`; a.style.zIndex = '7'; root.appendChild(a); }
   }
   layout(); app.say(text); if (!epi) app.sfx('motif', { chapter }); else app.sfx('motif', { chapter: 'epilogue' });
   app.hooks = { point: () => null, solved: () => false, lineText: () => text };
@@ -70,13 +70,13 @@ export function ranchScreen(app, { back = 'title', chapter = 1 }) {
   // things and animals are tappable
   const hits = []; let animalEls = {};
   function figures() {
-    hits.forEach((h) => h.remove()); hits.length = 0; Object.values(animalEls).forEach((e) => e.remove()); animalEls = {}; const L = app.L; const v = view(L.w, L.h); const idx = L.land ? 0 : 1; const things = thingsOf(s.done); const spots = animalSpots(s.done);
+    hits.forEach((h) => h.remove()); hits.length = 0; Object.values(animalEls).forEach((e) => e.remove()); animalEls = {}; const L = app.L; const v = view(L.w, L.h); const idx = L.land ? 0 : 1; const things = thingsOf(s.done); const spots = animalSpots(s.done, L.land);
     const P2 = (f) => toStage(v, f[0] * v.dw, f[1] * v.dh);
     for (const id of s.done) { const t = PUZZLES[id].ranch; const th = THINGS[t === 'barn-beam' && things.includes('barn-roof') ? 'barn-roof' : t]; if (!th) continue; const [fx, fy] = th[idx]; const [x, y] = P2([fx, fy]); const sz = Math.max(76, Math.min(150, th[idx][2] * L.w * 0.5)); const b = document.createElement('button'); b.type = 'button'; b.className = 'thing'; b.dataset.btn = `thing:${t}`; b.setAttribute('aria-label', `${PUZZLES[id].title}. ${PUZZLES[id].fact}`); b.style.cssText = `position:absolute;left:${x - sz / 2}px;top:${y - sz * 0.9}px;width:${sz}px;height:${sz}px;z-index:11;border:0;background:none;`; b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); say(PUZZLES[id].fact); app.sfx('tok'); }); root.appendChild(b); hits.push(b); }
     const mk = (id, kind, hh) => { const [x, y] = P2(spots[id]); const a = animalEl(kind, Math.round(L.h * hh), 'idle'); a.style.left = `${x - a.w / 2}px`; a.style.top = `${y - a.h}px`; a.style.zIndex = '10'; a.style.pointerEvents = 'auto'; a.dataset.btn = `animal:${id}`; a.setAttribute('role', 'button'); a.setAttribute('aria-label', `${id}`); a.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); onAnimal(id, a); }); root.appendChild(a); animalEls[id] = a; };
     mk('pickle', 'pickle', 0.22); mk('pearl', 'pearl', 0.14); mk('button', 'button', 0.15); mk('hens', 'hen', 0.08);
-    const [bx, by] = P2([0.3, 0.92]); const bis = animalEl('biscuit', Math.round(L.h * 0.1), 'idle'); bis.style.left = `${bx}px`; bis.style.top = `${by - bis.h}px`; bis.style.zIndex = '10'; root.appendChild(bis); hits.push(bis);
-    const aud = makePuppet('audrey', Math.round(L.h * 0.26), { pose: 'idle' }); const [ax, ay] = P2([0.3, 0.97]); aud.el.style.left = `${ax - aud.H * 0.46}px`; aud.el.style.top = `${ay - aud.H}px`; aud.el.style.zIndex = '9'; root.appendChild(aud.el); hits.push(aud.el);
+    const [bx, by] = P2(L.land ? [0.78, 0.95] : [0.7, 0.96]); const bis = animalEl('biscuit', Math.round(L.h * 0.1), 'idle'); bis.style.left = `${bx}px`; bis.style.top = `${by - bis.h}px`; bis.style.zIndex = '10'; root.appendChild(bis); hits.push(bis);
+    const aud = makePuppet('audrey', Math.round(L.h * 0.26), { pose: 'idle' }); const [ax, ay] = P2(L.land ? [0.9, 0.97] : [0.88, 0.97]); aud.el.style.left = `${ax - aud.H * 0.46}px`; aud.el.style.top = `${ay - aud.H}px`; aud.el.style.zIndex = '9'; root.appendChild(aud.el); hits.push(aud.el);
     const sg = s.done.length ? (() => { const [x, y] = P2(THINGS.sign[idx]); const b = document.createElement('button'); b.type = 'button'; b.className = 'thing'; b.dataset.btn = 'thing:sign'; b.setAttribute('aria-label', `The gate sign. ${brandName(s.brand)}`); b.style.cssText = `position:absolute;left:${x - 50}px;top:${y - 120}px;width:100px;height:100px;z-index:11;border:0;background:none;`; b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); say(`${brandName(s.brand)}.`); }); root.appendChild(b); hits.push(b); return b; })() : null; void sg;
   }
   function say(t) { pl.set(t, 'narrator'); app.say(t); }

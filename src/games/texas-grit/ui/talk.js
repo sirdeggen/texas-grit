@@ -1,4 +1,5 @@
 // Talk scenes, Notice, choice cards, the new-game question and the soft pause: all one full picture with figures and a plate.
+import { noticeMark } from './layout.js';
 import { button, plate, place, div, TAB } from './hud.js';
 import { makePuppet } from '../art/people.js';
 import { animalEl } from '../art/animals.js';
@@ -91,7 +92,7 @@ export function noticeScreen(app, { chapter }) {
   const pl = plate({ who: 'narrator', text: 'Tap the glowing things.', hear: () => app.say(pl.txt.textContent) }); root.appendChild(pl);
   const next = button(() => finish(), { icon: 'next', label: 'Next', cls: 'primary big', w: 104, h: 84, name: 'next' }); root.appendChild(next);
   const v = view(L.w, L.h); const targets = []; const found = new Set(app.state.seen.notice.filter((x) => ids.includes(x)));
-  function layout() { const L2 = app.L; place(home, L2.home); next.style.cssText += `position:absolute;left:${L2.w - 120 - L2.safe.r}px;top:${L2.h - 108 - L2.safe.b}px;`; const w = Math.min(L2.land ? L2.w * 0.62 : L2.w - 260, L2.w - 260); pl.style.cssText += `left:${116 + L2.safe.l}px;width:${w}px;bottom:${24 + L2.safe.b}px;top:auto;min-height:92px;`; const vv = view(L2.w, L2.h); targets.forEach((t, k) => { const [px, py] = NOTICE_POS[cs.scene][k]; const [x, y] = toStage(vv, px * vv.dw, py * vv.dh); const S = 96; t.style.cssText = `position:absolute;left:${x - S / 2}px;top:${y - S / 2}px;width:${S}px;height:${S}px;`; }); }
+  function layout() { const L2 = app.L; place(home, L2.home); next.style.cssText += `position:absolute;left:${L2.w - 120 - L2.safe.r}px;top:${L2.h - 108 - L2.safe.b}px;`; const w = Math.min(L2.land ? L2.w * 0.62 : L2.w - 260, L2.w - 260); pl.style.cssText += `left:${116 + L2.safe.l}px;width:${w}px;bottom:${24 + L2.safe.b}px;top:auto;min-height:92px;`; const vv = view(L2.w, L2.h); targets.forEach((t, k) => { const [px, py] = NOTICE_POS[cs.scene][k]; const [x, y] = toStage(vv, px * vv.dw, py * vv.dh); const m = noticeMark(L2, x, y, { x: 116 + L2.safe.l, w, top: L2.h - 24 - L2.safe.b - Math.max(92, pl.offsetHeight) }); t.style.cssText = `position:absolute;left:${m.x}px;top:${m.y}px;width:${m.w}px;height:${m.h}px;`; }); }
   ids.forEach((id, k) => { const t = document.createElement('button'); t.type = 'button'; t.className = 'ntarget'; t.dataset.ref = `notice:${k}`; t.setAttribute('aria-label', `Look closer, ${k + 1}`); t.innerHTML = '<span class="ring" style="inset:0;position:absolute"></span><span class="chk"></span>'; root.appendChild(t); targets.push(t); if (found.has(id)) t.classList.add('got'); t.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); tapT(k); }); });
   function tapT(k) { const id = ids[k]; const l = LINES[id]; pl.set(l.text, 'narrator'); app.say(l.text); targets[k].classList.add('got'); app.sfx('tok'); app.update((s) => { if (!s.seen.notice.includes(id)) s.seen.notice.push(id); }); found.add(id); if (found.size === ids.length) { next.classList.add('pulse'); } }
   function finish() { for (const id of ids) app.update((s) => { if (!s.seen.notice.includes(id)) s.seen.notice.push(id); }); app.cancelSpeech(); const after = beatOf(chapter, 'afterNotice', app.state).lines; if (after.length) playBeat(app, chapter, 'afterNotice', 0); else showJobs(app, chapter); }
@@ -134,7 +135,9 @@ export function confirmScreen(app) {
   const t = NEW_GAME_LINE; const pl = plate({ who: 'narrator', text: t, hear: () => app.say(t) }); card.appendChild(pl); pl.style.cssText += 'position:relative;box-shadow:none;background:transparent;font-size:28px;';
   const keep = button(() => { app.cancelSpeech(); app.go('title'); }, { icon: 'keep', label: 'Keep my ranch', cls: 'primary', w: 210, h: 110, name: 'keep' }); const fresh = button(() => { newGame(app); app.go('title'); }, { icon: 'rest', label: 'New ranch', cls: 'second', w: 210, h: 110, name: 'confirm-new' });
   card.append(keep, fresh); [keep, fresh].forEach((b) => { b.style.position = 'relative'; b.style.margin = '18px 10px 0'; }); card.style.textAlign = 'center';
-  function layout() { const L2 = app.L; const w = Math.min(640, L2.w - 32); card.style.cssText += `left:${(L2.w - w) / 2}px;top:${Math.max(24, L2.h * (L2.phone ? 0.12 : 0.2))}px;width:${w}px;box-sizing:border-box;border:5px solid var(--paper);`; }
+  function layout() { const L2 = app.L; const w = Math.min(640, L2.w - 32); card.style.cssText += `left:${(L2.w - w) / 2}px;top:0;width:${w}px;box-sizing:border-box;border:5px solid var(--paper);transform-origin:50% 0;transform:none;`;
+    // the whole card stays in the window: it keeps its usual place, moves up when the window is short, and shrinks last
+    const room = L2.h - 32 - L2.safe.t - L2.safe.b; const ch = card.offsetHeight; const k = Math.min(1, room / ch); const want = Math.max(24, L2.h * (L2.phone ? 0.12 : 0.2)); card.style.top = `${Math.max(16 + L2.safe.t, Math.min(want, L2.h - 16 - L2.safe.b - ch * k))}px`; card.style.transform = k < 1 ? `scale(${k})` : 'none'; }
   layout(); app.say(t);
   app.hooks = { lineText: () => t, point: () => null, solved: () => false };
   return { destroy() {}, resize() { layout(); } };

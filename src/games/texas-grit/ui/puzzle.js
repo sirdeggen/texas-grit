@@ -116,7 +116,7 @@ export function puzzleScreen(app, { id }) {
     const last = g.kind !== 'drag' || after;
     ringAt(ptEl(g.from)); if (g.to) ringAt(ptEl(g.to)); biscuit?.classList.add('trot');
     setTimeout(() => biscuit?.classList.remove('trot'), 1300);
-    if (!last) setTimeout(() => { if (!destroyed && !solved) act(g); }, 1100);
+    if (!last) setTimeout(() => { if (!destroyed && !solved) { act(g); rung = 3; } }, 1100);
     else { say('Now you do it. Biscuit points his nose.', 'narrator', false); }
   }
   const quiet = setInterval(() => { if (destroyed || solved || app.busy) return; if (performance.now() - idleT > 25000 && wiggles < 3) { wiggles++; idleT = performance.now() - 25000 + 45000 - 25000 + 0; biscuitWag(); } }, 2500);

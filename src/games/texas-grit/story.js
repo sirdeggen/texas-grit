@@ -151,10 +151,10 @@ export function fill(text, vars = {}) { return text.replace(/\{(\w+)\}/g, (m, k)
 /** Where the three Notice things are in each scene (fractions of the design picture), and where Audrey stands out of their way. */
 export const NOTICE_POS = {
   'spring-pen': [[0.34, 0.74], [0.82, 0.83], [0.62, 0.5]],
-  'summer-yard': [[0.84, 0.87], [0.15, 0.88], [0.1, 0.52]],
+  'summer-yard': [[0.84, 0.8], [0.56, 0.84], [0.1, 0.52]],
   'fall-grove': [[0.35, 0.82], [0.54, 0.13], [0.3, 0.5]],
-  'winter-barn': [[0.5, 0.86], [0.18, 0.7], [0.8, 0.28]],
+  'winter-barn': [[0.5, 0.86], [0.36, 0.7], [0.8, 0.28]],
   'norther-pasture': [[0.16, 0.82], [0.86, 0.64], [0.3, 0.36]],
 };
-export const NOTICE_AUDREY = { 'spring-pen': 0.14, 'summer-yard': 0.5, 'fall-grove': 0.78, 'winter-barn': 0.74, 'norther-pasture': 0.56 };
+export const NOTICE_AUDREY = { 'spring-pen': 0.14, 'summer-yard': 0.26, 'fall-grove': 0.78, 'winter-barn': 0.74, 'norther-pasture': 0.56 };
 export const CHAPTER_TITLES = { 1: 'The Gap', 2: 'Bales for Bella', 3: 'The Long Board', 4: 'Ropes and Wheels', 5: 'The Norther' };

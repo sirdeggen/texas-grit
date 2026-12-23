@@ -105,7 +105,7 @@ const SCENE_MID = {
   },
   async 'winter-barn'(P, g) {
     const { hz, dw, dh, mode, hour } = g; const pz = mode === 'puzzle';
-    P.plate((c, T) => { K.barn(c, T, X(g, g.land ? 0.76 : 0.74), hz + (pz ? 26 : dh * 0.17), dw * (g.land ? 0.34 : 0.5), { roof: false, beam: true, seed: 4 }); K.fenceRun(c, T, X(g, 0.02), X(g, 0.5), hz + (pz ? 18 : dh * 0.13), { h: pz ? 22 : 40, gap: 80, frost: true, seed: 5 }); }, { speckle: true });
+    P.plate((c, T) => { K.barn(c, T, X(g, g.land ? 0.76 : 0.72), hz + (pz ? 26 : dh * 0.17), dw * (g.land ? 0.34 : 0.46), { roof: false, beam: true, seed: 4 }); K.fenceRun(c, T, X(g, 0.02), X(g, 0.5), hz + (pz ? 18 : dh * 0.13), { h: pz ? 22 : 40, gap: 80, frost: true, seed: 5 }); }, { speckle: true });
     mesquite(P, X(g, 0.34), hz + dh * 0.1, dh * 0.26, { season: 'winter', seed: 7, hour });
     if (!pz) P.plate((c, T) => { K.trough(c, T, X(g, 0.5), Y(g, 0.86), 160, { ice: true, seed: 2 }); K.orion(c, X(g, 0.8), Y(g, 0.28), 52); }, { speckle: false });
     P.plate((c) => { c.fillStyle = C.paper; const r = rng(2); for (let i = 0; i < 90; i++) { const x = r() * dw; const y = (pz ? g.gt : hz + 20) + r() * (dh - hz - 20); c.fill(starPath(x, y, 3.5, 1.2, 6)); } }, { speckle: false });
@@ -128,7 +128,7 @@ const SCENE_MID = {
     P.plate((c, T) => { K.barn(c, T, X(g, g.land ? 0.8 : 0.78), hz + dh * 0.12, dw * (g.land ? 0.28 : 0.42), { roof: true, seed: 6 }); K.fenceRun(c, T, X(g, 0.02), X(g, 0.62), hz + dh * 0.14, { h: 40, gap: 80, seed: 5 }); K.porch(c, T, X(g, 0.2), hz + dh * 0.12, dw * 0.2, { seed: 4 }); }, { speckle: true });
     liveOak(P, X(g, 0.5), hz + dh * 0.1, dh * 0.3, { seed: 2, hour });
   },
-  async 'chime-porch'(P, g) { const { hz, dw, dh } = g; P.plate((c, T) => { K.porch(c, T, X(g, 0.62), Y(g, 0.66), dw * 0.6, { seed: 6, broken: true, chime: false }); c.fillStyle = C.paper; for (let i = 0; i < 6; i++) gouge(c, X(g, 0.42) + i * 24, Y(g, 0.66) + 8 + (i % 2) * 6, 22, 0.4 * (i % 3), 5, { seed: i }); c.fillStyle = C.rust; c.beginPath(); c.moveTo(X(g, 0.16), Y(g, 0.7)); c.lineTo(X(g, 0.2), Y(g, 0.58)); c.lineTo(X(g, 0.26), Y(g, 0.58)); c.lineTo(X(g, 0.3), Y(g, 0.7)); c.fill(); }, { speckle: true }); pecanTree(P, X(g, 0.1), hz + dh * 0.18, dh * 0.4, { seed: 30 }); },
+  async 'chime-porch'(P, g) { const { hz, dw, dh } = g; P.plate((c, T) => { K.porch(c, T, X(g, 0.64), Y(g, 0.7), dw * 0.4, { seed: 6, broken: true, chime: false }); c.fillStyle = C.paper; for (let i = 0; i < 6; i++) gouge(c, X(g, 0.42) + i * 24, Y(g, 0.66) + 8 + (i % 2) * 6, 22, 0.4 * (i % 3), 5, { seed: i }); c.fillStyle = C.rust; c.beginPath(); c.moveTo(X(g, 0.16), Y(g, 0.7)); c.lineTo(X(g, 0.2), Y(g, 0.58)); c.lineTo(X(g, 0.26), Y(g, 0.58)); c.lineTo(X(g, 0.3), Y(g, 0.7)); c.fill(); }, { speckle: true }); pecanTree(P, X(g, 0.1), hz + dh * 0.18, dh * 0.4, { seed: 30 }); },
   async 'pulley-gate'(P, g) { const { hz, dw, dh } = g; P.plate((c, T) => { K.barn(c, T, X(g, 0.72), hz + dh * 0.22, dw * 0.42, { roof: false, beam: true, seed: 4 }); K.fenceRun(c, T, X(g, 0.02), X(g, 0.52), hz + dh * 0.28, { h: 60, gap: 90, frost: true, seed: 5 }); K.gateSign(c, T, X(g, 0.34), hz + dh * 0.36, 160, null); c.fillStyle = C.paper; c.fillRect(X(g, 0.17), Y(g, 0.45), 70, 78); c.fillStyle = C.orange; c.fillRect(X(g, 0.17), Y(g, 0.45), 70, 18); c.fillStyle = C.night; c.font = '700 40px Andika, sans-serif'; c.textAlign = 'center'; c.fillText('SAT', X(g, 0.17) + 35, Y(g, 0.45) + 64); }, { speckle: true }); },
 };
 const SCENE_OVER = {

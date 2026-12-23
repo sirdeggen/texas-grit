@@ -90,11 +90,20 @@ export function noticeScreen(app, { chapter }) {
   return { destroy() { fig.stop.forEach((f) => f()); }, resize() { layout(); } };
 }
 
+/** The little picture on a choice button: who is there and what each choice looks like. */
+function pictureFor(art, key, opt) {
+  const add = (id, H, pose, face, left, z = 1) => { const p = makePuppet(id, H, { pose, face }); p.el.style.cssText += `left:${left}px;top:${100 - H}px;z-index:${z};`; art.appendChild(p.el); return p; };
+  const svg = (x, y, w, h, html) => { const d = document.createElement('div'); d.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;`; d.innerHTML = html; art.appendChild(d); };
+  if (key === 'chime' && opt === 'told') { add('mommy', 98, 'idle', 'idle', 46); add('audrey', 70, 'idle', 'sorry', -20, 2); svg(150, 74, 46, 28, '<svg viewBox="0 0 46 28" width="46" height="28"><rect x="6" y="2" width="34" height="24" fill="#14173F"/><rect x="10" y="6" width="26" height="16" fill="#DDA03A"/></svg>'); }
+  else if (key === 'chime') { svg(6, 56, 64, 52, '<svg viewBox="0 0 64 52" width="64" height="52"><path d="M10 14 H54 L48 50 H16Z" fill="#14173F"/><path d="M14 18 H50 L45 46 H19Z" fill="#C9531C"/><path d="M26 6 L38 6 L36 18 L28 18Z" fill="#14173F"/></svg>'); add('audrey', 84, 'sorry', 'sorry', 74, 2); svg(150, 82, 50, 20, '<svg viewBox="0 0 50 20" width="50" height="20"><path d="M2 18 L12 4 L20 14 L30 2 L48 18Z" fill="#8D3414" stroke="#14173F" stroke-width="3"/></svg>'); }
+  else if (opt === 'asked') { add('tristan', 90, 'idle', 'idle', 70); add('audrey', 76, 'point', 'idle', -22, 2); }
+  else { add('audrey', 90, 'work', 'work', 6); svg(112, 12, 88, 90, '<svg viewBox="0 0 88 90" width="88" height="90"><rect x="6" y="8" width="76" height="76" fill="#14173F"/><rect x="10" y="12" width="68" height="68" fill="#F7F1E3"/><rect x="10" y="12" width="68" height="20" fill="#C9531C"/><text x="44" y="66" text-anchor="middle" font-family="Andika" font-weight="700" font-size="24" fill="#14173F">SAT</text></svg>'); }
+}
 export function choiceScreen(app, { chapter, key, choice, job }) {
   const root = div('screen choice', app.ui, 'position:absolute;inset:0;'); app.setScene({ name: choice.scene, mode: 'story' }); app.at({ screen: 'choice', chapter, beat: key, line: 0, job });
   const L = app.L; const home = button(() => app.onHome(), { icon: 'home', label: 'Home', size: 80, cls: 'paper', name: 'home' }); root.appendChild(home); place(home, L.home);
   const prompt = LINES[choice.prompt].text; const pl = plate({ who: 'narrator', text: prompt, hear: () => app.say(prompt) }); root.appendChild(pl);
-  const btns = choice.options.map((o) => { const b = button(() => pick(o), { icon: o.icon, label: o.label, cls: 'primary pic', w: 220, h: 230, name: `choice:${o.id === 'asked' ? 'asked' : o.id === 'told' ? 'told' : o.label.startsWith('Keep') ? 'keep' : 'silent'}` }); b.classList.add('pic'); root.appendChild(b); return b; });
+  const btns = choice.options.map((o) => { const b = button(() => pick(o), { icon: null, label: o.label, cls: 'primary pic', w: 220, h: 230, name: `choice:${o.id === 'asked' ? 'asked' : o.id === 'told' ? 'told' : o.label.startsWith('Keep') ? 'keep' : 'silent'}` }); b.classList.add('pic'); const art = document.createElement('div'); art.className = 'picart'; b.insertBefore(art, b.querySelector('.lab')); pictureFor(art, choice.key, o.id); root.appendChild(b); return b; });
   function layout() { const L2 = app.L; place(home, L2.home); pl.style.cssText += `left:${L2.plate.x}px;top:${L2.plate.y}px;width:${L2.plate.w}px;`; const y = L2.h - 280 - L2.safe.b; const total = 2 * 220 + 40; btns.forEach((b, k) => { b.style.cssText += `position:absolute;left:${(L2.w - total) / 2 + k * 260}px;top:${y}px;`; }); }
   function pick(o) { app.cancelSpeech(); app.update((s) => { s.choices[choice.key] = o.id; }); playBeat(app, chapter, `choice:${choice.key}:${o.id}`, 0, { job }); }
   layout(); app.say(prompt);

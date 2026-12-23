@@ -176,3 +176,5 @@ button:focus-visible { outline: 4px solid var(--ochre); outline-offset: 3px; }
 .btn.cl .lab { font-size: 15px; }
 .phone .btn.cl.xs .ico { width: 20px; height: 20px; }
 .phone .btn.cl .lab { max-width: 58px; line-height: 1; }
+.btn.pic .picart { position: relative; width: 200px; height: 104px; flex: none; margin-top: 6px; overflow: visible; z-index: 2; }
+.btn.pic .picart .pup { pointer-events: none; }

@@ -200,3 +200,11 @@ button:focus-visible { outline: 4px solid var(--ochre); outline-offset: 3px; }
 .ws .liftinfo { padding: 4px 12px; }
 .ws .liftinfo { width: 150px !important; height: auto !important; margin-left: 70px; }
 .nplate .nv { font-size: 40px; } .nplate.live .nv, .nplate .nv { line-height: 1; }
+
+/* Print Shop: gouges with wooden handles, ink pots, a cord for the drying line */
+.gtool, .pot { background: none; border: 0; padding: 0; cursor: pointer; transition: transform 120ms; }
+.gtool .gl { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); font: 700 15px/1 var(--text); color: var(--night); background: var(--paper); border: 3px solid var(--night); padding: 3px 7px; white-space: nowrap; }
+.gtool.on { transform: translateY(-9px); } .gtool.on svg { filter: drop-shadow(0 0 0 var(--gold)) drop-shadow(0 0 5px var(--gold)); } .gtool.on .gl { background: var(--gold); }
+.pot.on { transform: translateY(-8px); filter: drop-shadow(0 0 5px var(--gold)); }
+.print .line::before { content: ''; position: absolute; left: -10px; right: auto; width: 640px; top: -6px; height: 4px; background: var(--night); }
+.print .plate { z-index: 30; }

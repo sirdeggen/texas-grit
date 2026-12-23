@@ -1406,6 +1406,15 @@ Written by the engineer who built it. Read this first if you continue the work.
 - *Ranch positions.* The table in 5.1 puts several things on top of each other (the well, the mesquite and the shed share one place). `THINGS` in `art/ranch-scene.js` re-places them so that every thing is a clear shape of its own; the table there is the truth.
 - *Controls.* Labels are 15 px in the five-button cluster ("Take back" does not fit in 84 px at 17 px) and wrap to two lines at 64 px on phones. The title's three small buttons are 116 px wide, not 88, so "New game" and "Free play" never touch the frame.
 
-**Known gaps (small)**
-- (Resolved) Sound beds, the plate wipe, the stepped hour change and the long press on the sign are built.
-- The Print Shop "Print" animation is one roller and a press; the peel is the paper settling.
+**Also changed while building**
+- Tied stacks can be cut loose again (drag a tied ten onto the loose bales in Tie a Ten), so over-tying is never a dead end and hints work from every board.
+- A finished job always plays its story beat before the board, even after a reload; a finished chapter shows **Finish the chapter** on the board.
+- The scene cache keeps two full-stage pictures; the rest are freed (an iPad at 2x stays far below its canvas memory).
+- Scenes change with a printed brayer wipe (a crossfade with reduced motion); the Ranch's sun changes the hour in three printed steps.
+- Beds (wind, norther gusts, birds, cicadas, creek, crickets, porch chime) follow the scene, stop with the Sound switch, and duck under the voice.
+- Hold the title sign for 600 ms to open the Grown-ups note, or press its corner button.
+
+**Known gaps**
+- The RESPELL words are the ones of 2.9; they were not re-checked by synthesising and transcribing in this build.
+- The Print Shop's press animation is a roller and a settling sheet (no separate peel).
+- Pickle's head and the people share a small set of poses; people are front-facing puppets with changing hair, clothes and poses, not three-quarter figures.

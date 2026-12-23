@@ -70,3 +70,7 @@ for (const id of PUZZLE_IDS) {
     }
   });
 }
+test('the windlass has exactly one working pair, so trial and error cannot win by luck', async () => {
+  const s = PUZZLES.windlass.setup; const ok = []; for (const d of s.drums) for (const c of s.cranks) if ((s.weight * d) / c <= s.strength) ok.push([d, c]);
+  assert.deepEqual(ok, [[1, 6]]); assert.ok(ok.length / (s.drums.length * s.cranks.length) < 0.1);
+});

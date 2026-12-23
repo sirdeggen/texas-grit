@@ -1418,3 +1418,16 @@ Written by the engineer who built it. Read this first if you continue the work.
 - The RESPELL words are the ones of 2.9; they were not re-checked by synthesising and transcribing in this build.
 - The Print Shop's press animation is a roller and a settling sheet (no separate peel).
 - Pickle's head and the people share a small set of poses; people are front-facing puppets with changing hair, clothes and poses, not three-quarter figures.
+
+## 11. Round 1 review: what changed
+
+- **Puzzle screens** are painted by `art/yard.js`: furrowed soil in a ring of stones, meadow and season things in the margins, shadows under Audrey and Biscuit. The scene geometry (horizon, yard) comes from `layout()` (`spec.L`). `layout()` reserves a left column (150 px landscape, 112 portrait) for Audrey, drawn at 0.26 H (landscape) or 0.2 H (portrait) on the foreground beside Biscuit (`L.pbis`); on a phone she is not drawn (no room), Biscuit sits in the ground corner. The cluster is right-aligned in portrait.
+- **Done moment:** a small carved seal in the sky corner; after 2 s the two buttons (or Finish the chapter) replace the working buttons in their place, so the finished board stays visible.
+- **Board labels** are never under 15 px on the glass (a MutationObserver raises them; board buttons are scaled up to 1.4x).
+- **The True Count:** Bella names no number until every stack is opened or a full ten and no bale is loose (`recount.counted`); a right slip before that is refused ("count each stack first"). A stack or the loose bales dropped on a counting row count as the board (tap-tap works). The stored solution moves the loose bales explicitly in `rules.solution()` from the data order.
+- **New game keeps her brand.** A pressed brand is pre-flipped so it reads left to right. The `'wrong-first'` slip choice is still set when a counted wrong slip is given.
+- **Sky:** `skyFrame()` fits both skies inside the screen for the picture and the board. **Title:** phone gate and sign (`TITLE_GEOM.phone`).
+- **Job board** is a notice post with one hanging sign per job (`ui/jobs.js`); sign pictures come from `markSprite(..., vignette)`.
+- **Ranch:** contact shadows, a path, animals with body-sized hit boxes, supplies shelf above the buttons, spring bloom in the epilogue (`spec.bloom`).
+- **Art:** carved spear rays, a form shadow with hatch (`formShade`) instead of the half-shade box, a cooler dawn with mist, more people poses (hips, gesture, reach, cheer, lean), mitten hands.
+- **Known gaps:** the Print Shop block render is unchanged (still pixel-stepped), Audrey is absent on phones in puzzles, the Grown-ups card and phone story box were not reworked, the rack still has no "take down" for single prints, listener leak count was not re-measured with Voice off, and the gate's reduced-motion cell plays only three chapter-1 jobs (gate, not editable here).

@@ -1020,7 +1020,7 @@ With a save, **Continue** (primary, 260x96, Rye 26 px "Continue", under it a 17 
 **`fall-grove` (ch 3, golden hour, clear).** Low sun left at (0.18, horizon-0.02); long Indigo shadows to the right; an orange sky; a pecan grove (five trees, orange canopies, pecan nuts as Ochre dots on the ground), the creek in the mid-ground (Turquoise with sun glints), the boulder at the right on the creek bank (0.80,horizon+0.06) 0.14H, monarch butterflies (six, Ember and Night wings) drifting left to right at 12 px/s; foreground leaf litter (Ochre and Orange gouge marks). Mommy's porch with the chime at the far right on `rest` and `mid` beats.
 **`winter-barn` (ch 4, morning, frost).** Cold clear morning: Mint-and-blue bands, a small pale sun at the left; Orion fading in the upper-right sky (three belt stars as three Paper stars in a row, Betelgeuse Ember, Rigel Mint); the barn walls (Rust boards with Night ink gaps, vertical grain gouges) at the right of the mid-ground, the loft door open; frost on everything (Paper flecks, the trough with a Paper ice sheet, a Notice target); a longhorn standing with a shaggy coat at the left (Notice target). Panel stripe Mint.
 **`norther-pasture` (ch 5, dusk, norther).** Dusk bands; the sun just set; a Night ink wall of cloud across the whole northwest horizon (left of centre), ragged top, a Gold gust line; the pasture grass lying over to the right as carved streaks; the cenizo bush in the left foreground in bloom (Bluebonnet-violet blobs, Notice target), a windsock/vane pole at the right. Tension in the picture comes from the cloud wall and the streaks, never from darkness alone.
-**`night-sky` (ch 5, night).** The sky is 80% of the stage; ground silhouettes (Deep night) with the gate posts, the mesquite, the barn roof ridge; the sky has 90 stars, the Milky Way as an ochre dot band, the Dipper and Polaris as in 4.2 (the stars are drawn at the real positions of section 4.2), Orion rising at the lower right in `night-sky`'s second sky (not part of the job; a quiet detail). Cold lantern light: a Gold half-circle glow at the lower left where Audrey stands (0.14, 0.94), 0.26H tall, holding a lantern.
+**`night-sky` (ch 5, night).** The sky is 80% of the stage; ground silhouettes (Deep night) with the gate posts, the mesquite, the barn roof ridge; the sky has 90 stars, the Milky Way as an ochre dot band, the Dipper and Polaris as in 4.2 (the stars are drawn at the real positions of section 4.2), Orion low at the lower right (a quiet detail, not part of the job). Cold lantern light: a Gold half-circle glow at the lower left where Audrey stands (0.14, 0.94), 0.26H tall, holding a lantern.
 **`calm-dusk` (ch 5, the next dusk).** After the norther the sky is clear: Dusk bands, a thin Paper moon at (0.74, 0.20), the pen with the broken windbreak line gone; the radio on a fence post (a small Rust box with a tuning dial).
 **`spring-return` (epilogue, dawn, spring).** The first morning's pen composition, now with the fence, the barn in the mid-ground, the field of **bluebonnets** at the seed positions, the neighbours standing in the field (Bella, Hugh, Tristan, Olivia, Mia, Luke in a row at y 0.90, 0.30H tall, each in their own hair colour and clothes), Mommy and Daddy at the porch, Audrey front and centre (0.50,0.96) 0.34H; the gate sign with her brand.
 **Rest scene (`rest`).** The ranch (5.1) at the chapter's hour and season; Audrey sits on the porch step at (0.92, 0.88) with Biscuit asleep against her (glad pose), the three picture choices as 84x96 carved buttons along the bottom: **Stay and look**, **Next chapter**, **Free play**, evenly spaced and equal in size and weight.
@@ -1039,7 +1039,7 @@ Drawn as **puppets**: each is 8 to 12 sprites (parts) assembled in a group with 
 - Head: a round face 0.30H wide x 0.30H high (a big child's head), Skin plate with an Ember cheek patch each (0.05H circles at 35% alpha, a flat tone, not make-up), a short neck 0.03H, ears hidden by hair. **Face:** two round eyes (Night ink ovals 0.035H x 0.042H with a Paper highlight dot), short brow strokes, a small nose as a single curved gouge, a mouth as a smile arc 0.08H wide. No lashes, no lipstick. Eyes blink every 4.5 s (the eye part swaps to a flat line for 120 ms).
 - Hair: golden blonde `#E2BD5F` with Dust shadow plate; a **ponytail** from the crown out the back, 0.34H long, a Turquoise tie, swinging (pivot at the tie, rotation 4 degrees at 2.6 s with a 0.6 s lag).
 - Hat: wide-brim Ochre hat (brim 0.58H wide, crown 0.12H tall) with an Indigo band and one Paper stitch line; it can tilt (+/-6 degrees), push back, or come off in sorry.
-- Clothes (practical, covering): a long-sleeved Burnt orange shirt with Paper snap-button dots and Rust cuffs, a Turquoise neckerchief, an Indigo denim jacket? **No:** an Ochre canvas vest over the shirt, Indigo jeans with Dust stitching, Rust boots 0.09H tall, work gloves (Dust) when carrying or hauling.
+- Clothes (practical, covering): a long-sleeved Burnt orange shirt with Paper snap-button dots and Rust cuffs, a Turquoise neckerchief, an Ochre canvas vest over the shirt, Indigo jeans with Dust stitching, Rust boots 0.09H tall, work gloves (Dust) when carrying or hauling.
 - Parts and pivots: hat, hair back (ponytail), head (with face swap), neck-body (torso with vest and neckerchief), upper arm L/R (pivot shoulder), forearm+hand L/R (pivot elbow), legs (two, pivot hip), boots.
 - States: **idle** (breathing: torso scale-y 1.0 to 1.012 over 3.2 s; ponytail sway; blink), **glad** (hat tilt 4 degrees, arms raised to 25 degrees, wide smile), **think** (head tilt 6 degrees, right hand to chin, eyes looking up-left, hat pushed back 8 degrees), **work** (leaning 8 degrees forward, both hands out, a small effort frown), **pull** (leaning back 12 degrees, hands gripping, feet planted), **carry** (a bale in both arms, head peeking over), **sorry** (head down 14 degrees, hat held at the chest, brows slanted up), **wave** (right arm 150 degrees, forearm waving 20 degrees at 1.4 s).
 She is the same girl in every scene: golden ponytail, wide Ochre hat, orange shirt, Ochre vest, Indigo jeans.
@@ -1102,7 +1102,241 @@ All loops pause when `document.hidden` (`visibilitychange` sets `data-paused` on
 ### 6.9 App icon, favicon and tile
 
 `public/favicon.svg`, the icon source in `scripts/make-icons.mjs`, the generated PNGs (`icon-192`, `icon-512`, `icon-maskable-512`, `apple-touch-icon`), `meta.js` and the hub tile all show the same picture: a **round-cornered square of Night ink** with a big **burnt-orange sun** (circle at 50% 56%, radius 30%) cut with 12 Paper rays and a ring, a **Turquoise** hill band across the bottom third, a **black mesquite** silhouette at the left (trunk and a feathery canopy of 5 blobs) and a Gold **lone star** at the top right, all in the linocut style (wobbly edges, three gouges in the hill, a 2 px misregistration on the sun). The maskable icon keeps the art inside the central 80%. **No** Fredoka-style round dolls, no beige. The script must draw this (replace the old WALNUT/BIRCH constants).
-`meta.js`: `{ id: 'texas-grit', name: 'Grit', tone: 'ink', icon: <160x150 SVG of the same picture, wide, with Audrey's hat and ponytail in front of the sun> }`.
+`meta.js`: `{ id: 'texas-grit', name: 'Grit', tone: 'oak', icon: <160x150 SVG of the same picture, wide, with Audrey's hat and ponytail in front of the sun> }` (`tone` stays `'oak'`: the hub, restyled in its own repo, owns the tone names).
 `manifest.webmanifest`: `name` "Texas Grit", `short_name` "Grit", `description` "A ranch year of measuring, lifting and finding the way, for one bright five-year-old.", `background_color` `#14173F`, `theme_color` `#14173F`. `index.html`: `<meta name="theme-color" content="#14173F">`, `html, body { background: #14173F; }`, description as above, title "Texas Grit". `README.md` rewritten: what the game is, the 5 chapters, the Print Shop, how to run, test and build, the voice credit.
+
+---
+
+## 7. Sound specification
+
+All sound is synthesised with Web Audio through `withMix(audio, (ctx, dest, time) => {...})`; nothing is a file. Everything is quiet: the loudest effect peaks at -14 dBFS, the bed at -34 dBFS. Two switches, **Sound** (effects, beds, motifs) and **Voice** (speech), are independent and saved; the game is fully playable with both off.
+A sound of the same id is skipped if it played less than 70 ms ago; at most 12 sources are alive; everything stops when the page is hidden. Silence is allowed.
+
+**Key.** D Dorian pentatonic: D3 146.83, A3 220.00, B3 246.94, D4 293.66, E4 329.63, F#4 369.99, A4 440.00, B4 493.88, D5 587.33, E5 659.25, F#5 739.99, A5 880.00 Hz. The old G palette is replaced.
+
+**Instruments.**
+- **Twang** (the ranch's voice; motifs and success): sawtooth plus a square at -12 dB, detuned +4 cents, through a lowpass whose cutoff falls from 2400 to 900 Hz in 0.5 s; envelope 0 to 0.16 in 4 ms, exponential to 0.0001 at 1.1 s; an 8 ms noise click (bandpass 3 kHz, 0.05) at the start.
+- **Wood tok:** a triangle sweeping 420 to 170 Hz in 70 ms (gain 0.22) plus 20 ms of bandpass noise at 1.8 kHz (0.08). Variants: *lift* 520 to 240 Hz, gain 0.12; *drop* 330 to 130 Hz, gain 0.26.
+- **Chime bell** (charms, notes, the Mommy's-chime job): sine partials at 1, 2.76, 5.40 and 8.93 times the note, gains 1, .5, .25, .12, decays 1.8, 1.2, .7 and .4 s.
+- **Thump** (the job mark pressed, the print press): sine 70 to 45 Hz in 140 ms (0.30) plus lowpass noise at 200 Hz for 90 ms.
+- **Creak** (planks and levers, only while moving): sawtooth 80 Hz through a bandpass at 600 Hz Q 6, gain 0.05, pitch follows angular speed by +/-15%.
+- **Click** (rope, pulley, counting): 2 ms of noise through a highpass at 2.5 kHz, gain 0.06; one click per 18 px of rope; counting ticks use a wood tok climbing the pentatonic scale.
+- **Rustle** (twine, straw, hay, slip): bandpass noise 3.5 kHz Q 1, 120 ms, 0.05. **Snip:** a highpass noise burst at 4 kHz, 40 ms, plus a 2 kHz sine, 20 ms.
+- **Gouge:** bandpass noise sliding 1.2 to 3.4 kHz with stroke speed, gain at most 0.05, only while the finger moves.
+- **Animals** (at -22 dB): Biscuit's bark is a square sweep 520 to 380 Hz, 90 ms through a bandpass at 800 Hz; Pearl bleats with a sawtooth 300 to 240 Hz and a 12 Hz vibrato for 400 ms through a bandpass at 1.1 kHz; hens cluck as two 600 Hz triangle bursts of 40 ms; Pickle snorts (lowpass noise at 600 Hz, 140 ms); Button lows with a sine 130 to 110 Hz plus a 0.4 second harmonic, 500 ms, lowpass 500 Hz.
+
+**Event map.**
+
+| Event | Sound |
+|---|---|
+| Piece lifted / dropped on a target / dropped in free space | wood tok *lift* / snap (two toks 25 ms apart at 330 and 220 Hz plus a 90 Hz sine for 80 ms) / tok *drop* |
+| Rail refused | the post's tok at 150 Hz, 60 ms, then silence |
+| Twine tie / snip / slip digit placed | rustle, rising; snip; tok at the digit's pentatonic note |
+| Plank tilting | creak; level: a chime bell on A4 and a soft click |
+| Rod level (chime job) | chime bell on that rod's note (low D4, mid F#4, top A4); all three: the three together plus a twang D5 |
+| Rope moving | clicks; the wheel turns: creak at 0.6 gain |
+| Windlass crank | one click per 10 degrees plus a 90 Hz creak |
+| Calm lamp lit (wind) | chime bell on A4, quiet |
+| Star glow (Polaris) | a long bell on D5 with a 1.2 s shimmer (two detuned sines 3 Hz apart) |
+| Job done | the thump of the job mark, then a twang arpeggio D4 F#4 A4 D5 (140 ms apart), the last with a chime bell |
+| Chapter end | the chapter motif (below) on twang, then the rest scene's bed |
+| Print: brayer / press / peel | rustle sweeping 0.4 s / thump / rustle falling 0.3 s |
+| Button pressed | tok *drop*, quieter (gain 0.1) |
+
+**Chapter motifs** (twang, 78 bpm, notes on the D Dorian pentatonic, played at each chapter's close; `beats` in quarter notes): ch1 `D4 F#4 A4 F#4 E4 D4 A3 D4` beats `1 1 1 1 1 1 1 2`; ch2 `A3 D4 E4 F#4 E4 D4 B3 D4` beats `1 1 1 1 1 1 1 2`; ch3 `F#4 E4 D4 A3 D4 F#4 A4 F#4` beats `1 1 1 1 1 1 1 2`; ch4 `D5 A4 F#4 A4 D5 E5 D5 A4` beats `1 1 1 1 1 1 1 2`; ch5 `D4 A3 D4 F#4 A4 F#4 E4 D4` beats `1.5 .5 1 1 1 1 1 3`; **title call** `D4 A4 F#4 D4` beats `1 1 1 3`; **epilogue** the last four notes of each chapter motif in turn, then a strummed D (D3 A3 D4 F#4, twang, 60 ms apart).
+
+**Beds** (looped noise buffers, 2.0 s, equal-power crossfaded, created once; all stop with the Sound switch):
+
+| Bed | Where | Recipe |
+|---|---|---|
+| Wind | every scene | pink noise, bandpass 400 Hz Q 0.8, centre swept +/-120 Hz by a 0.07 Hz LFO, gain 0.04; the norther scene gain 0.12 with 6 gusts (envelope bursts 1.5 s) |
+| Birds | dawn scenes | three chirps (sine 2.6 to 3.4 kHz glide, 120 ms, 0.03) every 6 to 11 s at random |
+| Cicadas | summer | noise bandpass 5.2 kHz Q 8, amplitude-modulated at 70 Hz with a 0.3 Hz swell, gain 0.03 |
+| Creek | fall | noise bandpass 900 Hz Q 0.5, gain 0.03 |
+| Crickets | dusk and night | sine 4.3 kHz, 3 pulses at 6 Hz every 1.4 s, three voices detuned, gain 0.02 |
+| Porch chime | scenes that show the chime | bells D5, F#5, A5 at random, one every 5 to 9 s, 0.03 |
+
+**Voice and ducking.** When the voice speaks, the bed ramps to 35% in 200 ms and returns 600 ms after the line. A line the voice is still saying is cut off by a newer line or by leaving the screen (`voice.cancel()`). Feedback lines (2.6) are spoken at most once every 20 s.
+Credit: the Grown-ups note prints `VOICE_CREDIT` from `src/sound.js`.
+
+---
+
+## 8. Save schema and migration
+
+Storage key stays **`sparkle-texas-grit`**, declared once as a string literal in `save.js` (the gate reads every `'sparkle-...'` literal in `src/games/texas-grit/` and writes broken payloads into it; **this must be the only such literal in the folder**, so no other key: everything, free play included, lives in this one payload). Storage may throw on read and on write: every access is in try/catch and the game plays without saving.
+
+```js
+{
+  v: 3,
+  from: 0 | 1 | 2,                 // which version this was migrated from (0 = none)
+  chapter: 1..6,                    // highest chapter reached (6 = the epilogue)
+  at: { screen, chapter, beat, line, job }, // where she is, see below
+  done: ['first-rail', ...],        // job ids, in the order solved, unique, known ids only
+  board: { id, pieces } | null,     // the job in progress and its pieces
+  seen: { notice: ['1.08', ...], mid: ['2.10', ...] }, // Notice lines tapped, mid beats seen
+  choices: { chime: null | 'told' | 'silent', pulley: null | 'asked' | 'silent', slip: null | 'true' | 'wrong-first' },
+  seeds: [[x, y], ...],             // up to 14, 0..1, rounded to 0.01
+  brand: { letter: 'A', mod: 'rocking' },     // default Rocking A
+  prints: [{ id, bits, ink, paper }, ...],    // up to 24
+  block: 'base64' | null,           // the Print Shop block in progress (48x48 bits)
+  settings: { voice: true, sound: true },
+  view: { hour: 0..5, season: 'spring'|'summer'|'fall'|'winter' } // ranch viewing prefs
+}
+```
+`at.screen` is one of `talk`, `notice`, `jobs`, `puzzle`, `choice`, `scatter`, `rest`, `epilogue`; `beat` is `open`, `mid`, `close` or the id of a mid group; `line` is the index into that beat's lines; `job` the id when `puzzle`. After a reload, **Continue** returns to `at`.
+`hasSave` is `done.length > 0 || chapter > 1 || at.screen !== 'talk' || at.line > 0` (anything but a fresh file); otherwise the title offers **Begin**.
+`prints[i].bits` is the 48x48 block as 288 bytes of base64 (row-major, 1 = ink); `ink` 0-4 and `paper` 0-2 index the lists in 5.4. `block` is the same encoding.
+
+**`board.pieces` per kind** (every field is re-validated against the job's setup; anything unknown is dropped):
+
+| Kind | `pieces` |
+|---|---|
+| rails | `{ placed: [[3,4], []] }` (rail lengths placed in each gap, in order) |
+| bales | `{ tens, ones, loaded: ['t','t','o'] }` (what is left in the barn, and the wagon in order) |
+| recount | `{ stacks: [10,10,8,10,9,10], loose, board: n, slip: [5,9], given: false }` (`null` for an empty digit) |
+| seesaw | `{ bales: { "4": 3, "2": 2 } }` (count per notch) |
+| lift | `{ fulcrum: 2, units: [8,8,7] }` |
+| barrow | `{ slots: { slab: 1, pecans: 2, bale: null } }` |
+| chime | `{ hung: { "top.right": 6, "mid.left": 3 }, pivots: { top: 3, mid: 3, low: 4 } }` |
+| hoist | `{ wheel: 2, up: ['bale-a'] }` |
+| windlass | `{ drum: 1, crank: 4, lifted: 0.0 }` |
+| tackle | `{ top: 2, bottom: 2, rise: 0.0, used: 0 }` |
+| wind | `{ bales: [[1,0],[4,1]] }` |
+| sky | `{ sky: 0, head: 'merak', tailAngle: 143.2, solved: [0] }` |
+| trail | `{ turns: 3, tapped: [[1,3]] }` |
+
+**Sanitizing.** `parseSave(raw)`: not a string, empty, or invalid JSON gives a fresh state; `sanitize(obj)`: not a plain object gives fresh; `v === 3` uses `sanitizeV3`; `v === 2` and `v === 1` use the migrators; anything else (including `v: 99`, a missing `v`, or `chapter: 'zz'`) gives fresh. `sanitizeV3` clamps every number (`whole`), drops unknown ids, rebuilds `at` to the nearest valid place (a `puzzle` at with a missing or done board becomes `jobs`), caps arrays (`seeds` 14, `prints` 24, `done` 18), re-validates `board.pieces` through the kind's `sanitizePieces(setup, pieces)` and never throws. The gate's payloads `{"v":99,"x":[1,` and `{"v":2,"chapter":"zz","done":7,"progress":null}` must both load without error and show a working title.
+
+**Migration from v1 and v2 (the current key).** The old payload counted finished mornings (`done` is an object keyed by morning id; v1 had `done.fence`, `done.norther`, `done.market`). Count the finished mornings per season (spring: fence, norther, market, seeds, well, kid; summer: windmill, tank, barn, hay, storm, market2; fall: dog, pecans, pumpkins, bridge, hive, fair; winter: firewood, freeze, bench, run, ducks, year), `m` in 0..6, and give credit:
+
+| Season | Chapter | Jobs credited (in order) |
+|---|---|---|
+| spring | 1 | `floor(m x 3 / 6)` of 3 |
+| summer | 2 | `floor(m x 3 / 6)` of 3 |
+| fall | 3 | `floor(m x 4 / 6)` of 4 |
+| winter | 4 | `floor(m x 4 / 6)` of 4 |
+
+Chapter 5 and the epilogue are new and never credited. `chapter` is the first chapter with an uncredited job; `at` is `jobs` of that chapter if some jobs were credited in it, else its opening (`talk`, `open`, line 0). For a chapter credited in full, add its Notice lines and mid beats to `seen`, set `choices` to `null` (the story is told as if she chose well: no consequence), and if chapter 3 is credited in full, set `seeds` to 8 fixed spots across the pasture `[[.18,.55],[.30,.62],[.44,.58],[.56,.66],[.68,.60],[.78,.70],[.36,.74],[.60,.78]]`. `from` = 1 or 2. Everything else in the old payload (resources, buildings, badges, stats, free state) is dropped. A migrated file shows one extra opening line on Continue, **M.01** N "Welcome back. The ranch has a new story."
+A non-object `done` (the gate sends `7`) counts as no mornings and gives a fresh title.
+
+---
+
+## 9. Module plan, tests, the play script
+
+### 9.1 Files
+
+```
+index.html, public/{manifest.webmanifest, favicon.svg, sw.js, fonts/*, icons/*}
+src/main.js                      whenStyled(() => mount(root, { audio, onHome })) [required start guard]
+src/ready.js                     copy of sparkle-studio/shared/ready.js        (test/ready.test.js copied too)
+src/style.css                    fonts, tokens, base, buttons, plates, frames
+src/games/texas-grit/
+  meta.js                        hub tile (6.9)
+  game.js                        mount(): creates stage, store, router; exposes window.__sparkleTest
+  store.js                       state, actions, save debounce (immediate on action), subscribe
+  save.js                        SAVE_KEY literal, sanitize/migrate/serialize (section 8)
+  flow.js                        screen router: title, talk, notice, choice, jobs, puzzle, scatter, rest, ranch, notes, print, grownups, confirm, pause
+  story.js                       chapters, beats, every line of section 2.4 with speaker codes; template fill ({brand}, {name}, {slip})
+  speech.js                      createVoice adapter: RESPELL, CAST_LINES, partsOf, speakLine, cancel, feedback throttle (20 s)
+  data/puzzles.js                = docs/puzzle-data.mjs, unchanged
+  data/needs.js                  Evening Round table (2.7) and supplies
+  data/facts.js                  Notice facts (ids 1.08..5.04) and ranch-note ordering
+  data/sky.js                    star table (RA, Dec), projection, the two skies (4.2)
+  rules/index.js                 kind -> { init, apply, isSolved, nextMoves, sanitizePieces, hudState }
+  rules/{rails,bales,recount,seesaw,lift,barrow,chime,hoist,windlass,tackle,wind,sky,trail}.js   pure, no DOM
+  ui/layout.js                   layout(w,h) rectangles (3.1); ResizeObserver wiring
+  ui/stage.js                    stage, layers, panel, plate wipe, visibility pause
+  ui/pointer.js                  drag + tap-tap + keyboard engine, snapping, ghost, spring
+  ui/hud.js                      Home, plate, cluster (Help, Take back, Again, Hear, Next), Biscuit
+  ui/plate.js                    text plates, speaker tabs, Hear
+  ui/boards/{rails,bales,...}.js one view per kind: draws sprites, binds the pointer engine, reads rules
+  ui/ranch.js, notes.js, jobs.js, title.js, talk.js, choice.js, scatter.js, grownups.js, pause.js
+  print/printshop.js, print/brand.js, print/bits.js   carving, printing, brand names, base64 bits
+  art/ink.js                     the print engine (6.4)
+  art/scenes/{title,spring-pen,summer-yard,fall-grove,winter-barn,norther-pasture,night-sky,calm-dusk,spring-return,ranch,print-shop,notes,jobs}.js
+  art/{people,animals,pieces,icons,marks,frames}.js
+  sound/soundscape.js            instruments, event map, beds, motifs (7)
+  testhook.js                    window.__sparkleTest (9.6)
+scripts/{make-icons.mjs, play.mjs, stamp-sw.mjs}
+test/ ...                        (9.5)
+```
+Delete: `src/games/texas-grit/{model,mornings,paint,scene,art,layout,toys,sheets,badges,bed,wagon,lines,people,soundscape,game,speech,meta,save}.js` as they are replaced, `src/kit/wood.js`, `src/kit/physics.js`, `matter-js` from `package.json`, `public/fonts/fredoka-700.woff2`, `public/fonts/OFL.txt`. **Keep**: `src/press.js`, `src/kit/touch.js`, `src/kit/motion.js`, everything under `src/voice/`, `src/audio.js`, `src/sound.js`, `src/gesture.js`, `src/guards.js`, `src/pwa.js`, `public/voice/**`, `vercel.json`.
+`src/voice/speakers.js` already has the `texas-grit` narrator entry (F3, speed .78) and all cast voices: change nothing there.
+JS size budget: under about 900 kB without compression (the old bundle is about 440 kB; the print engine and scenes add about 150 kB; no runtime dependency remains).
+
+### 9.2 Start guard and layout timing
+
+Copy `sparkle-studio/shared/ready.js` to `src/ready.js` and `shared/ready.test.js` to `test/ready.test.js`. `src/main.js` becomes: imports, then `whenStyled(() => mount(root, { audio, onHome }));` (everything else as it is now: `installVoiceInput`, `installGuards`, `registerServiceWorker`, the Home callback to the hub URL).
+`mount` (a) waits for fonts (6.3), (b) measures the stage, (c) builds the first scene, and (d) re-runs `layout()` from a `ResizeObserver` on the stage element (not only `window.resize`) and when fonts finish loading. All geometry is computed from `layout()`, never from a once-read `innerWidth`.
+
+### 9.3 Flow (screens and the only ways between them)
+
+`title` -> Begin or New game (-> `confirm` if a save exists -> fresh) -> `talk` chapter 1 open -> `notice` -> `talk` -> `jobs` -> `puzzle` <-> `jobs` -> (the chapter's last job) `talk` close -> `rest`.
+`rest` -> **Stay and look** (`ranch`, Back returns to `rest`) | **Next chapter** (`talk` open of chapter n+1; chapter 3's close includes `scatter`; chapter 5's Next is Spring again: `epilogue`) | **Free play** (`print`, Back returns to `rest`). After the third chapter finished in one sitting, `pause` appears once before `rest`'s buttons.
+`choice` is a beat inside chapter 3 (before the chime) and chapter 4 (before her third job). `title` also has **Free play** (`print`), **Ranch** (`ranch`, Back to title) and **Grown-ups** (`grownups`).
+Every screen has Home (to the hub) in the same corner, except `title`, where Home is also present. Back is always one step and never loses work (the save is already written).
+Every screen's `at` is saved, so a reload comes back to it.
+
+### 9.4 Layout checks (`test/layout.test.js` plus the play script)
+
+Viewports: 1024x768, 768x1024, 1366x1024, 744x1133, 390x844. For each, and for every screen the play script reaches (title, talk, notice, jobs, one job of each kind, rest, ranch, notes, print, grownups): every `button` and `[role=button]` is at least 64x64 (84 for primary), no rectangle goes outside the viewport minus safe area, the text plate does not overlap Home or the cluster, no label overflows its button (`scrollWidth <= clientWidth` of the label and the label box inside the button rect), the **longest line of the game** (the longest of all `story.js` lines, and the longest job line) set in the plate fits in two lines at 26 px, and `document.scrollingElement.scrollHeight <= innerHeight`. The pure part (`layout(w,h)` rectangles, no overlaps, minimum sizes) runs in `node --test`; the DOM part runs inside `scripts/play.mjs` at each gate viewport (the gate already warns about small targets and off-screen ones).
+
+### 9.5 Test plan (`npm test`, `node --test`)
+
+| Test file | What it proves |
+|---|---|
+| `test/puzzles.test.js` | runs the checks of `docs/puzzle-check.mjs` against `src/games/texas-grit/rules/*`: every job solvable, solution counts equal the data table (1,2,3 | 1,1,1 | 11,2,3,2 | 2,2,3,2 | 2,2,4,4 for the fewest-bale/lift counts as listed in 4.1), the stored solution replays through `apply`, decoys fail |
+| `test/rules-*.test.js` | per kind: `apply` rejects illegal moves (a long rail, a full wagon, a wheel off the hook), `isSolved` is false for each single move before the end, `nextMoves` from 200 random legal boards reaches `isSolved` within 60 moves, `sanitizePieces` drops junk |
+| `test/lines.test.js` | every line of `story.js` and `data/puzzles.js`: at most 14 words (12 for story beats), no ellipsis, a speaker code that exists in `cast.js`, `{...}` fields all fillable, every RESPELL word present in some line, the Notice ids match section 2.4 |
+| `test/save.test.js` | fresh state; v3 round trip; v1 and v2 migrations (sample payloads taken from the old game's saves, including one with `done.fence` only, one with 24 mornings done, one with `done: 7`); `{"v":99,"x":[1,`; `chapter: 'zz'`; storage that throws on `getItem`, `setItem`; `board` for a done job is dropped; the migration credit table; `SAVE_KEY` is the only `sparkle-` literal (greps the folder) |
+| `test/layout.test.js` | `layout()` at the five viewports: rectangles inside, no overlaps, targets sizes |
+| `test/ready.test.js` | copied from the studio |
+| `test/sky.test.js` | the star projection, the five-gap cord lands within 3.4 degrees of Polaris and four or six do not, for both skies; handle direction; every Dipper star above the horizon |
+| `test/trail.test.js` | the walk-until-blocked clue engine, the answer, rotation decoys, clue stops match landmarks |
+| `test/print.test.js` | bits encode/decode round trip (random 48x48), carving brush cell sets, mirror on print, 208 brand names read right |
+| `test/soundscape.test.js` | the 70 ms skip rule, the motif tables, the bed gains, no node leaks after `stop()` |
+| `test/speech.test.js` | `partsOf`, `{brand}` and `{slip}` filling, number words 0 to 99 ("fifty-nine", "sixty-two"), RESPELL applied only to the voice |
+| existing, kept | `voice-*.test.js`, `audio-session.test.js`, `press.test.js`, `kit-touch.test.js`, `kit-motion.test.js` |
+| deleted with the code | `texas-grit-{art,mornings,sound,hints,bed,layout,voice,save}.test.js`, `texas-grit.test.js`, `kit-wood.test.js`, `kit-physics.test.js`; `texas-grit-cast.test.js` is kept only if it tests `src/cast.js` (otherwise rewritten for the new people) |
+
+### 9.6 `window.__sparkleTest` and `scripts/play.mjs`
+
+`window.__sparkleTest` is installed by `testhook.js` in every build. It reads and describes; it never changes how the game plays (it can press nothing; it only returns screen positions). All positions are **viewport CSS pixels of the centre** of the thing: `{ x, y, w, h }` or `null` if it is not on screen.
+
+```js
+window.__sparkleTest = {
+  state()   // { screen, chapter, beat, line, puzzleId, solved, busy, done: [ids], hasSave, canContinue,
+            //   selected: ref|null, pieces: <the board.pieces object>, hint: 0..3, voice, sound, lineText }
+  button(name)  // 'begin'|'continue'|'new'|'confirm-new'|'keep'|'next'|'back'|'jobs-next'|'job-board'|'help'|'undo'|'again'|'hear'
+                // |'pull'|'turn'|'give'|'turn-left'|'turn-right'|'done-scatter'|'stay'|'next-chapter'|'free'|'home'
+                // |'job:<id>'|'choice:told'|'choice:silent'|'choice:asked'|'choice:keep'
+  point(ref)    // refs of table 4.0, for example 'rail:4', 'gap:0', 'cell:1,0', 'star:merak', 'hook:2'
+  next()        // gestures for the board as it is now, from the same nextMoves() Show me uses:
+                // [{ kind:'drag'|'tap'|'press', from:ref, to:ref }]; [] when solved; the first element is the very next move
+  solution()    // the stored solution as gestures (the order of the data file), for the job on screen
+  scene()       // { hour, season, w, h, orientation, panel: {x,y,w,h} } for layout checks
+}
+```
+`busy` is true while any animation that blocks input runs (plate wipe, a done moment before the buttons appear, a piece in flight). Speech never blocks: no state waits on speech.
+
+`scripts/play.mjs` exports `async function play({ page, shot, reload, assert, tap, drag, viewport, browser })` and returns `{ solved, continued, reset }` (`solved >= 2`, `continued` and `reset` true) as the gate requires. Real pointer input only (`tap` and `drag` from the gate). Outline, for each of the four gate cells (both orientations, Chrome and WebKit):
+1. Wait for `screen === 'title'`, `hasSave === false`; shoot `title`; press `begin`.
+2. `talkThrough(untilScreen)`: while the screen is `talk` or `notice`, press `next` (in a notice, tap each glowing target by `point('notice:<n>')` first) until `jobs`; shoot `jobs`.
+3. Open `job:first-rail`; shoot `board`; loop `while (!(await state()).solved) { const g = (await ask('next'))[0]; perform(g) }` where `perform` uses `drag(point(from), point(to))` for `drag` (for the second job use two `tap`s: the tap-tap path), `tap(point(from))` for `tap`, and presses `button(name)` for `press`; wait for `!busy` between moves. Shoot `solved`.
+4. Press `jobs-next`, solve `two-rails` with tap-tap. (Two jobs solved by pointer.)
+5. Open `two-gaps`, perform the first two gestures of `next()`, shoot `half`; `reload()`; wait for `title`; assert `canContinue`; press `continue`; assert `puzzleId === 'two-gaps'` and `pieces` has the two rails; `continued = true`.
+6. `reload()` again; read `state().done.length` from the title (the save), `solved = done.length` (it is at least 2); press `new`; assert `screen === 'confirm'`; press `confirm-new`; assert `hasSave === false` and `done.length === 0`; `reset = true`. Shoot `end`.
+No step waits on speech, none uses `waitForTimeout` longer than 400 ms except the plate wipe (wait for `!busy`).
+The play script is also used once by hand at 390x844 and 1366x1024.
+
+### 9.7 Build order (commit as you go; each line below is at least one commit)
+
+1. Tokens, fonts, `ready.js`, base CSS, the layout module and its test. 2. `save.js` v3 with migrations and tests. 3. `art/ink.js` with its tests, then `art/frames`, `buttons`, plates. 4. The title scene, then `title` flow and `confirm`. 5. `story.js` with all lines, `speech.js`, `talk` and `notice`. 6. The pointer engine (`ui/pointer.js`). 7. Rails: rules, board, the first three jobs, `jobs` board, the done moment. 8. People (Audrey first, every state a commit), Biscuit and the hint ladder. 9. Bales and recount. 10. Seesaw, lift, barrow, chime. 11. Hoist, windlass, tackle. 12. Wind, sky, trail. 13. The ranch scene and the Resting Scene; Evening Round; Notes. 14. Scatter and the epilogue. 15. Print Shop and brand. 16. Soundscape. 17. The test hook and `play.mjs`. 18. Icons, README, manifest, favicon. 19. Cleanup of the old code, tests and dependency. 20. Gate and layout audit at all five viewports, then at least four look-and-improve rounds on every scene (screenshot, look, redraw).
+Each scene, character state, job, sound and review fix is its own commit with a message that says what changed for the player.
+
+### 9.8 Gate notes and the repeated defects to check at the end
+
+`npm run build && node sparkle-studio/qa/gate.mjs texas-grit`. I did **not** run the gate for this design step: `scripts/play.mjs` does not exist yet, so the gate cannot pass until step 17. Nothing in the gate is wrong for this design; it needs the `sparkle-` key literal, the service worker with every REQUIRED path present in `dist`, the COEP headers (unchanged) and `whenStyled`.
+Check before finishing, from the bible's list: no label touches its frame (measure at every viewport), Audrey about a quarter of the height or more wherever the panel allows (0.26H on puzzle screens, 0.32 on the title, 0.45+ in talk), the same girl everywhere (golden ponytail), no ellipsis in any instruction, the longest line fits every holder, ordinary covering clothes on every child, faces natural, no emoji, no gradient, no beige base, no external request.
 
 ---

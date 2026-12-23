@@ -12,7 +12,7 @@ export const SETTING_OF = {
   'ten-and-ones': ['yard', 0.9], 'tie-a-ten': ['yard', 0.9], 'true-count': ['yard', 0.9],
   seesaw: ['grove', 0.8], boulder: ['grove', 0.78], barrow: ['grove', 0.78], chime: ['porch', 0.9],
   'up-and-over': ['barn', 0.86], 'the-long-rope': ['barn', 0.86], 'half-the-weight': ['barn', 0.88], windlass: ['well', 0.9],
-  windbreak: ['pasture', 0.92],
+  windbreak: ['pasture', 0.92], 'two-winds': ['pasture', 0.92],
 };
 
 const PAL = {

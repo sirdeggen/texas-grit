@@ -11,7 +11,7 @@ const grassSprite = (cols, rows) => sprite(`pasture:${cols}x${rows}`, cols * CEL
 
 export function windBoard(env) {
   const { ws, land, setup, job } = env; const { cols, rows, winds, animals } = setup; const gw = cols * CELL; const gh = rows * CELL;
-  const W = land ? 1000 : 720; const gx = land ? 20 : Math.round((W - gw) / 2); const gy = 20; const H = land ? Math.max(gh + 40, 440) : gh + 40 + 150;
+  const W = land ? 1000 : 720; const gx = land ? 20 : Math.round((W - gw) / 2); const gy = 20; const H = land ? Math.max(gh + 40, 440) : gh + 40 + 200;
   const root = mkDiv(ws, 'bd'); abs(root, 0, 0, W, H);
   const g = mkDiv(root, 'pasture', gx, gy, gw, gh); g.appendChild(el(grassSprite(cols, rows), gw, gh)); g.style.pointerEvents = 'none';
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('width', gw); svg.setAttribute('height', gh); svg.style.cssText = `position:absolute;left:${gx}px;top:${gy}px;pointer-events:none;`; root.appendChild(svg);

@@ -77,11 +77,11 @@ export const PUZZLES = {
   },
   'true-count': {
     chapter: 2, d: 5, kind: 'recount', title: 'The True Count',
-    idea: 'Untie and count each stack. Write the true number on the slip, even if it is less.',
+    idea: 'Count, do not assume: untie and count each stack, then write the true number on the slip, even though it is less than the promise.',
     setup: { stacks: [10, 10, 8, 10, 9, 10], loose: 2, promised: 60 },
     solution: [{ untie: 2 }, { untie: 4 }, { tie: 1 }, { slip: 59 }, { give: true }],
-    // If she writes sixty (what she promised) and gives the slip, Bella counts aloud. The slip comes back to her, nothing is lost.
-    wrongSlip: { say: 'Bella counts: fifty-nine. The slip says sixty.', mend: 'Write what is true on the slip.' },
+    // If she gives a slip that is not the true count (sixty, because she promised sixty, or sixty-two, from six full tens), Bella counts aloud and the slip comes back. Nothing is lost.
+    wrongSlip: { say: 'Bella counts: fifty-nine. The slip says {slip}.', mend: 'Write what is true on the slip.' },
     intro: 'Count every stack. Then write what is true on the slip.',
     look: 'A stack of ten fills the whole tray. Check each one.',
     step: 'Some stacks look short. Untie one and count.',
@@ -202,12 +202,12 @@ export const PUZZLES = {
   },
   polaris: {
     chapter: 5, d: 7, kind: 'sky', title: 'North Star',
-    idea: 'Measure five pointer-gaps from the Dipper to find the star that never moves.',
-    setup: { latitude: 30, skies: [{ rotation: 180 }, { rotation: 270 }], sticks: 5, tolerance: 3.4 },
-    solution: [{ sky: 0, calibrate: true, lay: 5 }, { sky: 1, calibrate: true, lay: 5 }],
+    idea: 'Measure five pointer-gaps with a knotted cord to find the star that never moves.',
+    setup: { latitude: 30, skies: [{ rotation: 180 }, { rotation: 270 }], knots: 5, tolerance: 3.4 },
+    solution: [{ sky: 0, head: 'merak' }, { sky: 0, head: 'dubhe' }, { sky: 0, tail: 'polaris' }, { sky: 1, head: 'merak' }, { sky: 1, head: 'dubhe' }, { sky: 1, tail: 'polaris' }],
     intro: 'Find the North Star. Measure from the two pointer stars.',
     look: 'Two bright pointer stars point at the North Star.',
-    step: 'Lay the stick between the pointers. Then keep going the same way.',
+    step: 'Lay the cord between the pointers. Then keep going the same way.',
     done: 'There it is. The North Star stays in the north.',
     fact: 'The North Star hardly moves. Everything else turns around it.',
     ranch: 'star-post',

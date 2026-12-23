@@ -45,15 +45,15 @@ function replayBales({ tens, ones, need, slots, tie }, moves) {
   return 10 * wt + wo === need;
 }
 function replayRecount({ stacks, loose, promised }, moves) {
-  let st = [...stacks]; let lo = loose; let slip = null; let given = false; const trueTotal = sum(stacks) + loose;
+  // Bella counts every bale. The slip is accepted only if it is the true count; how the bales are tied does not matter.
+  let st = [...stacks]; let lo = loose; let slip = null; let given = false;
   for (const m of moves) {
     if (m.untie !== undefined) { lo += st[m.untie]; st[m.untie] = 0; }
     else if (m.tie) { if (lo < 10 * m.tie) return false; lo -= 10 * m.tie; st.push(...Array(m.tie).fill(10)); }
     else if (m.slip !== undefined) slip = m.slip;
     else if (m.give) given = true;
   }
-  st = st.filter((s) => s > 0);
-  return given && st.every((s) => s === 10) && slip === sum(st) + lo && slip === trueTotal && slip !== promised;
+  return given && slip === sum(st) + lo && slip === sum(stacks) + loose && slip !== promised;
 }
 
 // ---- seesaw (torque about the fulcrum) --------------------------------------------------------------------
@@ -181,9 +181,9 @@ for (const id of PUZZLE_IDS) {
   switch (p.kind) {
     case 'rails': { const sols = railSolutions(s); count = sols.length; note = sols.join('  ;  '); ok(id, replayRails(s, p.solution), 'stored solution replays'); if (p.d === 3) ok(id, sum(s.rails) === sum(s.gaps), 'rails exactly cover the gaps'); break; }
     case 'bales': { const sols = baleSolutions(s); count = sols.length; note = sols.map((x) => `${x.t} tens + ${x.o} ones (ties ${x.ties})`).join('  ;  '); ok(id, replayBales(s, p.solution), 'stored solution replays'); ok(id, count === 1, 'one regrouping solves it'); break; }
-    case 'recount': { count = 1; note = `true total ${sum(s.stacks) + s.loose}, promised ${s.promised}`; ok(id, replayRecount(s, p.solution), 'stored solution replays'); ok(id, sum(s.stacks) + s.loose < s.promised, 'honest total is less than the promise'); ok(id, s.stacks.filter((x) => x < 10).length === 2, 'two short stacks');
+    case 'recount': { count = 1; note = `true total ${sum(s.stacks) + s.loose}, promised ${s.promised}`; ok(id, replayRecount(s, p.solution), 'stored solution replays'); ok(id, sum(s.stacks) + s.loose < s.promised, 'honest total is less than the promise'); ok(id, s.stacks.filter((x) => x < 10).length === 2, 'two short stacks'); ok(id, 10 * s.stacks.length + s.loose !== sum(s.stacks) + s.loose, 'six full tens would give a wrong total');
       // the other choice: write the promise. Giving that slip is not accepted: Bella counts, the slip comes back, nothing is lost.
-      ok(id, !replayRecount(s, [...p.solution.slice(0, 3), { slip: 60 }, { give: true }]), 'a slip of sixty is not accepted'); ok(id, typeof p.wrongSlip?.say === 'string' && typeof p.wrongSlip?.mend === 'string', 'wrong-slip lines exist'); break; }
+      ok(id, !replayRecount(s, [{ slip: 60 }, { give: true }]), 'a slip of sixty is not accepted'); ok(id, !replayRecount(s, [{ slip: 62 }, { give: true }]), 'a slip of sixty-two is not accepted'); ok(id, replayRecount(s, [{ slip: 59 }, { give: true }]), 'counting without any untying is also fine'); ok(id, typeof p.wrongSlip?.say === 'string' && typeof p.wrongSlip?.mend === 'string', 'wrong-slip lines exist'); break; }
     case 'seesaw': { const sols = seesawSolutions(s); count = sols.length; note = `${count} placements; fewest bales ${Math.min(...sols.map((x) => sum([...x].map(Number))))}`; ok(id, replaySeesaw(s, p.solution), 'stored solution replays'); break; }
     case 'lift': { const sols = liftSolutions(s); count = sols.length; note = sols.join('  ;  '); ok(id, liftOk(s, p.solution[0].fulcrum, p.solution.slice(1).map((m) => m.unit)), 'stored solution lifts'); ok(id, new Set(sols.map((x) => x.split(':')[0])).size === 1, 'only one fulcrum works'); break; }
     case 'barrow': { const sols = barrowSolutions(s); count = sols.length; note = `slots (slab,pecans,bale): ${sols.join('  ;  ')}`; const m = Object.fromEntries(p.solution.map((x) => [x.load, x.slot])); ok(id, sols.includes(`${m.slab},${m.pecans},${m.bale}`), 'stored solution lifts'); break; }

@@ -18,9 +18,14 @@ export function smoothMask(bits, size, { want = 1, mirror = false, soft = 1 } = 
   for (let j = 0; j < M; j++) for (let i = 0; i < M; i++) { const ii = cl(i - 1); const v = bits[cl(j - 1) * N + (mirror ? N - 1 - ii : ii)] === want; const k = (j * M + i) * 4; id.data[k] = id.data[k + 1] = id.data[k + 2] = 255; id.data[k + 3] = v ? 255 : 0; }
   sg.putImageData(id, 0, 0);
   const S = Math.max(N * 2, Math.min(560, Math.round(size * 0.7))); const mid = make(S, S); const mg = mid.getContext('2d'); mg.imageSmoothingEnabled = true; mg.imageSmoothingQuality = 'high';
-  // a little blur turns each cell into a round bump, and the threshold then cuts the bumps into one flowing shape
-  mg.filter = `blur(${(S / N) * 0.55 * soft}px)`; mg.drawImage(sm, -S / N, -S / N, (S * M) / N, (S * M) / N); mg.filter = 'none';
-  const d = mg.getImageData(0, 0, S, S); for (let k = 3; k < d.data.length; k += 4) d.data[k] = d.data[k] > 118 ? 255 : 0; mg.putImageData(d, 0, 0);
+  // a little blur turns each cell into a round bump, and the threshold then cuts the bumps into one flowing shape.
+  // The blur is done by hand (two box passes over the alpha) because Safari ignores ctx.filter on a canvas.
+  mg.drawImage(sm, -S / N, -S / N, (S * M) / N, (S * M) / N);
+  const d = mg.getImageData(0, 0, S, S); const r = Math.max(2, Math.round((S / N) * 0.62 * soft)); const w = 2 * r + 1; const src = new Float32Array(S * S); for (let i = 0; i < S * S; i++) src[i] = d.data[i * 4 + 3];
+  const tmp = new Float32Array(S * S); const cs = (v) => (v < 0 ? 0 : v > S - 1 ? S - 1 : v);
+  for (let y = 0; y < S; y++) { const row = y * S; let sum = 0; for (let x = -r; x <= r; x++) sum += src[row + cs(x)]; for (let x = 0; x < S; x++) { tmp[row + x] = sum / w; sum += src[row + cs(x + r + 1)] - src[row + cs(x - r)]; } }
+  for (let x = 0; x < S; x++) { let sum = 0; for (let y = -r; y <= r; y++) sum += tmp[cs(y) * S + x]; for (let y = 0; y < S; y++) { src[y * S + x] = sum / w; sum += tmp[cs(y + r + 1) * S + x] - tmp[cs(y - r) * S + x]; } }
+  for (let i = 0; i < S * S; i++) { d.data[i * 4] = d.data[i * 4 + 1] = d.data[i * 4 + 2] = 255; d.data[i * 4 + 3] = src[i] > 118 ? 255 : 0; } mg.putImageData(d, 0, 0);
   return mid;
 }
 /** The mask tinted in one colour, drawn into c at (x, y, size). */

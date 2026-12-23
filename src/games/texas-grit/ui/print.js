@@ -108,8 +108,10 @@ export function printScreen(app, { back = 'title', chapter = 1 }) {
   function wireCarve() {
     const toCell = (e) => { const r = cv.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * N, ((e.clientY - r.top) / r.height) * N]; }; let down = false; let before = null;
     cv.addEventListener('pointerdown', (e) => { e.preventDefault(); cv.setPointerCapture?.(e.pointerId); down = true; before = bits.slice(); last = toCell(e); stroke(bits, last, last, BRUSH[tool] ?? BRUSH.round, tool === 'patch' ? 1 : 0); paintBlock(); app.sfx('gouge', { speed: 0.3 }); });
-    cv.addEventListener('pointermove', (e) => { if (!down) return; const p = toCell(e); const d = Math.hypot(p[0] - last[0], p[1] - last[1]); stroke(bits, last, p, tool === 'patch' ? 2.4 : BRUSH[tool] ?? BRUSH.round, tool === 'patch' ? 1 : 0); last = p; paintBlock(); app.sfx('gouge', { speed: Math.min(1, d / 2) }); });
-    const end = () => { if (!down) return; down = false; undo.push(before); if (undo.length > 40) undo.shift(); save(); };
+    cv.addEventListener('pointermove', (e) => { if (!down) return; const p = toCell(e); const d = Math.hypot(p[0] - last[0], p[1] - last[1]); stroke(bits, last, p, tool === 'patch' ? 2.4 : BRUSH[tool] ?? BRUSH.round, tool === 'patch' ? 1 : 0); last = p; paintSoon(); app.sfx('gouge', { speed: Math.min(1, d / 2) }); });
+    // the smooth edge costs a few canvases, so the block is repainted once per frame however fast the finger moves
+    let raf = 0; const paintSoon = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; paintBlock(); }); };
+    const end = () => { if (!down) return; down = false; paintBlock(); undo.push(before); if (undo.length > 40) undo.shift(); save(); };
     cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
   }
   build(); app.hooks = { point: () => null, solved: () => false, lineText: () => 'Print Shop' };

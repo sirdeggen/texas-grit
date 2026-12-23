@@ -395,7 +395,7 @@ The scene shows through around the panel, so the place stays visible. Design spa
 | Part | Landscape (w >= h) | Portrait (h > w) |
 |---|---|---|
 | Home | 80x80 at (16,16) + safe-area; the same corner on every screen | same |
-| Instruction plate | x 112 .. w-112, y 16, height 84..110 (2 lines of 26 px Andika 600), Hear is part of the plate (a 64x64 speaker at its right end) | x 112 .. w-16, y 16, same height |
+| Instruction plate | x 112 .. w-112, y 16, height 84..110 (2 lines of 26 px Andika 400), Hear is part of the plate (a 64x64 speaker at its right end) | x 112 .. w-16, y 16, same height |
 | Work panel | (24, 120) to (w-24, h-136): 976x512 at 1024x768 | (24, 124) to (w-24, h-150): 720x750 at 768x1024 |
 | Control cluster | bottom right, y = h-24-96: Help, Take back, Again (each 84x96 = 84 square button + 17 px label inside the plate), 12 px gaps; **Next** (84x96, appears only when a job is solved) at the left of the cluster | bottom, centred as a row |
 | Biscuit | sits at the panel's lower-left corner outside the panel: (24, h-24-120), 150x120 | above the cluster at the left: (24, h-150-120) |
@@ -478,7 +478,7 @@ A **choice card** is a scene with the prompt plate and two big picture buttons (
 
 ### 3.9 Text rules
 
-Story and instruction text is Andika 26 px (never below 24 px), body weight 600; labels on buttons and chips 17 px Andika 700 (never below 15 px); numbers on pieces 28 px Andika 700; Rye is for titles, chapter names and big numerals only (a Rye numeral is always at least 40 px). Every text holder is measured with the longest line of its set at every test viewport (section 9.4) and grows before the type shrinks. No ellipsis, no clipping, no text over art without a plate.
+Story and instruction text is Andika 26 px (never below 24 px), regular weight 400; labels on buttons and chips 17 px Andika 700 (never below 15 px); numbers on pieces 28 px Andika 700; Rye is for titles, chapter names and big numerals only (a Rye numeral is always at least 40 px). Every text holder is measured with the longest line of its set at every test viewport (section 9.4) and grows before the type shrinks. No ellipsis, no clipping, no text over art without a plate.
 
 ---
 
@@ -917,5 +917,192 @@ Available from the first screen (title button **Free play**) and from every Rest
 **Carving.** The block holds a 48x48 grid of cells, 1 = uncut (ink), 0 = cut (paper). Dragging cuts: **Fine** radius 0.9 cells, **Round** 2.0, **Wide** 3.4. A cut cell shows the pale linoleum `#CFE5DD`, an uncut cell the dark linoleum `#2A5E5A`. The stroke samples every half cell; a gouge **sound** (a soft scraping noise whose pitch follows speed) plays only while moving; a curl of shaving flicks off the tip as a small paper-coloured fleck particle (at most 8 alive). **Patch** refills with a putty-coloured stroke (cells set back to 1). **Take back** is a stack of 40 strokes. A new block starts fully uncut; nothing is lost on reload (the block is saved after every stroke as part of `free.block`).
 **Printing.** **Print** runs a 1.6 second sequence (calm, no sound of success): the brayer rolls over the block and the ink colours the uncut cells; the paper is laid; the press lowers with a thump; the paper peels. The print is drawn **mirrored left to right** with each cell as a slightly irregular rounded square (corner radius 2.4 px, edge jitter 0.6 px, seeded by the print id), 3% dry-ink speckles, and a 3 px misregistration shadow of the same ink at 35% opacity. The print goes on the drying line. A print is saved as `{id, bits, ink, paper}` (section 8).
 **Brand tab.** A leather square at the left; to the right a strip of the letters A to Z (three rows of nine tiles, 64 px) and a row of eight modifiers (84 px each, icon and word): **Plain**, **Bar** (a line above), **Rocking** (a curve below, like a rocker), **Lazy** (turned on its side), **Circle**, **Diamond**, **Box**, **Flying** (small wings above). The preview shows the brand burnt into the leather in Rye, and the voice reads its name: Plain "A", others "Bar A", "Rocking A", "Lazy A", "Circle A", "Diamond A", "Box A", "Flying A". Two buttons: **Press it** (saves a print of it on the drying line) and **Use for the ranch** (saves it as `brand`; the gate sign everywhere uses it; Rocking A is the default).
+
+---
+
+## 6. Art specification: the linocut world
+
+### 6.1 What it must look like
+
+A Southwestern **linocut print** that someone would frame: chunky carved marks, flat inks laid one plate at a time, slight misregistration, the paper showing through gouge cuts, huge skies that change with the hour.
+Not allowed anywhere: gradients (the one exception: the 8% paper vignette), blur, soft drop shadows, cream rounded cards, outline icons, emoji, beige as a base, peg people. Light is shown as a lighter plate and as gouge halos, shadow as a darker plate shifted along the ground.
+Look at it: it must pass the **squint test** (the shapes read as 4 to 7 flat tones), the **cut test** (every dark area has a carved mark in it somewhere, at least one gouge per 80x80 px of any large ink area) and the **framing test** (a screenshot of any screen would hang on a wall).
+
+### 6.2 Palette (exact hexes)
+
+| Name | Hex | Use |
+|---|---|---|
+| Night ink | `#14173F` | keylines, outlines, shadows, panel, button shadow |
+| Deep night | `#0B0D2B` | night sky, silhouettes at night |
+| Indigo | `#2B3178` | far hills, shadow plate, ink well |
+| Bluebonnet | `#4757D6` | bluebonnet flowers only |
+| Turquoise | `#19A9A3` | water, hats, daylight through gaps, primary accents |
+| Teal | `#0E6F73` | deep turquoise shapes, noon sky top |
+| Mint | `#9ADBD2` | frost, mist, pale water, light sky |
+| Burnt orange | `#C9531C` | shirts, roofs, rock faces, buttons' faces |
+| Ember | `#EC7A2C` | warm light, hot highlights |
+| Rust | `#8D3414` | boots, shadows of orange, barn boards |
+| Ochre | `#DDA03A` | hay, hats, wood, dry grass, active outline |
+| Gold | `#F2C85B` | sun, rim light, stars |
+| Dust | `#B7822E` | dry ground, plank shadows |
+| Sage | `#74A25C` | overprint of ochre over turquoise: leaves and grass in spring, only ever as an overprint |
+| Paper | `#F7F1E3` | the white of the print: carved lines, cloud, highlight, text on dark |
+| Skin | `#F2D0B1` (`SKIN` from `cast.js`) | faces and hands |
+| Hair | from `CAST[id].hair` (Audrey `#E2BD5F`) | |
+| Linoleum | dark `#2A5E5A`, cut `#CFE5DD` | the Print Shop block |
+
+Text on dark is Paper; text on light plates is Night ink. Minimum contrast of any text on its plate is 7:1.
+
+**Sky bands by hour** (seven flat bands from the top, boundaries at 0, .14, .30, .46, .62, .78, .90, 1 of the sky height):
+
+| Hour | Bands (top to horizon) | Sun or moon | Far / mid / near land | Grass light |
+|---|---|---|---|---|
+| dawn | `#1B2260 #2B3178 #2B7C9A #7FCBBB #F2D58A #F2A04A #E4682C` | sun half risen, `#F2C85B`, rays `#F7F1E3` | `#5B6FB0 / #3B4A8C / #1B2260` | `#4FA39A` |
+| morning | `#2A5BA6 #3C87C0 #6CB8D0 #A8DDD6 #E6F0D2 #F6E3A6 #F2C85B` | sun high left | `#7FA6C8 / #4F86A8 / #2B5E6E` | `#8CCDB0` |
+| noon | `#0E6F73 #19A9A3 #3FBFB5 #7FD3C6 #BDE8D8 #F2EBC0 #F6DE8C` | white-hot sun `#FFF4C8` ringed gold | `#D9A038 / #C9822E / #A5521F` | `#DDA03A` |
+| golden | `#232A70 #4B3F8A #8A4E7A #D2693A #EC7A2C #F2A93B #F6D064` | low sun, `#F2C85B` | `#8A4E7A / #C9531C / #7A2C14` | `#F2A93B` |
+| dusk | `#0E1030 #1B1F5C #3A2D7A #8A3E6E #C9531C #EC7A2C #F2C85B` | sun just set, a glow arc | `#3A2D7A / #231E5C / #0E1030` | `#8D3414` |
+| night | `#07091F #0B0D2B #101544 #161C5A #1B2260 #232A70 #2B3178` | stars `#F7F1E3`/`#F2C85B`, thin moon `#F7F1E3` when shown | `#161C5A / #0E1340 / #07091F` | `#232A70` |
+
+Seasons change the grass and trees only (5.1). The work panel is Night ink `#14173F` at 94% with a chapter stripe on its top edge: ch1 turquoise, ch2 ochre, ch3 ember, ch4 mint, ch5 bluebonnet.
+
+### 6.3 Fonts (exact packages and files)
+
+Two families, both OFL, Latin subset only, from `npm pack` in a temporary folder (never added as dependencies):
+- **Rye** (display: title, chapter names, big numerals): `@fontsource/rye@5.3.1`, file `files/rye-latin-400-normal.woff2` (41 kB) -> `public/fonts/rye-latin-400-normal.woff2`; licence text `package/LICENSE` -> `public/fonts/OFL-Rye.txt`.
+- **Andika** (everything read: lines, labels, numbers): `@fontsource/andika@5.3.1`, files `files/andika-latin-400-normal.woff2` (19 kB) and `files/andika-latin-700-normal.woff2` (19 kB) -> `public/fonts/`; licence -> `public/fonts/OFL-Andika.txt`.
+
+Delete `public/fonts/fredoka-700.woff2` and `public/fonts/OFL.txt` (the Fredoka licence), and every `Fredoka` reference. `src/style.css` declares three `@font-face` rules (`font-display: swap`, `font-weight` 400 and 700 for Andika, 400 for Rye). Stacks: `--display: Rye, "Rockwell", Georgia, serif; --text: Andika, "Avenir Next", system-ui, sans-serif;`.
+`public/sw.js` `REQUIRED` lists exactly `'/fonts/rye-latin-400-normal.woff2', '/fonts/andika-latin-400-normal.woff2', '/fonts/andika-latin-700-normal.woff2'` in place of the Fredoka line; the gate fails if any REQUIRED path is not in `dist`.
+`mount` waits for `Promise.race([document.fonts.load('26px Andika'), document.fonts.load('40px Rye'), 1500 ms])` before its first layout and lays out again on `document.fonts.onloadingdone`, so a late font cannot change the settled layout.
+
+### 6.4 Rendering technique (concrete recipes)
+
+Everything is code-drawn with Canvas 2D and CSS; no images, no external requests. One module, `art/ink.js`, is the print engine; every scene, sprite and icon uses it.
+
+**Plates.** A print is built from plates. Each plate is a layer drawn in one flat ink on its own transparent canvas, then composited onto the print canvas:
+1. The shapes of the plate are filled solid (edges go through `wobble`).
+2. **Carving**: gouge marks are drawn with `globalCompositeOperation = 'destination-out'`, so they erase the plate and whatever is underneath (an earlier plate or the paper) shows through. This is how a real linocut works.
+3. **Ink break-up**: a `speckle` pass punches `area x 0.00045` tiny holes (radius 0.5 to 1.8 px, 8-vertex polygons) with `destination-out`, and a 256x256 tile of alpha noise (0.90 to 1.0) is multiplied in with `destination-in`, so no big area is perfectly flat.
+4. The plate canvas is drawn onto the print at its **registration offset** `REG[i]` (CSS px at 1024 width, scaled with the stage): `[[0,0],[-1.6,0.9],[1.2,-1.1],[-0.8,-1.4],[1.5,1.2],[0.6,1.6]]`. Dark plates use `source-over`; translucent light plates (mist, light shadow, overprints) use `multiply`, which gives the overprint colours (ochre over turquoise reads sage).
+5. Last: a paper grain (a 512x512 tile of fibre noise, `#F7F1E3` flecks at 6% alpha) with `soft-light`, then the 8% paper vignette. The paper itself `#F7F1E3` is the canvas background before plate 1.
+
+**Functions of `art/ink.js` (all take a seed, nothing uses `Math.random`).** `rng(seed)` (mulberry32); `noise(seed)` returning `f(x,y)` 2D value noise with smoothstep; `wobble(points, {amp, step, seed})` returning a `Path2D` whose vertices are displaced perpendicular to the edge by noise, with `amp` 1.4 px for fine shapes and 3.2 px for large ones and `step` 14 px; `blob(ctx,cx,cy,rx,ry,{seed,n:14,amp:.06})` an irregular ellipse; `gouge(ctx,x,y,len,angle,w,{seed,bend:.08})` a **tapered wedge**: a rounded tip (radius .5w) growing to width `w` at 35% of the length and tapering to .25w, bent by `bend x len`; `hatch(ctx,poly,{angle,gap,w,seed})` rows of gouges clipped to a polygon; `ring(ctx,x,y,r,w,seed)` a carved circle line; `speckle`, `paperGrain`, `plate`, and `sprite(key, w, h, drawFn)` which renders a small print once into a canvas cached by key and DPR.
+`Print(w,h,{dpr,seed})` returns `{ plate(color, mode, drawFn), carve(drawFn), finish() -> canvas }`.
+
+**Where each thing is built.** Scene backgrounds are built once per `(scene, hour, season, size class)` into one canvas (dpr capped at 2, at most 2048 px wide), in at most 3 slices across frames (`requestIdleCallback`, 12 ms budget) while the plate wipe plays. Characters, animals, pieces and icons are **sprites** (small canvases from `sprite`) and move with `transform: translate3d`. Only transform and opacity animate. No SVG filter, no `backdrop-filter`.
+**Static scene layers (back to front)**: `sky` (bands, sun, rays, clouds), `far` (mesas), `mid` (hills, trees, structures), `fg` (foreground ground and plants), then characters and the work panel, then `over` (grass tufts and plants that overlap the panel's top edge, so the panel sits inside the picture). `sky`, `mid`, `fg` and `over` are separate canvases so that they can drift or sway (6.7).
+
+**Recipes.**
+- *Sky.* Seven bands from the hour table, each band's lower edge is a `wobble` line (amp 4 px). Cut the **rays** from the band plates: 36 wedges around the sun, alternating lengths 0.22H and 0.36H, each 0.022 rad wide, cut with `destination-out` so the paper-coloured gold shows; a **ring** at 1.35 x the sun radius, 6 px wide. Sun disc: a gold plate with a ring cut at 0.72 radius. Night: stars are 8-pointed carved stars (a plate of tiny four-point crosses, plus bigger Gold ones), 90 for a full sky, and the Milky Way is a 0.10H wide ochre speckle band at 25% (dots only, no gradient).
+- *Clouds.* A Paper plate of overlapping `blob`s (flat top, domed underside), a Mint or Indigo underside plate shifted (6, 8) px, and 5 curved concentric gouges along the top lobes (a bubbling edge). Cloud count and weight by weather (6.5).
+- *Mesas and hills.* Silhouette plate; strata cut as horizontal gouges every 12 px at 60 to 90% of the width; a lighter plate along the sun-side edge (rim, 3 px).
+- *Mesquite.* Black-ink trunk with forks (tapering polygons), canopy of 9 blobs (feathery: a ring of 24 short gouges around each blob's edge and three directions of hatch inside), ochre pods hanging as a few small marks.
+- *Live oak.* A wide dark canopy of 5 large blobs, 40 hatch gouges, trunk with a twist; Spanish-moss-like hanging gouges are not used.
+- *Prickly pear.* 5 to 9 oval pads (blob 40x30 to 60x44) in Teal with Sage overprint, 8 to 14 carved dots per pad (spines) and 2 to 3 orange-red fruits on the top pads.
+- *Fence.* Posts are tapered rectangles with three thin grain gouges; rails are rectangles with five long thin gouges; both in Ochre over a Rust shadow plate shifted (3,4). Rails in a puzzle are sprites with notches (see 4.x): each foot is one notch, cut as a V gouge 6 px deep on the top edge, with the numeral in Andika 700 28 px.
+- *Grass.* Foreground tufts: a fan of 5 gouges (length 34 to 60 px, angles -34 to 34 degrees), 140 tufts across the foreground band; mid-ground: 220 two-gouge ticks; far: dotted rows.
+- *Water.* Turquoise plate with horizontal wavy gouges, 12 to 30 px long, in rows 14 px apart; reflection of the sun is a column of short paper gouges.
+- *Bluebonnet.* A spike of 7 small Bluebonnet blobs, a Paper dot at each tip, two Sage leaves; fields are drawn as many spikes (400 across a foreground band).
+- *Light.* One light direction per scene (from the sun side). Shadows are an Indigo `multiply` plate: each object's silhouette sheared along the ground by `(dx, dy)`, with length 2.2 x height at dawn, golden and dusk, 0.5 x at noon, 1.0 x otherwise. Rim light: a 1.6 px Gold gouge-line along the sun-side edge of figures and trunks. A halo around the sun is the ring and rays above.
+- *Atmosphere.* Mist (dawn): four horizontal Mint `multiply` bands at 30% with ragged tops, plus 20 long thin Paper gouges on each. Heat (noon): three wavy Ochre gouge lines over the mesas that drift sideways 6 px/s. Dust: 12 Dust flecks drifting. Frost (winter): Paper six-point flecks on rails and grass, rails get a Paper top line. Norther: a wall of cloud, a Night ink plate with a ragged top edge across the northwest, a Gold gust line along its base, carved horizontal wind streaks moving left to right.
+- *Text on art.* Always on a plate: Night ink at 94% with a 3 px Paper inner keyline and a 6 px hard Night shadow; text is Paper.
+
+### 6.5 Scenes: composition for every screen
+
+All fractions are of the stage (width x height). "Landscape" is 1024x768 and "portrait" 768x1024; the same fractions hold at the other sizes of each orientation. `panelTop` is the top edge of the work panel (3.1); on **puzzle screens** the scene is composed for it: horizon at `panelTop - 0.08H`, characters standing behind the panel's top edge, plants of the `over` layer hanging over it. On story, title and rest screens there is no panel and the sky is large.
+
+**Title (`title`, dawn, mist).** *Landscape:* sky 54% high; sun half risen at (0.66, 0.54), radius 0.10H, 36 rays; far mesa from x 0.28 to 1 at y .50-.56; mist band at y .54-.60; a single big mesquite at the left (0.16, 0.74) 0.50H tall; two gate posts at (0.30, 0.80) and (0.70, 0.80), 0.34H tall, joined by a crossbar at y 0.50 from which hangs **the sign** (a board 640x230 px at 1024 wide, centre (0.50, 0.30), carved border, two rope loops from the crossbar) lettered "TEXAS" / "GRIT" in Rye 112 px, Paper letters cut into a Rust board with an Ochre inner outline and a carved lone star between the lines; foreground: bluebonnet field y .78-1.0; Audrey at (0.78, 0.96), 0.32H tall (idle, hat brim in rim light), Pickle the mule at (0.60, 0.92) 0.30H, Biscuit at (0.44, 0.97) 0.10H, Pearl at the far left foreground (0.06,0.98). Menu: a row of carved buttons at the bottom y .88-.97 over the foreground (6.7). *Portrait:* sky 52%; sun at (0.50, 0.47) radius 0.08H; sign centre (0.50, 0.22), board 560x230; posts at x 0.22 and 0.78; mesquite at (0.14,0.66); Audrey (0.70, 0.92) 0.28H; Pickle (0.40, 0.88); Biscuit (0.20,0.95); buttons stacked in two rows at the bottom.
+With a save, **Continue** (primary, 260x96, Rye 26 px "Continue", under it a 17 px Andika line with the chapter name) is flanked by **New game**; without a save the primary is **Begin**. Both orientations also carry **Free play**, **Ranch**, a 64 px **Grown-ups** at the top right and a 64 px **Voice** toggle beside it (icon: a speech wave, word "Voice"), and **Sound** (icon: a bell, word "Sound").
+
+**`spring-pen` (ch 1, dawn, mist, weather: mist).** Sky 40% on puzzle screens, 50% in story beats; sun at (0.72, horizon) half risen; mist bands over the pen; the live oak at the left (0.10, horizon+0.10) 0.36H; the pen and its three fence segments in the mid-ground; far mesa low; foreground: prickly pear cluster at the lower left, bluebonnet field with orange paintbrush, tufts in `over`. Audrey stands behind the panel at (0.14, panelTop) 0.26H; Pearl stands at (0.84, panelTop) looking through the gap; Biscuit lower left.
+**`summer-yard` (ch 2, noon, heat).** Sky Teal to pale, white-hot sun at (0.30, 0.10) high, almost no shadow; far ochre mesas with heat lines; a dry ochre hay meadow; the hay shed frame at the right (0.82, horizon) and a mesquite at the left; foreground dry grass tufts, a horned lizard on a rock (0.90, 0.95, Notice target), the hens by the trough (0.12, 0.95); cicadas (a Notice target) on the mesquite trunk. Audrey at (0.12, panelTop); the wagon (a side view, Dust and Rust, wheels with 8 spokes) at the right behind the panel. Heat shimmer lines drift.
+**`fall-grove` (ch 3, golden hour, clear).** Low sun left at (0.18, horizon-0.02); long Indigo shadows to the right; an orange sky; a pecan grove (five trees, orange canopies, pecan nuts as Ochre dots on the ground), the creek in the mid-ground (Turquoise with sun glints), the boulder at the right on the creek bank (0.80,horizon+0.06) 0.14H, monarch butterflies (six, Ember and Night wings) drifting left to right at 12 px/s; foreground leaf litter (Ochre and Orange gouge marks). Mommy's porch with the chime at the far right on `rest` and `mid` beats.
+**`winter-barn` (ch 4, morning, frost).** Cold clear morning: Mint-and-blue bands, a small pale sun at the left; Orion fading in the upper-right sky (three belt stars as three Paper stars in a row, Betelgeuse Ember, Rigel Mint); the barn walls (Rust boards with Night ink gaps, vertical grain gouges) at the right of the mid-ground, the loft door open; frost on everything (Paper flecks, the trough with a Paper ice sheet, a Notice target); a longhorn standing with a shaggy coat at the left (Notice target). Panel stripe Mint.
+**`norther-pasture` (ch 5, dusk, norther).** Dusk bands; the sun just set; a Night ink wall of cloud across the whole northwest horizon (left of centre), ragged top, a Gold gust line; the pasture grass lying over to the right as carved streaks; the cenizo bush in the left foreground in bloom (Bluebonnet-violet blobs, Notice target), a windsock/vane pole at the right. Tension in the picture comes from the cloud wall and the streaks, never from darkness alone.
+**`night-sky` (ch 5, night).** The sky is 80% of the stage; ground silhouettes (Deep night) with the gate posts, the mesquite, the barn roof ridge; the sky has 90 stars, the Milky Way as an ochre dot band, the Dipper and Polaris as in 4.2 (the stars are drawn at the real positions of section 4.2), Orion rising at the lower right in `night-sky`'s second sky (not part of the job; a quiet detail). Cold lantern light: a Gold half-circle glow at the lower left where Audrey stands (0.14, 0.94), 0.26H tall, holding a lantern.
+**`calm-dusk` (ch 5, the next dusk).** After the norther the sky is clear: Dusk bands, a thin Paper moon at (0.74, 0.20), the pen with the broken windbreak line gone; the radio on a fence post (a small Rust box with a tuning dial).
+**`spring-return` (epilogue, dawn, spring).** The first morning's pen composition, now with the fence, the barn in the mid-ground, the field of **bluebonnets** at the seed positions, the neighbours standing in the field (Bella, Hugh, Tristan, Olivia, Mia, Luke in a row at y 0.90, 0.30H tall, each in their own hair colour and clothes), Mommy and Daddy at the porch, Audrey front and centre (0.50,0.96) 0.34H; the gate sign with her brand.
+**Rest scene (`rest`).** The ranch (5.1) at the chapter's hour and season; Audrey sits on the porch step at (0.92, 0.88) with Biscuit asleep against her (glad pose), the three picture choices as 84x96 carved buttons along the bottom: **Stay and look**, **Next chapter**, **Free play**, evenly spaced and equal in size and weight.
+**Ranch (`ranch`).** 5.1 with its controls: sun arc across the top (y 0.07), season badges at the left edge, **Round** and **Notes** at the right, Home top left.
+**Job board (`jobs`).** A full-bleed picture of the chapter's place with a **notice board** (a big plank sign, Rust with Ochre keyline, 62% of the width) at the centre carrying the job tiles in a row (landscape: up to four 150x180 tiles; portrait: two rows of two): each tile is a carved wood block with the job's **mark** at the top (the 18 marks, 6.7), its title in Andika 700 20 px (two lines allowed) and, if solved, the mark pressed in Orange ink with a carved check. The suggested next job has an Ochre ring that pulses slowly (2.4 s). The chapter title in Rye 56 px is cut into the top of the board.
+**Notes (`notes`).** An open notebook, two Paper-and-Ochre pages with a Night ink binding; a pressed bluebonnet and a feather in the margin; text in Night ink; the table under it is the Rust plank.
+**Grown-ups (`grownups`).** A Paper card (this one is allowed to be mostly paper: it is a printed leaflet) held by Audrey's hands at the bottom of the stage, a carved Night ink border, text 24 px Andika, a 64 px Close button; opened by pressing the 64 px Grown-ups button on the title for 600 ms (long-press) or by tap on a small corner button (both).
+**Print shop (`print-shop`).** An interior in warm Ember-and-Teal: a window with a golden-hour sky on the left, a shelf of ink tins (Orange, Turquoise, Ochre, Indigo, Black) on the wall, a press at the right, a drying cord across the top with the saved prints hanging from Rust pegs; the carving bench in the foreground (Rust planks with grain gouges).
+**Choice cards** are on `chime-porch` and `pulley-gate`: the place of the choice (the porch with the chime in pieces; the barn gate with Tristan, a calendar page marked Saturday) filling the stage with the two picture buttons set into the lower third.
+
+### 6.6 Characters and animals
+
+Drawn as **puppets**: each is 8 to 12 sprites (parts) assembled in a group with pivots, posed by CSS transforms (rotation about the pivot, translate), so one set of art makes every state. Parts are printed with the same engine (Night ink keyline 2.6 px, two flat inks plus Skin or hair, a Rust or Indigo shadow plate offset (3,3), a few gouges for folds). Height is the figure's full height H; proportions below are fractions of H.
+
+**Audrey** (a girl of five, about 0.26 of the stage height on puzzle screens, 0.32 on the title, 0.45 to 0.55 in talk scenes):
+- Head: a round face 0.30H wide x 0.30H high (a big child's head), Skin plate with an Ember cheek patch each (0.05H circles at 35% alpha, a flat tone, not make-up), a short neck 0.03H, ears hidden by hair. **Face:** two round eyes (Night ink ovals 0.035H x 0.042H with a Paper highlight dot), short brow strokes, a small nose as a single curved gouge, a mouth as a smile arc 0.08H wide. No lashes, no lipstick. Eyes blink every 4.5 s (the eye part swaps to a flat line for 120 ms).
+- Hair: golden blonde `#E2BD5F` with Dust shadow plate; a **ponytail** from the crown out the back, 0.34H long, a Turquoise tie, swinging (pivot at the tie, rotation 4 degrees at 2.6 s with a 0.6 s lag).
+- Hat: wide-brim Ochre hat (brim 0.58H wide, crown 0.12H tall) with an Indigo band and one Paper stitch line; it can tilt (+/-6 degrees), push back, or come off in sorry.
+- Clothes (practical, covering): a long-sleeved Burnt orange shirt with Paper snap-button dots and Rust cuffs, a Turquoise neckerchief, an Indigo denim jacket? **No:** an Ochre canvas vest over the shirt, Indigo jeans with Dust stitching, Rust boots 0.09H tall, work gloves (Dust) when carrying or hauling.
+- Parts and pivots: hat, hair back (ponytail), head (with face swap), neck-body (torso with vest and neckerchief), upper arm L/R (pivot shoulder), forearm+hand L/R (pivot elbow), legs (two, pivot hip), boots.
+- States: **idle** (breathing: torso scale-y 1.0 to 1.012 over 3.2 s; ponytail sway; blink), **glad** (hat tilt 4 degrees, arms raised to 25 degrees, wide smile), **think** (head tilt 6 degrees, right hand to chin, eyes looking up-left, hat pushed back 8 degrees), **work** (leaning 8 degrees forward, both hands out, a small effort frown), **pull** (leaning back 12 degrees, hands gripping, feet planted), **carry** (a bale in both arms, head peeking over), **sorry** (head down 14 degrees, hat held at the chest, brows slanted up), **wave** (right arm 150 degrees, forearm waving 20 degrees at 1.4 s).
+She is the same girl in every scene: golden ponytail, wide Ochre hat, orange shirt, Ochre vest, Indigo jeans.
+
+**People** (each: idle, glad, talk (mouth open/closed alternation while the line plays), and for Daddy and Tristan an extra work pose). All wear long sleeves or covering clothes, long trousers or knee-length skirts with leggings, boots; faces are natural children's faces (round eyes, no lashes, no make-up look).
+
+| Person | Height vs Audrey | Hair (from `cast.js`) | Clothes | Extra |
+|---|---|---|---|---|
+| Daddy | 1.9x | `blond #D2AE58`, short | Turquoise chambray shirt, Rust vest, Indigo jeans | straw hat in Ochre, stubble as a gouged tone |
+| Mommy | 1.8x | `lightBrown #A57C55`, long, a low braid | Orange work shirt, Indigo apron-skirt over leggings, Rust boots | Paper bandana in her hair |
+| Bella | 1.15x | `chestnut #6E4128`, long, a ribbon | Turquoise jacket, Ochre skirt over Indigo leggings | a feed-sack apron |
+| Hugh | 1.2x | `auburn #9C5230`, short | Rust plaid shirt (cross-hatch gouges), Indigo overalls | cap |
+| Tristan | 1.25x | `sandy #C29A62`, short | Teal shirt, Dust leather vest, Indigo jeans | leather gloves, carries the pulley block |
+| Olivia | 1.15x | `paleBlonde #EDCF85`, a bun | Mint scarf, Orange jacket, Indigo leggings and a knee-length Rust skirt | |
+| Mia | 1.2x | `black #211B19`, long | Ochre jacket, Teal leggings, Rust boots | |
+| Luke | 1.2x | `darkBrown #4A3224`, swept | Indigo hoodie-vest, Orange scarf | |
+
+**Animals** (each idle, glad, worried (ears back, hunched), and a gait loop where they walk). Carved, with Night ink keylines and fur as short tick gouges following the form.
+
+| Animal | Design | Special |
+|---|---|---|
+| **Biscuit** (red heeler pup, 0.10H) | Ember body with Dust speckles, one Paper blaze, big triangular ears (one up, one flopped), a tail that wags at 4 Hz | Help: stands, points his nose. The quiet wiggle. Sleeps in rest scenes (a curled disc, breathing). |
+| **Pickle** (mule, 0.30H) | Dust-grey-brown body (use Dust with Indigo shadow), long ears (Rust inside), a pale Paper muzzle, a short upright mane, a Rust halter | swishes her tail, flicks an ear every 5 s |
+| **Pearl** (goat, 0.16H) | Paper body with an Ochre patch on one flank, small curved horns, a beard, rectangular pupils drawn as flat bars (still a friendly look), a Turquoise collar with a bell | nibbles; head tilts when rails land |
+| **Hens** (0.07H, three) | Orange, Rust and speckled (Paper dots) hens, Ochre beaks, red combs in Ember | peck; flutter when in the wind |
+| **Button** (longhorn calf, 0.18H) | Rust and Paper patched calf, short curved horns with Ochre tips, long ears, big dark eyes | huddles (worried) at the creek; glad after |
+
+### 6.7 Buttons, frames, plates, icons, marks
+
+- **Button.** A carved block: an 8-sided shape from `clip-path: polygon(6% 0, 94% 0, 100% 10%, 100% 90%, 94% 100%, 6% 100%, 0 90%, 0 10%)`, face Ochre (primary) or Turquoise (secondary), a 4 px Night ink keyline, a **hard print shadow** `5px 6px 0 #14173F`, a 3 px Paper inner keyline cut 5 px inside, and a **gouge** pattern on the face (three short wedges at the bottom left, different on each button class). 84 px (primary) or 64 px (small) square; labels sit **under** the icon inside the button (icon 40 px, label Andika 700 17 px, Night ink), so the label never crosses the frame: the button's height is `iconSize + labelLines x 20 + 24`.
+  Pressed: shadow collapses to `1px 1px 0` and the block moves 4 px (60 ms). Focus: a 4 px Ochre outline offset 3 px. Disabled never occurs (a control that cannot be used is not drawn).
+  The primary Next/Continue button is Ochre and is 1.2x wider than the others, but equal choices (Resting Scene, New game question, choice cards) are the same size and the same colour.
+- **Frames.** The stage has a **registration frame**: a 3 px Night ink keyline 10 px from the stage edge with printer's **registration marks** (a crosshair in a circle, 18 px) at the four corners and crop ticks at the midpoints of the edges; Home and the control cluster sit inside it. The work panel has a 6 px Ochre carved border (a repeating notch pattern, 14 px period) and four rivet dots.
+- **Plates (text).** Night ink at 94%, a 3 px Paper inner keyline 6 px in, a hard 6 px shadow; the left end carries a 12 px Ochre tab with the speaker's colour (Audrey Turquoise, Daddy Ochre, Mommy Ember, Bella Mint, Tristan Rust, Hugh Bluebonnet, Olivia Mint, Mia Turquoise, Luke Ember, Narrator Paper) and the speaker's name in 15 px Andika 700 when the speaker is a person.
+- **Icons (40 px, linocut):** every icon is drawn as 2 flat inks with 2.5 px carved gaps (no outlines), by `art/icons.js` from a list of paths on a 40x40 grid. Icon list: home, help (paw), take-back (curved arrow), again (circle arrows), hear (speaker with 3 carved waves), next, back, turn-left, turn-right, pull (hand and rope), give (slip), try, jobs (board), notes (book), round (bucket), voice (speech wave), sound (bell), free-play (gouge), ranch (hat), grown-ups (two figures), rest (moon), done (check), plus the **supplies**: water bucket, hay, brush, shade cloth, blanket, milk bottle, corn scoop, straw.
+- **Job marks (18):** each job has a 56 px stamp, pressed in Burnt orange when solved: first-rail (a rail with one notch), two-rails (two rails), two-gaps (two posts), ten-and-ones (a stack with a ten tag), tie-a-ten (twine knot), true-count (a slip with a check), seesaw (a plank on a triangle), boulder (a round rock and a plank), barrow (a wheelbarrow), chime (a bell with rods), up-and-over (a wheel on a hook), windlass (a crank), half-the-weight (two ropes), the-long-rope (a coil), windbreak (a bale with wind lines), polaris (a pointed star), find-button (a horn and a hoofprint), two-winds (two arrows over a bale).
+
+### 6.8 Motion list, transitions, reduced motion
+
+| Motion | Duration and curve |
+|---|---|
+| Piece lift | 120 ms ease-out, scale 1.07, shadow grows 0 to 6 px |
+| Snap | 180 ms `cubic-bezier(.3,1.4,.5,1)` (6% overshoot) |
+| Return | 260 ms ease-in-out |
+| Tap-tap travel | 260 ms along a quadratic arc, apex 40 px |
+| Seesaw, plank, rods | critically-damped spring, stiffness 90, damping 12; shows the settle |
+| Rope pull | follows the finger 1:1; coils and wheels turn in proportion (`rope length / circumference`) |
+| Done mark press | 60 ms squash, 140 ms recover; panel border lights 600 ms |
+| New ranch thing | 700 ms: opacity 0 to 1 stepped in 5 frames (printed, not faded), 6 px settle |
+| **Scene change (plate wipe)** | a broad brayer (a 180 px wide Night ink roller) sweeps left to right in 700 ms with the next scene printed behind it; story beats inside a chapter change by a 300 ms crossfade |
+| **Hour change** | the six sky bands change in 3 steps of 400 ms each (like three successive prints), not a smooth blend |
+| Idle loops | Audrey breathing 3.2 s, ponytail 2.6 s, blink 4.5 s, clouds 4 and 9 px/s, grass sway +/-3 px at 3.2 s phase-shifted, stars twinkle (6 at a time, 2 s), butterflies 12 px/s, mist drifts 3 px/s |
+| Choice and Notice rings | 2.4 s pulse, scale 1.0 to 1.06, opacity .6 to 1 |
+| Biscuit wag | 4 Hz for 1.6 s |
+| Talk lines | the plate's text appears whole at once (no typewriter), the speaker's mouth alternates every 140 ms while the line plays |
+
+`prefers-reduced-motion: reduce`: no plate wipe (a 150 ms crossfade), no drifts or sways or twinkles, no stepped hour change (an instant change), pieces still move but without overshoot or arcs, ropes and planks move to their end positions in 200 ms; Biscuit's wag is replaced by his standing up. The game stays fully playable.
+All loops pause when `document.hidden` (`visibilitychange` sets `data-paused` on the stage: CSS `animation-play-state: paused`, and the JS rAF loops stop). Target 60 fps on an iPad: at most 40 DOM nodes animate at once, all transform-only.
+
+### 6.9 App icon, favicon and tile
+
+`public/favicon.svg`, the icon source in `scripts/make-icons.mjs`, the generated PNGs (`icon-192`, `icon-512`, `icon-maskable-512`, `apple-touch-icon`), `meta.js` and the hub tile all show the same picture: a **round-cornered square of Night ink** with a big **burnt-orange sun** (circle at 50% 56%, radius 30%) cut with 12 Paper rays and a ring, a **Turquoise** hill band across the bottom third, a **black mesquite** silhouette at the left (trunk and a feathery canopy of 5 blobs) and a Gold **lone star** at the top right, all in the linocut style (wobbly edges, three gouges in the hill, a 2 px misregistration on the sun). The maskable icon keeps the art inside the central 80%. **No** Fredoka-style round dolls, no beige. The script must draw this (replace the old WALNUT/BIRCH constants).
+`meta.js`: `{ id: 'texas-grit', name: 'Grit', tone: 'ink', icon: <160x150 SVG of the same picture, wide, with Audrey's hat and ponytail in front of the sun> }`.
+`manifest.webmanifest`: `name` "Texas Grit", `short_name` "Grit", `description` "A ranch year of measuring, lifting and finding the way, for one bright five-year-old.", `background_color` `#14173F`, `theme_color` `#14173F`. `index.html`: `<meta name="theme-color" content="#14173F">`, `html, body { background: #14173F; }`, description as above, title "Texas Grit". `README.md` rewritten: what the game is, the 5 chapters, the Print Shop, how to run, test and build, the voice credit.
 
 ---

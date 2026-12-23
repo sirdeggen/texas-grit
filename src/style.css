@@ -225,3 +225,4 @@ button:focus-visible { outline: 4px solid var(--ochre); outline-offset: 3px; }
 .liftgauge .lgmark { position: absolute; top: -9px; bottom: -9px; width: 5px; margin-left: -2px; background: var(--orange); border: 2px solid var(--night); }
 .liftgauge .lgml { position: absolute; top: 26px; transform: translateX(-50%); font: 700 15px/1 var(--text); color: var(--gold); display: none; }
 .liftgauge .lgnum { font: 700 16px/1 var(--text); margin-top: 6px; color: var(--gold); text-align: right; }
+.bd.solved [data-ref^="rail:"] { opacity: 0; transform: translateY(60px); transition: opacity 500ms, transform 600ms; pointer-events: none; }

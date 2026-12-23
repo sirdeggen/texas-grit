@@ -76,7 +76,7 @@ async function landscape(spec) {
   groundCuts(P, dw, hz + 18, dh, { seed: 5 + name.length, alpha: mode === 'puzzle' ? 0.16 : 0.28 });
   if (mode === 'puzzle' && spec.L) { const L = spec.L; const to = (r) => ({ x: (r.x - v.ox) / v.s, y: (r.y - v.oy) / v.s, w: r.w / v.s, h: r.h / v.s });
     const au = L.aud ? { x: (L.aud.x - v.ox) / v.s, feet: (L.aud.feet - v.oy) / v.s, h: L.aud.h / v.s, w: L.aud.w / v.s } : null;
-    drawYard(P, { rect: to(L.ground), aud: au, pet: to(L.pbis), hour, season, gt, dw, dh }); }
+    const br = spec.board ? to({ x: spec.board.x - 14, y: spec.board.y - 14, w: spec.board.w + 28, h: spec.board.h + 28 }) : to(L.ground); drawYard(P, { rect: br, aud: au, pet: to(L.pbis), hour, season, gt, dw, dh }); }
   await yieldFrame(sch);
   await SCENE_MID[name]?.(P, { dw, dh, hz, gt, land, mode, hour, season, hr, spec });
   const Over = newScenePrint(W, H, 33, dpr, false);
@@ -98,7 +98,7 @@ const SCENE_MID = {
     const { hz, dw, dh, mode, hour } = g; const pz = mode === 'puzzle';
     P.plate((c, T) => { K.shed(c, T, X(g, 0.82), hz + (pz ? 16 : dh * 0.16), dw * (g.land ? 0.22 : 0.3), { seed: 5 }); }, { speckle: true });
     mesquite(P, X(g, 0.08), hz + (pz ? 20 : dh * 0.14), dh * 0.34, { season: 'summer', seed: 6, hour });
-    if (!pz) P.plate((c, T) => { K.haystack(c, T, X(g, 0.1), Y(g, 0.52) + 40, 90, { seed: 3 }); K.lizard(c, X(g, 0.84), Y(g, 0.8), 1.6); K.boulder(c, T, X(g, 0.9), Y(g, 0.78), 70, { seed: 4 }); K.trough(c, T, X(g, 0.5), Y(g, 0.84), 110, { seed: 2 }); }, { speckle: false });
+    if (!pz) P.plate((c, T) => { K.haystack(c, T, X(g, 0.1), Y(g, 0.52) + 40, 90, { seed: 3 }); K.lizard(c, X(g, 0.84), Y(g, 0.8), 1.6); K.boulder(c, T, X(g, 0.9), Y(g, 0.78), 70, { seed: 4 }); K.trough(c, T, X(g, 0.56), Y(g, 0.86), 100, { seed: 2 }); }, { speckle: false });
   },
   async 'fall-grove'(P, g) {
     const { hz, dw, dh, mode, hour } = g; const pz = mode === 'puzzle'; const n = g.land ? 5 : 3;

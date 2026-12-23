@@ -182,7 +182,7 @@ export function formShade(P, shapes, { alpha = 0.5, dx = P.w * 0.045, dy = P.h *
 /** Shared recipe for a figure sprite: Night key plate (outline), colour plate, carved Night detail, Paper light, an Indigo half-shade. */
 export function layered(P, shapes, { lw = 2, detail = null, light = null, shadeFrom = null } = {}) {
   // the second plate: a pale edge, shifted a little down and right, so a thin gap of paper shows beside the dark keyline
-  P.plate((c) => { c.fillStyle = C.paper; c.strokeStyle = C.paper; c.lineWidth = lw * 2 + 0.8; c.lineJoin = "round"; c.translate(2.6, 2.2); for (const s of shapes) if (s.key !== false) { c.stroke(s.p); c.fill(s.p); } }, { reg: 5, speckle: false, alpha: 0.9 });
+  P.plate((c) => { c.fillStyle = C.paper; c.strokeStyle = C.paper; c.lineWidth = lw * 2 + 0.4; c.lineJoin = "round"; c.translate(2.4, 2); for (const s of shapes) if (s.key !== false) { c.stroke(s.p); c.fill(s.p); } }, { reg: 5, speckle: false, alpha: 0.6 });
   P.plate((c) => { c.fillStyle = C.night; c.strokeStyle = C.night; c.lineWidth = lw * 2; c.lineJoin = 'round'; for (const s of shapes) if (s.key !== false) { c.stroke(s.p); c.fill(s.p); } }, { reg: 0, speckle: false });
   P.plate((c) => { for (const s of shapes) { c.fillStyle = s.c; c.fill(s.p); } }, { reg: 1 });
   if (shadeFrom !== null) formShade(P, shapes, { alpha: 0.5 });

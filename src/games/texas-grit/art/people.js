@@ -117,6 +117,7 @@ function drawBody(P, spec, pz, H) {
   if (pz.hatHeld && spec.hat) { const a = arms[1]; S(spec.hatC, wobble(blobPoints(a.hand[0] - H * 0.02, a.hand[1] - H * 0.005, H * 0.15, H * 0.05, { seed: 3 }), { amp: 1, seed: 8 })); S(spec.band, polyPath([[a.hand[0] - H * 0.07, a.hand[1] - H * 0.045], [a.hand[0] + H * 0.03, a.hand[1] - H * 0.045], [a.hand[0] + H * 0.025, a.hand[1] - H * 0.01], [a.hand[0] - H * 0.065, a.hand[1] - H * 0.01]], { amp: 0.6, seed: 4 }), false); }
 
   // key plate: silhouettes with an outline, registered first so colour plates sit a hair off it
+  P.plate((c) => { c.fillStyle = C.paper; c.strokeStyle = C.paper; c.lineWidth = lw * 2 + 0.4; c.lineJoin = 'round'; c.translate(2.4, 2); for (const s of shapes) if (s.key) { c.stroke(s.p); c.fill(s.p); } }, { reg: 5, speckle: false, alpha: 0.6 });
   P.plate((c) => { c.fillStyle = C.night; c.strokeStyle = C.night; c.lineWidth = lw * 2; c.lineJoin = 'round'; for (const s of shapes) if (s.key) { c.stroke(s.p); c.fill(s.p); } }, { reg: 0, speckle: false });
   P.plate((c) => { for (const s of shapes) { c.fillStyle = s.c; c.fill(s.p); } }, { reg: 1 });
   // carved detail plate (Night ink gouges and lines) and light plate (Paper)
@@ -196,6 +197,7 @@ function drawHead(P, spec, f, H, L) {
   // braid over the shoulder
   if (spec.style === 'braid') for (let i = 0; i < 5; i++) S(spec.hair, wobble(blobPoints(cx + hr * 0.95, headCy + hr * 0.85 + i * hr * 0.3, hr * 0.2, hr * 0.17, { seed: 20 + i }), { amp: 0.7, seed: 21 + i }));
 
+  P.plate((c) => { c.fillStyle = C.paper; c.strokeStyle = C.paper; c.lineWidth = lw * 2 + 0.4; c.lineJoin = 'round'; c.translate(2.4, 2); for (const s of shapes) if (s.key) { c.stroke(s.p); c.fill(s.p); } }, { reg: 5, speckle: false, alpha: 0.6 });
   P.plate((c) => { c.fillStyle = C.night; c.strokeStyle = C.night; c.lineWidth = lw * 2; c.lineJoin = 'round'; for (const s of shapes) if (s.key) { c.stroke(s.p); c.fill(s.p); } }, { reg: 0, speckle: false });
   P.plate((c) => { for (const s of shapes) { c.fillStyle = s.c; c.fill(s.p); } }, { reg: 1 });
   formShade(P, shapes, { alpha: 0.34, dx: H * 0.016, dy: H * 0.014, gap: 900 });

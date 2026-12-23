@@ -486,7 +486,7 @@ Story and instruction text is Andika 26 px (never below 24 px), body weight 600;
 
 ### 4.0 How the jobs are built
 
-**18 jobs in 14 kinds**, all data in `puzzle-data.mjs`. A job has `chapter`, `d` (difficulty 1-10), `kind`, `setup`, a stored `solution` (moves in the kind's vocabulary) and the line fields of 2.5.
+**18 jobs in 13 kinds**, all data in `puzzle-data.mjs`. A job has `chapter`, `d` (difficulty 1-10), `kind`, `setup`, a stored `solution` (moves in the kind's vocabulary) and the line fields of 2.5.
 `node docs/puzzle-check.mjs` proves each job solvable by exhaustive search, counts the solutions, replays the stored solution, and checks the decoys (a wrong hook, a wrong star, an unturned map, a slip of 60 or 62, a cord of four or six gaps). It must pass in `npm test` (section 9.5).
 
 **Rules of weight.** Balance jobs (seesaw, chime) are **exactly level** when the torques are equal. Lift jobs use the inclusive rule "she can lift up to her strength" (barrow, windlass, tackle: the load she must pull is *at most* her strength), except the Boulder, where a lever that is merely balanced does not lift, so the effort must be **more** than the load.
@@ -858,5 +858,64 @@ solution: [{"bale":[1,4]},{"bale":[2,2]},{"bale":[4,1]},{"bale":[4,4]},{"bale":[
 **Appears on the ranch:** `windbreak-ring` (section 5.1). **Words:** see 2.5.
 
 
+
+---
+
+## 5. What she builds, how it is kept and visited, and free play
+
+### 5.1 The ranch (what she builds)
+
+The ranch is **one illustrated scene** that is the sum of her jobs. It is drawn by `scenes/ranch.js` from `state.done` (and the choice and seed data), so it is always the true picture of what she has done, and it is the scene behind every Resting Scene and the epilogue.
+A thing appears the first time she sees the ranch after solving its job, with a 700 ms "print" animation (the ink plate for that thing is laid on: opacity 0 to 1 with a 6 px upward settle and a thump); later visits just show it. The design space for the ranch is 1000x750 landscape and 750x1000 portrait. Positions are the base-centre of each thing as a fraction of the stage width and height; `w` is its width as a fraction of the stage width. The horizon is at y 0.50 (landscape) and 0.46 (portrait). Audrey stands at (0.30, 0.90), 26% of the stage height tall, with Biscuit beside her.
+
+| Job | Thing | Landscape (x,y,w) | Portrait (x,y,w) | What it is |
+|---|---|---|---|---|
+| (start) | the mesquite tree, the gate posts, Pearl outside the pen, Pickle, the hens, Button | tree (0.58,0.66,0.12); gate posts (0.20,0.82); animals as in the scene | tree (0.70,0.60,0.18); posts (0.26,0.80) | the bare ranch |
+| first-rail | `fence-gate` | (0.20,0.82,0.24) | (0.30,0.80,0.40) | fence along the front of the pen, with the first mended rail |
+| two-rails | `fence-oak` | (0.20,0.62,0.24) | (0.30,0.64,0.40) | back fence by the live oak |
+| two-gaps | `fence-creek` | (0.36,0.72,0.14) | (0.52,0.72,0.22) | side fence by the creek; Pearl is now inside the pen |
+| ten-and-ones | `hay-shed` | (0.64,0.70,0.20) | (0.68,0.74,0.34) | open-sided hay shed with the first bales |
+| tie-a-ten | `hay-stack` | (0.76,0.80,0.14) | (0.84,0.82,0.24) | four tied tens stacked |
+| true-count | `true-slip` | (0.58,0.66,0.05) | (0.60,0.70,0.08) | the honest slip nailed to the shed post |
+| seesaw | `seesaw` | (0.46,0.90,0.12) | (0.48,0.92,0.20) | a plank seesaw by the gate (Biscuit sits on one end) |
+| boulder | `cornerstone` | (0.66,0.60,0.06) | (0.70,0.58,0.10) | the boulder as the barn's corner stone, a roller log beside it |
+| barrow | `pecan-sacks` | (0.52,0.76,0.10) | (0.56,0.80,0.16) | pecan sacks stacked in a wheelbarrow |
+| chime | `chime` | (0.90,0.52,0.05) | (0.88,0.50,0.08) | the iron chime on the porch eave, gently swinging |
+| up-and-over | `hoist` | (0.80,0.46,0.07) | (0.80,0.42,0.12) | the hoist beam and wheel at the barn loft |
+| windlass | `well` | (0.50,0.60,0.10) | (0.46,0.62,0.16) | a well house with the windlass |
+| half-the-weight | `barn-beam` | (0.78,0.60,0.30) | (0.74,0.66,0.46) | barn walls with the roof beam up |
+| the-long-rope | `barn-roof` | (0.78,0.60,0.30) | (0.74,0.66,0.46) | the same barn with its roof (replaces barn-beam) |
+| windbreak | `vane` | (0.78,0.37,0.04) | (0.74,0.46,0.07) | a weather vane on the barn ridge |
+| polaris | `star-post` | (0.12,0.88,0.05) | (0.18,0.86,0.08) | a gatepost with a painted North Star |
+| find-button | `latch` | (0.42,0.86,0.10) | (0.50,0.88,0.16) | Button's pen with a double latch on the gate |
+| two-winds | `windbreak-ring` | (0.08..0.40, 0.58..0.88) | (0.10..0.60,0.56..0.84) | a row of bales along the north and west sides of the pen |
+| epilogue | the **gate sign** with her brand; the bluebonnet field where she scattered the seeds | sign (0.24,0.74,0.10) | (0.32,0.74,0.16) | brand burnt in the sign |
+
+**Seasons and hours.** The ranch can be shown in any hour (six: dawn, morning, noon, golden, dusk, night) and any season she has lived: she turns a carved sun along an arc at the top (a draggable disc that snaps to six stops, each stop 64 px apart or more) and taps a season badge (bluebonnet, sun, pecan leaf, frost; only seasons of chapters she has started are shown, no locked ones). Seasons change the ground ink (spring blue-green with bluebonnets and paintbrush, summer ochre dry grass, fall orange, winter frost-pale with a turquoise cast), the trees (live oak always green; mesquite bare in winter, feathery green in spring and summer; pecans orange in fall) and the sky.
+What the ranch looks like is **never a reward counter**: it has no counts, no percent, no blanks where unbuilt things will go.
+
+**Tapping things.** Every ranch thing and every animal is a 64+ px target. Things say their Ranch Note (the job's `fact`) and animals make their sound and pose; Audrey says nothing here except "A rocking A" style brand readings on the sign. Tapping the gate sign says the brand name.
+
+**Evening Round** (2.7) is a button on the ranch screen (icon: a bucket, word "Round"). It opens a supply shelf of eight 84 px carved supplies along the bottom and a bubble on each animal. No count, no end: when all need bubbles have turned into carved checks the shelf slides away by itself and the ranch is quiet.
+
+### 5.2 Ranch Notes
+
+A notebook (button on the ranch screen: icon a book, word "Notes"). Landscape shows two pages side by side, portrait one; Back and Next turn the page (84 px, a linocut page-turn: the page lifts and flips in 400 ms). Each note is a card: its job mark or a small linocut icon of the plant, animal or star, and the fact in 24 px Andika, with a Hear button. Notes appear **only when found** (a job solved or a Notice tapped); there are no empty cards, no counts, no "x of 33". Order is by chapter then by when found. Notes are the 18 job facts plus the 15 Notice facts (33 total); they are never lost.
+
+### 5.3 Scattering the bluebonnet seeds (chapter 3 close)
+
+The pasture fills the stage (the fall grove at golden hour). Audrey stands at the left with a paper bag. **Drag** a finger across the pasture: a seed falls from her hand every 36 px of path (a tiny ochre seed, a 400 ms arc, a tick when it lands). Tap-tap: a tap on the pasture drops one seed there. Up to 14 seeds. A **Done** button (84 px) appears after the first seed. Seeds are saved as `seeds: [[x,y],...]` with x and y rounded to 0.01 of the pasture rectangle. They remain visible as small ochre dots in the fall and winter ranch and in spring each becomes a bluebonnet clump (radius 0.04 of the stage width, seven flower spikes in `#4757D6`, with a few paintbrush flecks in `#C9531C`).
+
+### 5.4 Free play: the Print Shop
+
+Available from the first screen (title button **Free play**) and from every Resting Scene. A real linocut studio: carve a block, ink it, press a print. Prints are mirrored, as real prints are.
+
+**Layout (landscape).** A shop interior (section 6.5, scene `print-shop`). The **block** is a square, 480x480 (48x48 cells of 10 px) at (40,140). To its right a tool column (x 560 to 700): **Fine**, **Round**, **Wide** gouges (84 px each, icon plus word), **Patch** (refills cut cells), then **Take back** and **Again** (clear the block). Further right (x 720 to 990), five **ink wells** (burnt orange `#C9531C`, turquoise `#19A9A3`, ochre `#DDA03A`, indigo `#2B3178`, black `#16120F`; each a 72 px round well, the chosen one ringed) and three **paper stocks** (bone `#F7F1E3`, pale turquoise `#CFE6E0`, pale ochre `#F0DDB0`). A big **Print** button (84 px) sits under the block. At the bottom a **drying line** (a cord with wooden pegs) shows the latest six prints at 100 px; **More** (84 px) opens the drying rack, a 6x4 grid of 24 prints with Back and Next pages.
+**Portrait.** The block on top (480 px), tools in a row below, inks and papers in two rows, Print centred, the drying line at the bottom.
+**Brand** is a second tab at the top of the shop (two big tabs: **Carve**, **Brand**).
+
+**Carving.** The block holds a 48x48 grid of cells, 1 = uncut (ink), 0 = cut (paper). Dragging cuts: **Fine** radius 0.9 cells, **Round** 2.0, **Wide** 3.4. A cut cell shows the pale linoleum `#CFE5DD`, an uncut cell the dark linoleum `#2A5E5A`. The stroke samples every half cell; a gouge **sound** (a soft scraping noise whose pitch follows speed) plays only while moving; a curl of shaving flicks off the tip as a small paper-coloured fleck particle (at most 8 alive). **Patch** refills with a putty-coloured stroke (cells set back to 1). **Take back** is a stack of 40 strokes. A new block starts fully uncut; nothing is lost on reload (the block is saved after every stroke as part of `free.block`).
+**Printing.** **Print** runs a 1.6 second sequence (calm, no sound of success): the brayer rolls over the block and the ink colours the uncut cells; the paper is laid; the press lowers with a thump; the paper peels. The print is drawn **mirrored left to right** with each cell as a slightly irregular rounded square (corner radius 2.4 px, edge jitter 0.6 px, seeded by the print id), 3% dry-ink speckles, and a 3 px misregistration shadow of the same ink at 35% opacity. The print goes on the drying line. A print is saved as `{id, bits, ink, paper}` (section 8).
+**Brand tab.** A leather square at the left; to the right a strip of the letters A to Z (three rows of nine tiles, 64 px) and a row of eight modifiers (84 px each, icon and word): **Plain**, **Bar** (a line above), **Rocking** (a curve below, like a rocker), **Lazy** (turned on its side), **Circle**, **Diamond**, **Box**, **Flying** (small wings above). The preview shows the brand burnt into the leather in Rye, and the voice reads its name: Plain "A", others "Bar A", "Rocking A", "Lazy A", "Circle A", "Diamond A", "Box A", "Flying A". Two buttons: **Press it** (saves a print of it on the drying line) and **Use for the ranch** (saves it as `brand`; the gate sign everywhere uses it; Rocking A is the default).
 
 ---

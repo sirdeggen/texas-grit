@@ -107,7 +107,7 @@ export function puzzleScreen(app, { id }) {
     const gs = R.next(setup, pieces); const g = gs[0]; const focus = board.focus?.(g) || null;
     if (rung === 1) { say(job.look); ringAt(focus || ptEl(g?.to) || ptEl(g?.from)); audrey?.setPose?.('think'); }
     else if (rung === 2) { say(job.step); if (g) { ringAt(ptEl(g.from)); if (g.to) ringAt(ptEl(g.to)); } audrey?.setPose?.('think'); }
-    else { say('Watch Biscuit. Then you try.', 'narrator'); showMe(g, gs); }
+    else { say('Watch Biscuit. He shows the move.', 'narrator'); showMe(g, gs); }
     biscuitWag();
   }
   function biscuitWag(ms = 1600) { biscuit?.classList.add('wag'); setTimeout(() => biscuit?.classList.remove('wag'), ms); }

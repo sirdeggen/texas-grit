@@ -98,7 +98,7 @@ export function resume(app, skipMigrated = false) {
   }
 }
 export function newGame(app) {
-  app.update((s) => { s.chapter = 1; s.at = { screen: 'talk', chapter: 1, beat: 'open', line: 0, job: null }; s.done = []; s.board = null; s.seen = { notice: [], mid: [] }; s.choices = { chime: null, pulley: null, slip: null }; s.seeds = []; s.brand = { letter: 'A', mod: 'rocking' }; s.view = { hour: 0, season: 'spring' }; s.from = 0; s.migrated = false; });
+  app.update((s) => { s.chapter = 1; s.at = { screen: 'talk', chapter: 1, beat: 'open', line: 0, job: null }; s.done = []; s.board = null; s.seen = { notice: [], mid: [] }; s.choices = { chime: null, pulley: null, slip: null }; s.seeds = []; s.view = { hour: 0, season: 'spring' }; s.from = 0; s.migrated = false; });
   app.sitting = 0; app.pausedOnce = false;
 }
 export const jobTitle = (id) => PUZZLES[id].title;

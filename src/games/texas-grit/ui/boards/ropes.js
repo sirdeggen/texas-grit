@@ -51,7 +51,7 @@ export function windlassBoard(env) {
   target(root, 'axle', ax - 90, ay - 50, 180, 120, 'The axle');
   const shelfX = land ? 610 : 40; const shelfY = land ? 10 : 340; tray(root, shelfX, shelfY, land ? 380 : W - 80, land ? 370 : 350, STRIPE[job.chapter]); label(root, 'Drums', shelfX + 20, shelfY + 20, 80); label(root, 'Cranks', shelfX + 20, shelfY + (land ? 150 : 130), 80);
   const sc = dial(root, land ? 410 : 450, land ? 20 : 30, 6, setup.strength); const scl = label(root, 'Audrey can turn this much', land ? 400 : 440, land ? 142 : 152, 210); void scl; const fl = text(root, '', land ? 400 : 440, land ? 170 : 176, { size: 20, color: 'var(--gold)' });
-  const turn = button(() => env.act({ kind: 'press', from: 'turn' }), { icon: 'turn-right', label: 'Turn', cls: 'primary', w: 120, h: 96, name: 'turn' }); turn.style.position = 'absolute'; turn.style.left = `${land ? 440 : 480}px`; turn.style.top = `${land ? 270 : 230}px`; turn.dataset.ref = 'turn'; root.appendChild(turn);
+  const turn = button(() => env.act({ kind: 'press', from: 'turn' }), { icon: 'turn-right', label: 'Turn', cls: 'primary', w: 120, h: 96, name: 'turn', repeat: true }); turn.style.position = 'absolute'; turn.style.left = `${land ? 440 : 480}px`; turn.style.top = `${land ? 270 : 230}px`; turn.dataset.ref = 'turn'; root.appendChild(turn);
   const api = {
     w: W, h: H, root,
     render(pc) {

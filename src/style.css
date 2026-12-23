@@ -187,3 +187,10 @@ button:focus-visible { outline: 4px solid var(--ochre); outline-offset: 3px; }
 .tile .tname { position: absolute; left: 8px; right: 8px; bottom: 10px; z-index: 2; font: 700 20px/1.05 var(--text); color: var(--night); text-align: center; }
 .tile .tcheck { position: absolute; right: 12px; top: 10px; z-index: 3; width: 26px; height: 26px; background: var(--orange); border: 3px solid var(--night); border-radius: 50%; }
 .tile:active > * { transform: translate(3px, 3px); }
+
+/* phone: the whole plate is the Hear button, so the line gets the full width and two or three rows at 24 px */
+.phone .plate { font-size: 24px; padding: 12px 48px 12px 26px; min-height: 64px; }
+.phone .plate .say { position: absolute !important; inset: 0; width: auto !important; height: auto !important; min-width: 0; min-height: 0; color: var(--paper); }
+.phone .plate .say::before, .phone .plate .say .block, .phone .plate .say .face { display: none; }
+.phone .plate .say .ico { filter: invert(.93); position: absolute; right: 12px; top: 12px; margin: 0; width: 28px; height: 28px; }
+.phone .plate .say .lab { display: none; }

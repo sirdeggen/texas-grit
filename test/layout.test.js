@@ -21,5 +21,6 @@ test('safe area moves rectangles inward', () => { const a = layout(1024, 768, {}
 test('the work ground leaves Audrey and Biscuit a place of their own on the foreground', () => {
   for (const [w, h] of VIEWPORTS) { const L = layout(w, h, {}); assert.ok(L.pbis.x >= 0 && L.pbis.x + L.pbis.w <= w && L.pbis.y + L.pbis.h <= h, `biscuit inside at ${w}x${h}`);
     for (const b of L.cluster) assert.ok(!overlaps(b, L.pbis) || L.phone, `cluster clears Biscuit at ${w}x${h}`);
-    if (L.aud) { assert.ok(L.aud.x + L.aud.w <= L.ground.x + 1, 'Audrey column is left of the board'); assert.ok(L.aud.feet <= h); assert.ok(L.aud.h >= 0.19 * h, 'about a quarter of the height or close to it'); for (const b of L.cluster) assert.ok(!overlaps({ x: L.aud.x, y: L.aud.feet - L.aud.h, w: L.aud.w, h: L.aud.h }, b)); } }
+    if (L.aud && L.phone) { assert.ok(L.aud.feet - L.aud.h >= L.ground.y + L.ground.h - 1, 'on a phone Audrey stands in the strip under the board'); assert.ok(L.aud.feet <= L.cluster[0].y); assert.ok(!overlaps(L.pbis, L.cluster[0]), 'Biscuit clears the buttons'); }
+    else if (L.aud) { assert.ok(L.aud.x + L.aud.w <= L.ground.x + 1, 'Audrey column is left of the board'); assert.ok(L.aud.feet <= h); assert.ok(L.aud.h >= 0.19 * h, 'about a quarter of the height or close to it'); for (const b of L.cluster) assert.ok(!overlaps({ x: L.aud.x, y: L.aud.feet - L.aud.h, w: L.aud.w, h: L.aud.h }, b)); } }
 });

@@ -5,13 +5,17 @@ export function layout(w, h, safe = {}) {
   const phone = w < 500; const land = w >= h && !phone;
   const mode = phone ? 'S' : land ? 'L' : 'P';
   const btn = phone ? 70 : land ? 84 : 76; const gap = phone ? 8 : 12;
-  const homeS = phone ? 64 : 80; const home = R(16 + sl, 16 + st, homeS, homeS);
+  const homeS = phone ? 64 : 80; const home = R(16 + sl, (phone ? 12 : 16) + st, homeS, homeS);
   let plate; let ground; let aud; let biscuit; let cluster; let pbis;
   const bw = phone ? 64 : land ? 98 : 92; const clusterW = 5 * bw + 4 * gap; const cy = h - 16 - sb - btn;
   if (phone) {
-    plate = R(16 + sl, 88 + st, w - 32 - sl - sr, 110);
-    ground = R(10 + sl, 210 + st, w - 20 - sl - sr, h - 210 - st - 88 - sb);
-    aud = null; biscuit = R(8 + sl, h - 88 - sb, 110, 74); pbis = R(6 + sl, ground.y + ground.h - 58, 92, 62);
+    // the whole plate is the Hear button here, so the line gets the full width (about 25 letters a row at 24 px)
+    plate = R(16 + sl, 80 + st, w - 32 - sl - sr, 100);
+    // a strip above the buttons belongs to Audrey and Biscuit; the board takes the ground above it
+    const strip = 108; const gy = plate.y + plate.h + 8;
+    ground = R(10 + sl, gy, w - 20 - sl - sr, h - gy - 88 - sb - strip);
+    const feet = h - 94 - sb; aud = { x: 6 + sl, feet, h: 100, w: 70 };
+    biscuit = R(8 + sl, h - 88 - sb, 110, 74); pbis = R(sl + 78, feet - 54, 96, 60);
     cluster = Array.from({ length: 5 }, (_, i) => R(Math.round((w - clusterW) / 2) + i * (bw + gap), cy, bw, btn));
   } else if (land) {
     plate = R(112 + sl, 16 + st, w - 224 - sl - sr, 90);

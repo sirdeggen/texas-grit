@@ -73,7 +73,7 @@ export function puzzleScreen(app, { id }) {
     cluster.forEach((b, i) => { const r = L.cluster[i]; b.style.position = 'absolute'; b.style.left = `${r.x}px`; b.style.top = `${r.y}px`; b.style.setProperty('--bw', `${r.w}px`); b.style.setProperty('--bh', `${r.h}px`); });
     // Audrey on the back edge of the work ground, Biscuit bottom left
     if (audrey) audrey.el.remove(); audrey = null; life?.stop(); if (L.aud && !(job.kind === 'trail' && L.land)) { audrey = makePuppet('audrey', L.aud.h, { pose: 'idle' }); audrey.el.style.left = `${L.aud.x}px`; audrey.el.style.top = `${L.aud.feet - L.aud.h}px`; audrey.el.style.zIndex = '9'; root.appendChild(audrey.el); life = puppetLife(audrey); }
-    if (biscuit) biscuit.remove(); biscuit = animalEl('biscuit', L.biscuit.h, 'idle'); biscuit.style.left = `${L.biscuit.x}px`; biscuit.style.top = `${L.biscuit.y}px`; biscuit.style.zIndex = '9'; root.appendChild(biscuit);
+    if (biscuit) biscuit.remove(); biscuit = animalEl('biscuit', L.pbis.h, 'idle'); biscuit.style.left = `${L.pbis.x}px`; biscuit.style.top = `${L.pbis.y}px`; biscuit.style.zIndex = '9'; root.appendChild(biscuit);
   }
   async function scenery() { const info = { name: scene, mode: 'puzzle' }; if (scene === 'night-sky') { skyRot = [270, 180][Math.min(pieces.sky || 0, 1)]; info.rot = skyRot; info.extra = `rot${skyRot}`; } await app.setScene(info); }
   layoutHud(); buildBoard(); scenery(); say(job.intro);
@@ -124,14 +124,17 @@ export function puzzleScreen(app, { id }) {
 
   // ---- the done moment -----------------------------------------------------------------------------------------
   function finish() {
-    solved = true; app.busyFor(1500); clearRings(); audrey?.setPose?.('glad'); audrey?.setFace?.('glad'); biscuit?.classList.add('wag');
+    solved = true; app.busyFor(1900); clearRings(); audrey?.setPose?.('glad'); audrey?.setFace?.('glad'); biscuit?.classList.add('wag');
     app.update((s) => { if (!s.done.includes(id)) s.done.push(id); s.board = null; });
-    setTimeout(() => { if (destroyed) return; const cx = L.ground.x + L.ground.w / 2; const cy = L.ground.y + L.ground.h / 2; const m = div('markpress', root, `position:absolute;left:${cx - 56}px;top:${cy - 120}px;width:112px;height:112px;z-index:30;`); m.appendChild(markEl(id, 112, C.orange)); m.firstChild.style.cssText += 'background:var(--paper);border:5px solid var(--night);padding:10px;box-shadow:6px 6px 0 var(--night);'; app.sfx('done'); say(job.done, 'narrator'); wsHolder.classList.add('lit'); }, 500);
-    setTimeout(() => { if (destroyed) return; const nx = nextJobAfter(ch, id, app.state); const cx = L.ground.x + L.ground.w / 2; const y = L.ground.y + L.ground.h / 2 + 14;
-      const mk = (label, icon, fn, x, name, cls = 'primary') => { const b = button(fn, { icon, label, cls, size: 84, w: 150, h: 96, name }); b.style.position = 'absolute'; b.style.left = `${x}px`; b.style.top = `${y}px`; b.style.zIndex = '32'; b.classList.add('slide'); root.appendChild(b); return b; };
-      if (nx) { mk('Next job', 'next', () => afterJob(app, ch, id, true), cx - 162, 'jobs-next'); mk('Job board', 'jobs', () => afterJob(app, ch, id, false), cx + 12, 'job-board', 'second'); }
-      else mk('Finish the chapter', 'next', () => afterJob(app, ch, id, false, true), cx - 75, 'finish');
-      app.busy = false; }, 1700);
+    // The finished picture stays clear: a small carved seal in the sky corner, and later the two buttons replace the working buttons in their place.
+    setTimeout(() => { if (destroyed) return; const sz = L.phone ? 60 : 92; const x = L.phone ? L.w - 12 - L.safe.r - sz : L.w - 24 - L.safe.r - sz; const y = L.phone ? L.plate.y + L.plate.h + 4 : L.plate.y + L.plate.h + 12;
+      const m = div('seal', root, `position:absolute;left:${x}px;top:${y}px;width:${sz}px;height:${sz}px;z-index:30;`); m.appendChild(markEl(id, sz, C.paper)); app.sfx('done'); say(job.done, 'narrator'); wsHolder.classList.add('lit'); }, 500);
+    setTimeout(() => { if (destroyed) return; const nx = nextJobAfter(ch, id, app.state); const c0 = L.cluster[0]; const full = L.cluster[4].x + L.cluster[4].w - c0.x; const hh = c0.h;
+      cluster.forEach((b) => { b.style.transition = 'opacity .25s'; b.style.opacity = '0'; b.style.pointerEvents = 'none'; setTimeout(() => { b.style.display = 'none'; }, 260); });
+      const mk = (label, icon, fn, x, w, name, cls = 'primary') => { const b = button(fn, { icon, label, cls, size: hh, w, h: hh, name }); b.style.position = 'absolute'; b.style.left = `${x}px`; b.style.top = `${c0.y}px`; b.style.zIndex = '32'; b.classList.add('slide'); root.appendChild(b); return b; };
+      if (nx) { const w2 = Math.floor((full - L.gap) / 2); mk('Next job', 'next', () => afterJob(app, ch, id, true), c0.x, w2, 'jobs-next'); mk('Job board', 'jobs', () => afterJob(app, ch, id, false), c0.x + w2 + L.gap, w2, 'job-board', 'second'); }
+      else { const fw = Math.min(full, 360); mk('Finish the chapter', 'next', () => afterJob(app, ch, id, false, true), c0.x + full - fw, fw, 'finish'); }
+      app.busy = false; }, 2000);
   }
   if (solved) { app.update((s) => { s.board = null; }); }
 

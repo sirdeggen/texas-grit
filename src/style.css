@@ -178,3 +178,6 @@ button:focus-visible { outline: 4px solid var(--ochre); outline-offset: 3px; }
 .phone .btn.cl .lab { max-width: 58px; line-height: 1; }
 .btn.pic .picart { position: relative; width: 200px; height: 104px; flex: none; margin-top: 6px; overflow: visible; z-index: 2; }
 .btn.pic .picart .pup { pointer-events: none; }
+/* the carved seal that stamps a finished job in the sky corner */
+.seal { border-radius: 50%; background: #C9531C; border: 5px solid var(--night); box-shadow: 5px 5px 0 var(--night), inset 0 0 0 4px #C9531C, inset 0 0 0 7px var(--paper); display: grid; place-items: center; animation: press 420ms cubic-bezier(.3, 1.4, .5, 1); pointer-events: none; }
+.seal canvas { width: 64% !important; height: 64% !important; }

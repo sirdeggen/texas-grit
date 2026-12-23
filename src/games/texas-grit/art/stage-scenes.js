@@ -3,6 +3,7 @@ import { C, rng, noise, wobble, blob, blobPoints, polyPath, gouge, hatch, ring, 
 import { HOURS, SEASONS, skyBands, sunDisc, moon, cloud, mesa, hills, tufts, ticks, mesquite, liveOak, pecanTree, pricklyPear, bluebonnets, stars, water, mist, windmill } from './world.js';
 import { newScenePrint, drawTitle } from './scenes.js';
 import * as K from './props.js';
+import { drawYard, YARD } from './yard.js';
 import { project, SKY_ORDER, LATITUDE, DIPPER, STARS, decoys } from '../data/sky.js';
 
 const TAU = Math.PI * 2;
@@ -22,7 +23,8 @@ export function ensureFont() { const k = 'f'; if (!fontP[k]) fontP[k] = Promise.
 
 function geo(spec, v) {
   const land = v.land; const dh = v.dh; const dw = v.dw; const mode = spec.mode || 'story';
-  const gt = (land ? 0.33 : 0.30) * dh; let hz;
+  let gt = (land ? 0.33 : 0.30) * dh; let hz;
+  if (mode === 'puzzle' && spec.L) gt = (spec.L.groundTop - v.oy) / v.s;
   if (mode === 'puzzle') hz = gt - 0.02 * dh; else if (mode === 'jobs') hz = 0.4 * dh; else hz = (land ? 0.5 : 0.46) * dh;
   return { gt, hz, mode, land, dw, dh };
 }
@@ -57,7 +59,7 @@ async function landscape(spec) {
   if (cfg.heat) P.plate((c) => { c.strokeStyle = C.ochre; c.lineWidth = 2.4; for (let k = 0; k < 3; k++) { c.beginPath(); for (let x = -20; x < dw + 20; x += 8) c.lineTo(x, hz - 6 - k * 10 + Math.sin(x * 0.06 + k) * 3); c.stroke(); } }, { alpha: 0.7, speckle: false });
   if (cfg.mist) mist(P, dw + 2 * ext, hz - 26, 30, { seed: 6, n: 2 });
   const groundInk = season === 'winter' && hour === 'morning' ? '#9ADBD2' : hr.light;
-  const nearInk = mode === 'puzzle' ? (hour === 'noon' ? '#7A3A16' : hr.near) : hr.near;
+  const nearInk = mode === 'puzzle' ? (YARD[hour] || YARD.dawn).ground : hr.near;
   // mid hills and the far ground, then the ground ink of the hour
   P.plate((c, T) => {
     c.fillStyle = hr.mid; hills(c, T, hz + 8, 18, dw + 80, { seed: 4, cut: 8 }); c.fillRect(-60, hz + 22, dw + 120, dh);
@@ -70,6 +72,9 @@ async function landscape(spec) {
     tufts(T, -40, dw + 40, mode === 'puzzle' ? gt + 8 : hz + (dh - hz) * 0.62, dh, mode === 'puzzle' ? 46 : 110, { seed: 7, len: [12, 30], w: 2.4 });
     if (mode === 'puzzle') { const r = rng(21); T.cut((cg) => { for (let i = 0; i < 34; i++) gouge(cg, r() * dw, gt + 14 + r() * (dh - gt - 40), 24 + r() * 44, 0.02 + (r() - 0.5) * 0.06, 2.4, { seed: i, bend: 0.02 }); }); }
   }, { speckle: true });
+  if (mode === 'puzzle' && spec.L) { const L = spec.L; const to = (r) => ({ x: (r.x - v.ox) / v.s, y: (r.y - v.oy) / v.s, w: r.w / v.s, h: r.h / v.s });
+    const au = L.aud ? { x: (L.aud.x - v.ox) / v.s, feet: (L.aud.feet - v.oy) / v.s, h: L.aud.h / v.s, w: L.aud.w / v.s } : null;
+    drawYard(P, { rect: to(L.ground), aud: au, pet: to(L.pbis), hour, season, gt, dw, dh }); }
   await yieldFrame(sch);
   await SCENE_MID[name]?.(P, { dw, dh, hz, gt, land, mode, hour, season, hr, spec });
   const Over = newScenePrint(W, H, 33, dpr, false);

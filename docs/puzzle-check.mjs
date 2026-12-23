@@ -11,7 +11,7 @@ const sum = (a) => a.reduce((s, v) => s + v, 0);
 function railSolutions({ gaps, rails }) {
   const n = rails.length;
   const found = []; const place = (i, groups) => {
-    if (i === n) { if (gaps.every((g, k) => sum(groups[k]) === g)) found.push(groups.map((grp) => [...grp].sort((x, y) => x - y).join('+')).join(' | ')); return; }
+    if (i === n) { if (gaps.every((g, k) => sum(groups[k]) === g)) found.push(groups.map((grp) => [...grp].sort((x, y) => x - y).join('+')).join(' / ')); return; }
     place(i + 1, groups);
     for (let k = 0; k < gaps.length; k++) if (sum(groups[k]) + rails[i] <= gaps[k]) { groups[k].push(rails[i]); place(i + 1, groups); groups[k].pop(); }
   };
@@ -187,7 +187,7 @@ for (const id of PUZZLE_IDS) {
     case 'seesaw': { const sols = seesawSolutions(s); count = sols.length; note = `${count} placements; fewest bales ${Math.min(...sols.map((x) => sum([...x].map(Number))))}`; ok(id, replaySeesaw(s, p.solution), 'stored solution replays'); break; }
     case 'lift': { const sols = liftSolutions(s); count = sols.length; note = sols.join('  ;  '); ok(id, liftOk(s, p.solution[0].fulcrum, p.solution.slice(1).map((m) => m.unit)), 'stored solution lifts'); ok(id, new Set(sols.map((x) => x.split(':')[0])).size === 1, 'only one fulcrum works'); break; }
     case 'barrow': { const sols = barrowSolutions(s); count = sols.length; note = `slots (slab,pecans,bale): ${sols.join('  ;  ')}`; const m = Object.fromEntries(p.solution.map((x) => [x.load, x.slot])); ok(id, sols.includes(`${m.slab},${m.pecans},${m.bale}`), 'stored solution lifts'); break; }
-    case 'chime': { const sols = chimeSolutions(s); count = sols.length; note = sols.map((x) => `top.right=${x.X} mid.left=${x.Y} low=${x.Z}|${x.W} pivots ${x.p1}/${x.p2}/${x.p3}`).join('  ;  '); const h = Object.fromEntries(p.solution.filter((m) => m.hang).map((m) => [m.at, m.hang])); const pv = Object.fromEntries(p.solution.filter((m) => m.pivot).map((m) => [m.pivot, m.at])); ok(id, chimeEval(s.rodLen, h['top.right'], h['mid.left'], h['low.left'], h['low.right'], pv.top, pv.mid, pv.low), 'stored solution is level'); break; }
+    case 'chime': { const sols = chimeSolutions(s); count = sols.length; note = sols.map((x) => `top.right=${x.X} mid.left=${x.Y} low=${x.Z},${x.W} pivots ${x.p1}/${x.p2}/${x.p3}`).join('  ;  '); const h = Object.fromEntries(p.solution.filter((m) => m.hang).map((m) => [m.at, m.hang])); const pv = Object.fromEntries(p.solution.filter((m) => m.pivot).map((m) => [m.pivot, m.at])); ok(id, chimeEval(s.rodLen, h['top.right'], h['mid.left'], h['low.left'], h['low.right'], pv.top, pv.mid, pv.low), 'stored solution is level'); break; }
     case 'hoist': { count = 2; note = 'wheel over each bale, either order'; ok(id, replayHoist(s, p.solution), 'stored solution replays'); ok(id, replayHoist(s, [...p.solution.slice(2), ...p.solution.slice(0, 2)]), 'order is free'); ok(id, !replayHoist(s, [{ wheel: 3 }, { pull: 'bale-a' }]), 'wrong hook does not lift'); break; }
     case 'windlass': { const sols = windlassSolutions(s); count = sols.length; note = sols.join('  ;  '); const d = p.solution[0].drum; const c = p.solution[1].crank; ok(id, sols.includes(`drum${d}+crank${c}`), 'stored solution lifts'); break; }
     case 'tackle': { const sols = tackleSolutions(s); count = sols.length; note = sols.join('  ;  '); ok(id, tackleOk(s, p.solution[0].top, p.solution[1].bottom), 'stored solution lifts'); break; }

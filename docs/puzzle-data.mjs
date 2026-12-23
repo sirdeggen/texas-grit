@@ -160,7 +160,7 @@ export const PUZZLES = {
     look: 'A long crank turns easier. A thin drum helps, too.',
     step: 'Try the thinnest drum with a crank of four.',
     done: 'The bucket rose. A long crank does the hard work.',
-    fact: 'A wheel and axle turns a small push into a big pull.',
+    fact: 'A windlass is a wheel and axle. A long crank helps most.',
     ranch: 'well',
   },
   'half-the-weight': {
@@ -203,7 +203,7 @@ export const PUZZLES = {
   polaris: {
     chapter: 5, d: 7, kind: 'sky', title: 'North Star',
     idea: 'Measure five pointer-gaps with a knotted cord to find the star that never moves.',
-    setup: { latitude: 30, skies: [{ rotation: 180 }, { rotation: 270 }], knots: 5, tolerance: 3.4 },
+    setup: { latitude: 30, skies: [{ rotation: 270 }, { rotation: 180 }], knots: 5, tolerance: 3.4 },
     solution: [{ sky: 0, head: 'merak' }, { sky: 0, head: 'dubhe' }, { sky: 0, tail: 'polaris' }, { sky: 1, head: 'merak' }, { sky: 1, head: 'dubhe' }, { sky: 1, tail: 'polaris' }],
     intro: 'Find the North Star. Measure from the two pointer stars.',
     look: 'Two bright pointer stars point at the North Star.',
@@ -226,10 +226,10 @@ export const PUZZLES = {
         '~~~~~....',
       ],
       clues: [
-        { say: 'From the gate, go toward the sunrise. Stop at the stock tank.', go: 'E', stop: 'W' },
-        { say: 'Turn to face the North Star. Stop at the fence.', go: 'N', stop: '#' },
-        { say: 'Turn so the North Star is at your right hand. Stop at the oak.', go: 'W', stop: 'O' },
-        { say: 'Turn your back on the North Star. Stop at the creek.', go: 'S', stop: '~' },
+        { say: 'Walk toward the sunrise, up to the stock tank.', go: 'E', stop: 'W' },
+        { say: 'Face the North Star. Walk up to the fence.', go: 'N', stop: '#' },
+        { say: 'North Star on your right. Walk up to the oak.', go: 'W', stop: 'O' },
+        { say: 'North Star behind you. Walk up to the creek.', go: 'S', stop: '~' },
       ],
       legend: { '.': 'open ground', '#': 'fence', O: 'oak', W: 'stock tank', '~': 'creek', T: 'mesquite (a stopper no clue names)' },
       answer: [2, 4],

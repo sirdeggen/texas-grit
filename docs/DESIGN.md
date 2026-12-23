@@ -38,7 +38,7 @@ gouge marks that show the paper through, huge skies that change with the hour. N
 
 ## 1. Audit of the current build: what stays, what goes, and why
 
-I built `dist`, served it and played it at 1024x768 and 768x1024, and read `src/games/texas-grit/` (about 9,500 lines).
+I built `dist`, served it and looked at it in Chrome at 1024x768 (title card, the ranch, the badge page; the 768x1024 shot of the old game was not taken, I read its layout code instead), and read `src/games/texas-grit/` (about 9,500 lines).
 
 ### What the current game is
 A tap-the-glowing-spot chore sim: 24 "mornings" in 4 seasons, each a list of goals ("wood 3, rails 3") with resource counters (wood, water, rock), a wagon-balance
@@ -110,6 +110,19 @@ The choices save in the file (`choices.chime`, `choices.pulley`), so the ranch n
 
 `open` beats (illustrated, tap Next) -> optional **Notice** (three glowing things to tap, each says one true fact) -> the **job board** (all jobs of the chapter visible and open, a suggested first one glows softly; she chooses) -> each job has `intro`, then the work, then `done` -> `mid` beats (they play at a fixed moment, see each chapter) -> `close` beats -> the **Resting Scene**.
 No chapter starts by itself. The Resting Scene is the ranch drawn at the chapter's hour, with equal-weight picture choices: **Stay and look** (the Ranch), **Next chapter**, **Free play**. After three chapters in one sitting (a counter in memory, not saved) a soft card appears once: it says the pause line (2.8) and offers **Rest** (title) and **Keep going**.
+
+### 2.3b Order of the jobs, triggers and how she moves around
+
+**Navigation.** Every puzzle screen has **Jobs** in the control cluster: it saves the board and returns to the job board. The job board has four buttons besides the tiles: **Ranch** (the ranch, Back returns to the board), **Notes** (Ranch Notes), **Title** (the title screen; Continue comes back to the board) and Home (to the hub). The ranch screen and the notes always have Back to where she came from. Nothing she builds is lost by moving.
+**Beats are triggered like this.** "open" beats play when the chapter starts. A "mid" beat plays when she opens the named job for the first time (or presses the tile). An "after <job>" beat plays when she presses **Next job** or **Job board** after that job's done moment: the beats play first, then the board. "close" beats play when she presses **Finish the chapter**. Every beat plays once and is then marked in `seen`; a job reopened later (a replay) plays no beats.
+
+| Chapter | Which jobs are on the board | Triggers |
+|---|---|---|
+| 1 The Gap | all three from the start, any order (a soft Ochre ring marks the easiest unsolved one) | close 1.20-1.22 after the third is solved |
+| 2 Bales for Bella | `ten-and-ones` and `tie-a-ten` from the start; `true-count` **appears** on the board (no lock, no empty slot before it) when both are solved | mid 2.10-2.12 when `true-count` is first opened; after it: 2.13 (only if she first gave a wrong slip, `choices.slip === 'wrong-first'`), 2.14-2.16; close 2.20-2.21 |
+| 3 The Long Board | all four from the start, any order | mid 3.10-3.16 (the chime incident and its choice) when `chime` is first opened; after `chime`: 3.20; close (after all four): 3.21-3.23, which include the seed scatter (5.3) |
+| 4 Ropes and Wheels | all four from the start, any order | mid 4.10-4.16 (Saturday and its choice) when she opens the **third different** job of the chapter, whichever it is; close 4.20-4.22 after all four. The ranch shows `barn-roof` if `the-long-rope` is solved, else `barn-beam` if `half-the-weight` is solved |
+| 5 The Norther | **one tile at a time**, because the story changes place between jobs: only the next job in this order is drawn: `windbreak`, `polaris`, `find-button`, `two-winds`; solved ones stay on the board stamped | open 5.01-5.06 (scene `norther-pasture`); after `windbreak`: 5.10-5.15 (scene `night-sky`); after `polaris`: 5.16-5.17; after `find-button`: 5.20-5.24, then 5.30-5.33 play (scene `calm-dusk`) when she presses the `two-winds` tile; close 5.40-5.41 |
 
 ### 2.4 Every line, in final wording
 
@@ -211,7 +224,7 @@ Scene `winter-barn`. Open:
 - **4.06** A "Thank you, Tristan. Saturday."
 
 Notice:
-- **4.07** N "Water freezes at thirty-two degrees. Break the ice for the animals."
+- **4.07** N "Water freezes at thirty-two degrees Fahrenheit. Break the ice for animals."
 - **4.08** N "Longhorns grow a thick, shaggy coat for winter."
 - **4.09** N "Orion's three belt stars sit in a row, high in winter."
 
@@ -311,7 +324,7 @@ They are in the data file, one place, and are listed here only so that the words
 | barrow | "Audrey can lift two bales' worth. Load the barrow so it rises." | "Heavy things ride close to the wheel." | "Put the slab right by the wheel." | "The barrow lifts. Heavy by the wheel is easy." | "A wheelbarrow is a lever with the wheel as its fulcrum." |
 | chime | "Mommy's chime fell. Hang each charm so every rod is level." | "Start at the bottom rod. Light charm far, heavy charm near." | "The heaviest charm hangs on the top rod, alone." | "Level, and singing. Mommy's chime hangs again." | "A mobile hangs level when each side balances its pivot." |
 | up-and-over | "Lift the bales into the loft. Hang the wheel above each one." | "The wheel goes right above the bale." | "Hang the wheel on the hook over the first bale." | "Pull down, and the bale goes up." | "A pulley wheel changes the way a rope pulls." |
-| windlass | "The full bucket is heavy. Choose a drum and a crank." | "A long crank turns easier. A thin drum helps, too." | "Try the thinnest drum with a crank of four." | "The bucket rose. A long crank does the hard work." | "A wheel and axle turns a small push into a big pull." |
+| windlass | "The full bucket is heavy. Choose a drum and a crank." | "A long crank turns easier. A thin drum helps, too." | "Try the thinnest drum with a crank of four." | "The bucket rose. A long crank does the hard work." | "A windlass is a wheel and axle. A long crank helps most." |
 | half-the-weight | "The beam is heavy. Audrey can only pull three. Add wheels." | "A wheel on the beam shares the load between two ropes." | "Hang one wheel on the beam. Another on the top." | "Two ropes share the beam. It rose." | "Two ropes share a load. Each rope holds half." |
 | the-long-rope | "A heavy beam, a short rope. Choose how many wheels." | "More ropes share more weight, but they need more rope." | "Try two wheels on the beam and two above." | "Four ropes, and just enough rope. The beam is up." | "Four ropes share a load, but you pull four times the rope." |
 | windbreak | "A cold wind blows from the north. Shelter everyone with bales." | "A bale blocks the wind. The calm is behind it." | "Put a bale north of Pearl and Pickle." | "Calm behind the bales. Everyone is out of the wind." | "A norther is a cold north wind. It can drop the heat fast." |
@@ -346,6 +359,7 @@ Spoken at most once every 20 seconds and never twice in a row; the plate under t
 | sky | a cord end is released on empty sky | "The cord points at empty sky." |
 | sky | it is released on a wrong star | "That star is not the North Star." |
 | trail | a cell with no hoofprints is touched | "No hoofprints here." |
+| trail | a cell is touched while the slate is turned | "Turn the map so north is up." |
 
 ### 2.7 Notice facts and the Evening Round
 
@@ -367,17 +381,27 @@ When the right supply is given the animal says nothing; it plays its glad pose a
 | Where | Words |
 |---|---|
 | Title buttons | **Continue** (second line: the chapter name), **Begin**, **New game**, **Free play**, **Ranch**, **Grown-ups** |
-| New game question (picture: her ranch beside a bare gate) | "Begin a new ranch? The old ranch will be erased." Buttons **Keep my ranch**, **New ranch** |
+| New game question (picture: her ranch beside a bare gate) | "Begin a new ranch? The old ranch will be erased. Your prints stay." Buttons **Keep my ranch**, **New ranch**. **New ranch** resets `done`, `board`, `seen`, `choices`, `seeds`, `brand`, `chapter`, `at` and `view`; it keeps `prints`, `block` and `settings` (her creations and her switches are not part of the ranch). |
 | Soft pause after three chapters | "That was a long day's work. The ranch will wait for you." Buttons **Rest**, **Keep going** |
 | Job board | spoken "Pick a job." Each job carves its title; solved jobs show a carved brand mark |
 | Hint 3 (Show me) | "Watch Biscuit. Then you try." |
 | Resting Scene buttons | **Stay and look**, **Next chapter** (chapter 5: **Spring again**; after the epilogue: **Title**), **Free play** |
-| Controls | icon plus word: **Home**, **Help**, **Take back**, **Again**, **Hear**, **Next** (Back and Next in talk scenes), **Try** only where a job needs one (Windlass, tackle, hoist pull, Give to Bella) |
+| Controls | icon plus word: **Home**, **Help**, **Take back**, **Again**, **Hear**, **Jobs** (back to the job board), **Next** and **Back** in talk scenes, **Next job** and **Job board** after a job, and an action button only where a job needs one (**Turn** at the windlass, **Pull** at the hoist and tackle, **Give to Bella**) |
+
+### 2.8b The Grown-ups note (final wording)
+
+A Paper leaflet (6.5), 24 px Andika, five short paragraphs, a Close button, a Hear button on each paragraph. It carries no personal details.
+
+**What this teaches.** "Texas Grit is one year on a ranch. Audrey measures in feet and yards, builds numbers from tens and ones, and counts honestly. She meets the lever, the pulley and the wheel and axle by trying them, and finds that a long lever or more ropes makes a load easier but costs distance. She reads the wind, finds north from the Big Dipper and follows directions in compass words. There is no score and no timer: a job is finished when the thing itself works."
+**One question to talk about.** "Audrey wrote 59 on the slip, not 60. What made that hard, and why was it better?"
+**One thing to do away from the screen.** "Make a seesaw from a long board and a log. Sit a small child far from the middle and a bigger one close in, and find where it balances. Or, on a clear night, find the Big Dipper and measure five gaps between its two pointer stars to find Polaris, the North Star."
+**Good to know.** "The game ignores friction and the weight of planks and ropes, so the numbers come out whole. Rails are in feet; weights are in bales. Voice and Sound can be switched off from the title. Everything stays on this device."
+**Credits.** "Story, art, puzzles and code by the Sparkle Games studio. Fonts: Rye by Sorkin Type and Andika by SIL International, under the SIL Open Font License. Voice: {VOICE_CREDIT}."
 
 ### 2.9 Voice notes (additions to `RESPELL`)
 
-Add, and check each by synthesising and transcribing before shipping (as the old file did): `cenizo: 'sen-ee-so'`, `windlass: 'wind lass'`, `fulcrum: 'full krum'`, `heeler: 'heel er'`, `Polaris: 'puh lair iss'`, `Orion: 'oh rye un'`, `cicadas: 'sih kay dahs'`, `mobile: 'mo beel'`, `chime: 'chime'` (unchanged), `bluebonnet: 'blue bonnet'`.
-Keep the existing entries (`mesquite`, `pecan`, `pecans`, `hayloft`, `trough`, `almanac`) and drop `hatband`, `hearth`.
+Add, and check each by synthesising and transcribing before shipping (as the old file did): `cenizo: 'sen-ee-so'`, `windlass: 'wind lass'`, `Fahrenheit: 'fair en height'`, `fulcrum: 'full krum'`, `heeler: 'heel er'`, `Orion: 'oh rye un'`, `cicadas: 'sih kay dahs'`, `mobile: 'mo beel'`, `chime: 'chime'` (unchanged), `bluebonnet: 'blue bonnet'`.
+Keep the existing entries `mesquite`, `pecan`, `pecans` and `trough`; drop `hayloft`, `almanac`, `hatband` and `hearth` (no line of the new game says them). Do not add `Polaris` either: the lines say "North Star" (the word Polaris appears only in the Grown-ups note, which is read by grown-ups). The lines test (9.5) fails if a RESPELL word is not used by some line, title or fact, so the list above is exactly the set: `mesquite, pecan, pecans, trough, cenizo, windlass, fulcrum, heeler, Orion, cicadas, mobile, bluebonnet, Fahrenheit` (`windlass` appears in the fact of The Windlass, `fulcrum` in the Seesaw fact, `mobile` in the chime fact).
 `CAST_LINES` is rebuilt from the speaker codes above: every line whose speaker is not N is a single part `{ text, who }`.
 Lines with a `{name}` or `{brand}` are filled before they are given to the voice.
 
@@ -387,29 +411,32 @@ Lines with a `{name}` or `{brand}` are filled before they are given to the voice
 
 One verb runs the whole game: **pick up a real thing and put it where it belongs**, and the material answers. Nothing is submitted; a job ends when the thing itself is right.
 
-### 3.1 The stage and the work panel
+### 3.1 The stage, the work ground and the tray plank
 
-The game is one full-bleed stage (the printed scene) with a **work panel** laid on it: a flat printed plank in a deep ink (chapter colour, section 6.4) with a carved border, where the pieces live.
-The scene shows through around the panel, so the place stays visible. Design space is 1024x768 (landscape) and 768x1024 (portrait); `layout(w,h)` scales and returns these rectangles, in CSS pixels, from the stage size (measured on a `ResizeObserver` of the stage, and after `whenStyled`):
+The game is one full-bleed stage: the printed scene. On a puzzle screen the scene has two parts: the sky and far land at the top, and **the work ground**, the near ground of the same scene, a flat printed area (the ground ink of the hour with gouge marks) on which the job is laid out.
+The job's props (the posts and daylight of a gap, a wagon, a plank on a rock, a well house) are printed on the work ground by the kind's board view, and the pieces lie on it. Loose pieces wait on a **tray plank** (Rust boards with grain gouges and a 6 px Ochre carved border, 90 to 140 px tall) at the bottom of the work ground. There is no dark panel and no card: the scene is the picture.
+Design space is 1024x768 (landscape) and 768x1024 (portrait); `layout(w,h)` scales and returns these rectangles, in CSS pixels, from the stage size (measured on a `ResizeObserver` of the stage, and again after `whenStyled` and fonts):
 
 | Part | Landscape (w >= h) | Portrait (h > w) |
 |---|---|---|
-| Home | 80x80 at (16,16) + safe-area; the same corner on every screen | same |
-| Instruction plate | x 112 .. w-112, y 16, height 84..110 (2 lines of 26 px Andika 400), Hear is part of the plate (a 64x64 speaker at its right end) | x 112 .. w-16, y 16, same height |
-| Work panel | (24, 120) to (w-24, h-136): 976x512 at 1024x768 | (24, 124) to (w-24, h-150): 720x750 at 768x1024 |
-| Control cluster | bottom right, y = h-24-96: Help, Take back, Again (each 84x96 = 84 square button + 17 px label inside the plate), 12 px gaps; **Next** (84x96, appears only when a job is solved) at the left of the cluster | bottom, centred as a row |
-| Biscuit | sits below the panel's lower-left corner: (24, h-136), 150x112 | the same, at the left of the cluster row: (24, h-136), 150x112 |
+| Home | 80x80 at (16,16) + safe area; the same corner on every screen | same |
+| Instruction plate | x 112 .. w-112, y 16, up to 90 high (two lines of 26 px Andika 400); Hear is a 64x64 speaker at its right end | x 144 .. w-16, y 16, up to 90 high |
+| Work ground (`groundTop` is its top edge) | (24, 0.33H) to (w-24, h-108): 976x408 at 1024x768, `groundTop` = 252 | (24, 0.30H) to (w-24, h-116): 720x601 at 768x1024, `groundTop` = 307 |
+| Audrey (puzzle screens) | stands on the back edge of the work ground at the left, feet at `groundTop`, 0.19H tall (146 px), x 24 to 110, so y 106 to 252 | the same, 0.20H tall (205 px), x 24 to 134, y 102 to 307 |
+| Control cluster | five 84x84 buttons (icon 40 px and label 17 px inside the button): **Help**, **Take back**, **Again**, **Hear**, **Jobs**, 12 px gaps, bottom right: x 532 to 1000, y 668 to 752 | the same row, buttons 76 px, centred: x 174 to 594, y 924 to 1008 |
+| Biscuit | bottom left, (24, h-108), 150x100 | (24, h-116), 150x100 |
+| The done buttons | two 84 px buttons appear in the middle of the work ground (3.7) | same |
 | Safe area | every rectangle is inset by `env(safe-area-inset-*)` | same |
 
-At 1366x1024 the same rectangles scale; at 744x1133 portrait the panel is taller, not wider; at 390x844 (phone portrait) the instruction plate drops to 22 px with the Hear button under it, the control cluster becomes a 4-across row of 72 px buttons, and the panel is 366x560.
-Every control is at least 64 px (84 px for Next, Try, Pull, Turn, Give, Begin, Continue). No page scrolls. A job lays out in the panel's **work space**, a coordinate box 1000 wide (landscape) or 720 wide (portrait) by a height set by the kind (section 4.0), scaled to fit inside the panel with 16 px margins, so a job composes the same way at every size.
+Widths below 500 (a phone, 390x844): Home 64 px; the plate sits under Home (x 16 .. w-16, y 88), stays **24 px** and grows to three lines (up to 110 px) with Hear at its right end; Audrey is not drawn on puzzle screens; the work ground starts at y 210; the cluster is a row of five 64 px buttons. At 1366x1024 and 744x1133 the same rectangles scale with the stage (a taller work ground in portrait).
+Every control is at least 64 px (84 px for Next job, Job board, Try, Pull, Turn, Give, Begin, Continue). No page scrolls. A job lays out in a **work space**, a coordinate box 1000 wide (landscape) or 720 wide (portrait) by a height set by the kind (section 4.0, never over 440), scaled to fit inside the work ground with 16 px margins: at 1024x768 the scale is 0.89 to 0.93, so a 72-unit piece is 64 to 67 px. Everything about a job composes the same way at every size.
 
 ### 3.2 Pointer model (drag and tap-tap)
 
-Everything uses Pointer Events with `touch-action: none` on the panel; ignore a second finger that lands while a piece is held (it may press a control). Use `src/press.js` for buttons.
+Everything uses Pointer Events with `touch-action: none` on the work ground; ignore a second finger that lands while a piece is held (it may press a control). Use `src/press.js` for buttons.
 
 - **Drag.** `pointerdown` on a piece within its 12 px slop **lifts** it: scale 1.07, a hard 6 px print shadow appears, a soft "tok" plays, the piece's former place shows a faint ghost outline. The piece follows the finger with a short spring (stiffness 220, damping 22) so it trails by about one frame. While held, every legal target glows a thin turquoise outline; the nearest legal target within **48 px** (design space, scaled) brightens and shows where the piece will sit.
-- **Drop.** On release near a legal target the piece snaps with a 180 ms ease and 6% overshoot and plays the target's sound. Released anywhere else (no target within snap), the piece **stays where it was let go** if the spot is inside the panel and free space (it is a tray), otherwise it slides back (260 ms). Nothing is ever refused with a sound of failure: an illegal drop shows the material's own answer (3.4) and the piece returns.
+- **Drop.** On release near a legal target the piece snaps with a 180 ms ease and 6% overshoot and plays the target's sound. Released anywhere else (no target within snap), the piece **stays where it was let go** if the spot is inside the work ground and free (a tray plank or open ground), otherwise it slides back (260 ms). Nothing is ever refused with a sound of failure: an illegal drop shows the material's own answer (3.4) and the piece returns.
 - **Tap-tap.** A tap (no movement beyond 10 px, under 400 ms) on a piece **selects** it: it lifts and bobs 4 px with a carved outline ring; all legal targets glow. A tap on a target moves the piece there along a short arc (260 ms). A tap on the selected piece, or on empty panel, deselects it. Selecting another piece swaps the selection.
 - **Pick up again.** Placed pieces are never locked: they can be dragged out or selected and moved at any time.
 - **Keyboard and switch.** Pieces and targets are real `<button>` elements with accessible names ("Rail, four feet", "Gap one, four feet, empty"). Enter selects, Arrow keys move between legal targets (focus ring is a 4 px ochre outline), Enter drops, Escape deselects. Names update with state ("Gap one, four feet, filled").
@@ -431,7 +458,7 @@ There is no score, no counter of attempts, no red, no cross. Colour is never the
 | hoist | The rope pulls the bale diagonally and it swings and thumps the wall. Directly under the wheel it rises straight. |
 | windlass | The crank sticks after a few degrees and springs back; the handle's spring scale needle goes above the painted strength line. |
 | tackle | The rope end hangs high out of reach if fewer wheels are above than below; the scale needle goes above the line when it is too heavy; the coil runs out with the beam stopped short of the painted height mark. |
-| wind | Carved wind streamlines run across the panel and stop at a bale. Behind a bale (two cells) the streamlines are gone and a hatch pattern shows calm. An animal in the wind hunches and its fur, feathers or hat brim flutter. Each animal has one **lamp per wind**, lit when calm. |
+| wind | Carved wind streamlines run across the work ground and stop at a bale. Behind a bale (two cells) the streamlines are gone and a hatch pattern shows calm. An animal in the wind hunches and its fur, feathers or hat brim flutter. Each animal has one **lamp per wind**, lit when calm. |
 | sky | A cord end on empty sky stays dim; on a wrong star it shows a small "?" star mark. On Polaris it glows and the sky stops twinkling for a moment. |
 | trail | A touched cell without hoofprints lights a small circle of lantern light and Biscuit sniffs it. The right cell shows Button. |
 
@@ -467,7 +494,7 @@ The save is written after every placed piece, take back, again, choice, slip dig
 
 ### 3.7 The done moment (about 3 seconds, never longer, never automatic past it)
 
-1. Pieces settle; the panel's carved border lights up in ochre for 600 ms. 2. A **job mark** (a small linocut brand: a different simple mark for each of the 18 jobs, drawn in `art/marks.js`) is pressed onto the panel with a thump and a print-press sound (60 ms squash, 140 ms recover). 3. The `done` line is spoken and shown. 4. The ranch thing she made appears in the scene behind the panel (the new fence, the hoist) with its own small animation (section 5.1). 5. Two equal buttons slide in: **Next job** and **Job board** (84 px). After the chapter's last job the single button is **Finish the chapter**.
+1. Pieces settle; the tray plank's carved border lights up in ochre for 600 ms. 2. A **job mark** (a small linocut brand: a different simple mark for each of the 18 jobs, drawn in `art/marks.js`) is pressed into the middle of the work ground with a thump and a print-press sound (60 ms squash, 140 ms recover). 3. The `done` line is spoken and shown. 4. The ranch thing she made appears in the scene above the work ground (the new fence, the hoist), with its own small animation (section 5.1). 5. Two equal buttons slide in: **Next job** and **Job board** (84 px). After the chapter's last job the single button is **Finish the chapter**.
 Nothing else happens until she presses one. Her Ranch Note (the job's `fact`) has been added to the notebook; the note is not announced.
 
 ### 3.8 Talk scenes and Notice
@@ -499,9 +526,9 @@ Work space per kind, with the gestures a play script uses. Refs are the ids `__s
 
 | Kind | Work space (L; P is 720 wide, as tall as the stack needs) | L arrangement | P arrangement | Refs and gestures |
 |---|---|---|---|---|
-| rails | 1000x400 (one gap) or 1000x520 (two gaps) | **72 units per foot**, rails 72 high; each gap on its own row with the measuring stick above it and daylight through it, the rail tray below in two lines | the same (rows stack; the width scale is 0.70) | drag `rail:<len>` to `gap:<i>`; drag out `placed:<len>` to `tray` |
-| bales | 1000x400 | barn pile at the left (300 wide), wagon bed with numbered slot notches of 72 units **in rows of six** (7 slots = 6+1, 11 = 6+5) in the middle, live count plate and need plate at the right, twine reel below the pile | pile and reel on the top row, wagon bed below, plates under it | drag `barn:ten` / `barn:one` to `wagon`; drag `tool:twine` to `barn:ones`; drag out `loaded:<i>` to `barn` |
-| recount | 1000x420 | wagon with six tied stacks (left), the counting board (two rows of ten holes) in the middle, the slip with two numeral slots and the tile rack at the right, Bella at the far right | wagon on top, board in the middle, slip and rack below, Bella beside the slip | drag `stack:<i>` to `board`; drag `tool:twine` to `row:<1 or 2>` (ties a full row); drag `tile:<digit>` to `slot:tens` / `slot:ones`; press `give` |
+| rails | 1000x400 (one gap) or 1000x430 (two gaps) | **72 units per foot**, rails 72 high; each gap on its own row with the measuring stick above it and daylight through it, the rail tray below in two lines | the same (rows stack in the 720-wide space at scale 1.0) | drag `rail:<len>` to `gap:<i>`; drag out `placed:<len>` to `tray` |
+| bales | 1000x400 | **pieces:** a loose bale is 80x64, a tied ten is a 96x96 block (two columns of five bale ends, a twine band, a tag "10"); the barn pile at the left (280 wide) is a heap of at most 12 drawn loose bales with a numeral tag of the true count and the tied tens beside it; the wagon bed is **6 slots per row, slots 100x104** (7 slots = 6+1, 11 = 6+5), at x 300..900; the need plate and the live count plate sit in a row under the wagon; the twine reel under the pile | pile and reel on a top row, wagon bed below it, plates under it | drag `barn:ten` / `barn:one` to `wagon`; drag `tool:twine` to `barn:ones`; drag out `loaded:<i>` to `barn` |
+| recount | 1000x420 | the wagon at the left (330 wide) with six tied stacks of 96x96 in two rows of three; the counting board (two rows of ten holes, 56 px each, 560 wide) at the top right; under the board the slip (two numeral slots), the tile rack 0 to 9 (tiles 64 px) and Bella at the far right | wagon on top, board under it, slip and rack below, Bella beside the slip | drag `stack:<i>` to `board`; drag `tool:twine` to `row:<1 or 2>` (ties a full row); drag `tile:<digit>` to `slot:tens` / `slot:ones`; press `give` |
 | seesaw | 1000x360 | plank on a rock, notches 4..1 each side, Pearl at left notch 4, the six bales in a tray below | same, plank scaled | drag `bale:<k>` to `notch:<p>` |
 | lift | 1000x380 | long plank, boulder at the left end, rock (the fulcrum) on a rail beneath the plank with notches 1..7, effort tray (Audrey and three bales) below, a painted lift mark behind the boulder | same, plank scaled to the width, tray under it | drag `rock` to `fulcrum:<f>`; drag `unit:<k>` to `notch:<p>` |
 | barrow | 1000x360 | the barrow from the side, wheel at the left, bed notches 1..5 numbered from the wheel, handles at the right, Audrey at the handles, the spring scale at the top right, loads in a tray | barrow across the top, scale under the handles, tray below | drag `load:<id>` to `slot:<n>` |
@@ -509,11 +536,11 @@ Work space per kind, with the gestures a play script uses. Refs are the ids `__s
 | hoist | 1000x420 | barn wall with the loft door at the top, a beam with hooks 1..5, two bales on the ground beneath hooks 2 and 4, the wheel in a tray, Audrey on the right holding the rope | same, wall scaled | drag `wheel` to `hook:<n>`; drag `rope` down to `ground` (repeat until the bale is up) |
 | windlass | 1000x380 | well house at the left with the drum on its axle; drums (3) and cranks (4) on a shelf at the right; the handle's spring scale | well on top, shelf below | drag `drum:<r>` and `crank:<c>` to `axle`; press `turn` (or drag `handle` in a circle) |
 | tackle | 1000x440 | top bar with hook slots, the beam hanging below with slots, painted height mark on the wall, the rope coil on the ground at the right with the spring scale, wheels in a tray | same, scaled | drag `wheel` to `top:<i>` or `bottom:<i>`; drag `rope` down to `ground` (repeat) |
-| wind | cols x rows cells of 88 plus a tray | the pasture grid at the left, vane and bale tray at the right | grid on top, tray under | drag `bale` to `cell:<c>,<r>`; drag out `placed:<c>,<r>` to `tray` |
+| wind | 1000x440: cols x rows cells of 88 plus a tray | the pasture grid at the left, vane and bale tray at the right | grid on top, tray under | drag `bale` to `cell:<c>,<r>`; drag out `placed:<c>,<r>` to `tray` |
 | sky | the whole stage | the northern sky fills the stage above a silhouette horizon; the knotted cord's tray at the bottom left | same, stage taller | drag `pin:head` to `star:<name>`; drag `pin:tail` to `star:<name>` |
-| trail | the whole stage | sky strip with Polaris at the top, slate at the right (a 560 px square), clue board at the left | sky strip on top, slate in the middle, clues below | press `turn-left` / `turn-right`; tap `cell:<c>,<r>` |
+| trail | the whole stage (no tray plank, no cluster row: the controls are the two turn buttons on the slate and the five-button cluster at the bottom right) | **L (1024x768):** the slate zone at the right, x 408..1000, y 16..660 (592x644), the map in cells of **64 px** (576x384 upright, 384x576 turned a quarter), Polaris glowing at (960, 44) in the corner of the sky; the left column x 24..392 holds the instruction plate (x 112..392, y 16..160, Home above it) and the four clue plates (y 168..654, 24 px text, a 64 px Hear in each) | **P (768x1024):** plate y 16..106; a sky strip y 106..206 with Polaris at (384, 156); the slate y 212..812 (600 tall, 720 wide); **one clue at a time** in a card y 820..916 with Back and Next 64 px arrows and "1 of 4"; the five-button cluster y 924..1008 | press `turn-left` / `turn-right` (84 px, at the lower corners of the slate zone: L x 416..500 and 916..1000, y 568..652; P x 24..108 and 660..744, y 716..800; neither overlaps the map in any turn); tap `cell:<c>,<r>` |
 
-Kinds that act on their own as soon as the rig is right: rails, bales, seesaw, lift, barrow, chime, wind, sky, trail's answer tap. Kinds with one action she must do herself: hoist (**Pull**: dragging the rope), windlass (**Turn**), tackle (**Pull**), recount (**Give to Bella**). The play script and Show me treat these as the last move.
+On the trail slate **a cell can be tapped only when north is up** (the cells of a turned slate are not targets; touching a turned slate says "Turn the map so north is up."); the cells are then 64 px. Kinds that act on their own as soon as the rig is right: rails, bales, seesaw, lift, barrow, chime, wind, sky, trail's answer tap. Kinds with one action she must do herself: hoist (**Pull**: dragging the rope), windlass (**Turn**), tackle (**Pull**), recount (**Give to Bella**). The play script and Show me treat these as the last move.
 
 ### 4.1 Verified summary (output of `node docs/puzzle-check.mjs --table`)
 
@@ -521,20 +548,20 @@ Kinds that act on their own as soon as the rig is right: rails, bales, seesaw, l
 |---|---|---|---|---|---|
 | first-rail | 1 | 1 | rails | 1 | 4 |
 | two-rails | 1 | 2 | rails | 2 | 3+4  ;  2+5 |
-| two-gaps | 1 | 3 | rails | 3 | 1+2+4 | 3+6  ;  1+6 | 2+3+4  ;  3+4 | 1+2+6 |
+| two-gaps | 1 | 3 | rails | 3 | 1+2+4 / 3+6  ;  1+6 / 2+3+4  ;  3+4 / 1+2+6 |
 | ten-and-ones | 2 | 2 | bales | 1 | 3 tens + 4 ones (ties 0) |
 | tie-a-ten | 2 | 4 | bales | 1 | 4 tens + 7 ones (ties 1) |
 | true-count | 2 | 5 | recount | 1 | true total 59, promised 60 |
 | seesaw | 3 | 3 | seesaw | 11 | 11 placements; fewest bales 5 |
 | boulder | 3 | 5 | lift | 2 | f2:7,7,8,8  ;  f2:6,7,8,8 |
 | barrow | 3 | 6 | barrow | 3 | slots (slab,pecans,bale): 1,2,3  ;  1,2,4  ;  1,3,2 |
-| chime | 3 | 7 | chime | 2 | top.right=6 mid.left=3 low=1|2 pivots 3/3/4  ;  top.right=6 mid.left=3 low=2|1 pivots 3/3/2 |
+| chime | 3 | 7 | chime | 2 | top.right=6 mid.left=3 low=1,2 pivots 3/3/4  ;  top.right=6 mid.left=3 low=2,1 pivots 3/3/2 |
 | up-and-over | 4 | 4 | hoist | 2 | wheel over each bale, either order |
 | windlass | 4 | 5 | windlass | 2 | drum1+crank4  ;  drum1+crank6 |
 | half-the-weight | 4 | 6 | tackle | 3 | top1+bottom1  ;  top2+bottom1  ;  top2+bottom2 |
 | the-long-rope | 4 | 8 | tackle | 2 | top2+bottom2  ;  top3+bottom2 |
 | windbreak | 5 | 5 | wind | 2 | fewest bales 2 (2 ways): 1,0 4,1  ;  1,0 4,0; all ways within 3 bales: 3 |
-| polaris | 5 | 7 | sky | 2 | rotation 180: pointer gap 5.37 deg; a cord of 5 gaps ends 2.71 deg from Polaris, of 4 gaps 7.42, of 6 gaps 4.16  ;  rotation 270: pointer gap 5.37 deg; a cord of 5 gaps ends 2.71 deg from Polaris, of 4 gaps 7.42, of 6 gaps 4.16 |
+| polaris | 5 | 7 | sky | 2 | rotation 270: pointer gap 5.37 deg; a cord of 5 gaps ends 2.71 deg from Polaris, of 4 gaps 7.42, of 6 gaps 4.16  ;  rotation 180: pointer gap 5.37 deg; a cord of 5 gaps ends 2.71 deg from Polaris, of 4 gaps 7.42, of 6 gaps 4.16 |
 | find-button | 5 | 9 | trail | 1 | answer 2,4; ignoring the turn gives 7,2 / 7,2 / 7,4 |
 | two-winds | 5 | 10 | wind | 4 | fewest bales 6 (4 ways): 1,4 2,2 4,1 4,4 5,2 6,0  ;  1,4 2,2 3,4 4,1 5,2 6,0  ;  0,4 2,2 4,1 4,4 5,2 6,0  ;  0,4 2,2 3,4 4,1 5,2 6,0; all ways within 6 bales: 4 |
 
@@ -551,7 +578,7 @@ Difficulty goes up inside every chapter and across the game: 1, 2, 3 | 2, 4, 5 |
 
 **What it looks like and how it behaves.** Three planks lie in the tray, marked with 2, 4 and 6 notches. The gap is a slot four notches wide between two cedar posts, with turquoise daylight through it and the measuring stick laid beside it, numbered 1 to 4. Pearl stands on the far side with her head through, and tilts it when a rail lands. This is the very first thing she does: compare by laying the rail against the gap. Wrong rails are simply refused by the posts.
 
-**Verified.** 1 (rails ways).
+**Verified.** 1 solution. 4.
 
 **Exact data**
 
@@ -568,7 +595,7 @@ solution: [{"place":4,"gap":0}]
 
 **What it looks like and how it behaves.** Five planks (2, 3, 4, 5, 6). The gap is seven notches. No single plank has seven notches. After one rail is in, the remaining daylight is a notched strip: she can hold a rail up to it to compare. Two solutions (3+4 and 2+5) show that the same length can be made in different ways.
 
-**Verified.** 2 (rails ways).
+**Verified.** 2 solutions. 3+4  ;  2+5.
 
 **Exact data**
 
@@ -583,9 +610,9 @@ solution: [{"place":3,"gap":0},{"place":4,"gap":0}]
 
 **The one new idea.** Share one set of rails between two gaps, and read a yard as three feet.
 
-**What it looks like and how it behaves.** Two gaps in one row: the left is two yards and a foot (the stick shows two heavy yard notches then one more foot notch), the right is three yards (three heavy notches). The five rails (1, 2, 3, 4, 6) add up to exactly both gaps, so all must be used. Three arrangements exist. The yard notches are labelled "1 yard", "2 yards", "3 yards" under the foot numbers. Tapping a yard notch says "A yard is three feet."
+**What it looks like and how it behaves.** Two gaps, each on its own row: the upper is two yards and a foot (the stick shows two heavy yard notches then one more foot notch), the lower is three yards (three heavy notches). The five rails (1, 2, 3, 4, 6) add up to exactly both gaps, so all must be used. Three arrangements exist. The yard notches are labelled "1 yard", "2 yards", "3 yards" under the foot numbers. Tapping a yard notch says "A yard is three feet."
 
-**Verified.** 3 (rails ways).
+**Verified.** 3 solutions. 1+2+4 / 3+6  ;  1+6 / 2+3+4  ;  3+4 / 1+2+6.
 
 **Exact data**
 
@@ -604,7 +631,7 @@ solution: [{"place":3,"gap":0},{"place":4,"gap":0},{"place":1,"gap":1},{"place":
 
 **What it looks like and how it behaves.** A barn pile (five tied stacks of ten, nine loose bales) and a wagon bed with seven numbered notches. The need plate says 34 in Rye 56 px. The live plate counts what is on the wagon (for example 24). Tied stacks are two rows of five bales with a twine band and a tag "10"; loose bales carry "1". With seven notches only three stacks and four singles fit, so the tens must be used.
 
-**Verified.** 1 (bales ways).
+**Verified.** 1 solution. 3 tens + 4 ones (ties 0).
 
 **Exact data**
 
@@ -619,9 +646,9 @@ solution: [{"load":"ten"},{"load":"ten"},{"load":"ten"},{"load":"one"},{"load":"
 
 **The one new idea.** Ten loose bales can be tied into one stack, so the wagon bed has room.
 
-**What it looks like and how it behaves.** The pile now has three stacks and 25 loose bales; eleven notches; the need plate says 47. The twine reel is on the table: dragged to the loose pile it ties the nearest ten loose bales into a stack (a 1 second animation with a loop of twine and a tag "10" tied on). Forty-seven needs four tens and seven ones: 11 notches exactly, so one new ten must be tied.
+**What it looks like and how it behaves.** The pile now has three tied tens and 25 loose bales (the loose bales are drawn as a heap of at most 12 with a tag reading 25; dragging from the heap lifts one bale); eleven slots; the need plate says 47. The twine reel is on the table: dragged to the loose pile it ties the nearest ten loose bales into a stack (a 1 second animation with a loop of twine and a tag "10" tied on). Forty-seven needs four tens and seven ones: 11 notches exactly, so one new ten must be tied.
 
-**Verified.** 1 (bales ways).
+**Verified.** 1 solution. 4 tens + 7 ones (ties 1).
 
 **Exact data**
 
@@ -638,7 +665,7 @@ solution: [{"tie":1},{"load":"ten"},{"load":"ten"},{"load":"ten"},{"load":"ten"}
 
 **What it looks like and how it behaves.** On the wagon stand six tied stacks, two of them a little short (8 and 9), and two loose bales lie beside. Bella waits with a slip: two empty numeral slots, tens and ones, and a rack of tiles 0 to 9. A counting board (two rows of ten round holes) stands beside. Dragging a stack to the board snips the twine and the bales jump into the holes one by one, counted aloud (a click each if the voice is off); a short stack leaves **empty holes**. Anything may be counted, retied (twine on a full row) or left. When the slip has two digits, **Give to Bella** is pressed. If the slip equals the true total (59) Bella counts along and accepts. If it does not (60, from the promise, or 62, from six full tens) she counts aloud, says the true number (`wrongSlip.say`, with the number words filled in), and the slip comes back: the mend is writing what is true. Counting every stack is the thinking in this job; nobody is told which stack is short.
 
-**Verified.** 1 (recount ways).
+**Verified.** 1 solution. true total 59, promised 60.
 
 **Exact data**
 
@@ -657,7 +684,7 @@ solution: [{"untie":2},{"untie":4},{"tie":1},{"slip":59},{"give":true}]
 
 **What it looks like and how it behaves.** A plank on a rock, notches 1 to 4 on each side numbered outward from the middle. Pearl (a goat, weight four bales: she carries four small bale icons on her blanket) sits at the left notch 4. Six bales wait in the tray; a notch holds up to three, stacked. The plank tilts with the torque (spring, 90/12) and shows a tilt arrow; at exact balance it snaps flat with a carved check and, held for one second, the job is done. Eleven arrangements work (fewest: five bales).
 
-**Verified.** 11 (seesaw ways).
+**Verified.** 11 solutions. 11 placements; fewest bales 5.
 
 **Exact data**
 
@@ -674,7 +701,7 @@ solution: [{"bale":4},{"bale":4},{"bale":4},{"bale":2},{"bale":2}]
 
 **What it looks like and how it behaves.** A long plank (nine notches, 0 to 8) with the boulder (weight ten, drawn with the number on a tag) on its left end. The fulcrum rock sits on a rail beneath the plank and can be dragged to notch 1 to 7. Effort: Audrey (weight one) and three bales, two to a notch at most, placed on the notches to the right of the rock. A painted lift mark stands on the wall behind the boulder at one notch height: when the boulder rises above it, the roller log rolls under it. Too close to the boulder and the boulder only rises a little; too far and the plank will not move. Only the rock at notch 2 works; two ways to place the four weights.
 
-**Verified.** 2 (lift ways).
+**Verified.** 2 solutions. f2:7,7,8,8  ;  f2:6,7,8,8.
 
 **Exact data**
 
@@ -691,7 +718,7 @@ solution: [{"fulcrum":2},{"unit":8},{"unit":8},{"unit":7},{"unit":7}]
 
 **What it looks like and how it behaves.** A wheelbarrow in side view, wheel at the left; its bed has five numbered slots counted from the wheel; the handles are six notches from the wheel. Three loads wait: a stone slab (4, four bale icons on its tag), a pecan sack (2), a hay bale (1). A spring scale at the handles shows the force needed (a needle on a carved dial 0 to 6) with a painted line at 2: Audrey's strength. Under the line the handles rise and Audrey lifts it; above the line they stay down. Three ways work.
 
-**Verified.** 3 (barrow ways).
+**Verified.** 3 solutions. slots (slab,pecans,bale): 1,2,3  ;  1,2,4  ;  1,3,2.
 
 **Exact data**
 
@@ -708,7 +735,7 @@ solution: [{"slot":1,"load":"slab"},{"slot":2,"load":"pecans"},{"slot":3,"load":
 
 **What it looks like and how it behaves.** Mommy's iron chime in pieces: three rods (each with notches 0 to 6) hang one below the next from the porch eave hook, plus four charms (a star 1, a moon 2, a bell 3, a sun 6; the weight is carved as dots on each). Each rod hangs from a string loop she slides along the notches (1 to 5); each rod tilts with the weights hanging from it, including whole rods below it, and flattens with a small "ting" when exactly level. When all three are level the chime shimmers and sings the chapter motif. The top rod holds the sun alone on one side. Two mirror-image ways work.
 
-**Verified.** 2 (chime ways).
+**Verified.** 2 solutions. top.right=6 mid.left=3 low=1,2 pivots 3/3/4  ;  top.right=6 mid.left=3 low=2,1 pivots 3/3/2.
 
 **Exact data**
 
@@ -727,7 +754,7 @@ solution: [{"hang":6,"at":"top.right"},{"hang":3,"at":"mid.left"},{"hang":1,"at"
 
 **What it looks like and how it behaves.** The barn wall, the loft door open at the top, a beam above the yard with five hooks numbered 1 to 5, two bales on the ground below hooks 2 and 4, a rope tied to each, Audrey at the right end holding the rope ends. One pulley wheel sits in the tray. Hung on the hook above the bale, the rope runs bale-wheel-hand and a downward pull lifts the bale straight up into the loft. Hung on any other hook the bale hangs slanted, swings and thumps the wall. Pulling is dragging the rope down, as many times as needed. Two bales, one wheel: she moves it.
 
-**Verified.** 2 (hoist ways).
+**Verified.** 2 solutions. wheel over each bale, either order.
 
 **Exact data**
 
@@ -744,7 +771,7 @@ solution: [{"wheel":2},{"pull":"bale-a"},{"wheel":4},{"pull":"bale-b"}]
 
 **What it looks like and how it behaves.** The well house: a barrel-shaped drum on an axle, a crank, a rope, and the full bucket (weight 8, a number on its tag) at the bottom of the shaft. On a shelf lie three drums (thin 1, medium 2, fat 3) and four cranks with 2, 3, 4 and 6 notches. A spring scale hangs from the crank handle with a painted line at 2. Drum and crank are dragged to the axle. The Turn button (84 px) turns the crank once per press-and-hold; dragging the handle in a circle also works. If the scale needle is at or under the line the crank turns and the bucket rises (one turn lifts 6 notches of rope per notch of drum); above it the crank sticks. Drum 1 with crank 4 or 6 works; the shelf is the lesson.
 
-**Verified.** 2 (windlass ways).
+**Verified.** 2 solutions. drum1+crank4  ;  drum1+crank6.
 
 **Exact data**
 
@@ -761,7 +788,7 @@ solution: [{"drum":1},{"crank":4},{"turn":true}]
 
 **What it looks like and how it behaves.** A rig under the barn eave: a top bar with two hook slots, the beam (weight 6) hanging from a bar with two slots, a painted height mark two notches up, the rope coil (20) on the ground and a spring scale on the rope end with a painted line at 3. Four wheels wait in a tray. Wheels on the beam bar are "below", on the top bar "above". The rope threads itself. Pull is dragging the rope end down in strokes. With zero wheels below, the scale stays above the line (6). With one or two below it drops to 3 or 1.5 and the beam rises. Three ways work.
 
-**Verified.** 3 (tackle ways).
+**Verified.** 3 solutions. top1+bottom1  ;  top2+bottom1  ;  top2+bottom2.
 
 **Exact data**
 
@@ -778,7 +805,7 @@ solution: [{"top":1},{"bottom":1},{"pull":true}]
 
 **What it looks like and how it behaves.** The same rig, now a heavier beam (12), three slots above and three below, a height mark four notches up, the same 20 coil. Fewer than two wheels below and the scale stays above the line; three below needs 24 of rope, so the coil runs out before the beam reaches the mark. Only two below works, with two or three above.
 
-**Verified.** 2 (tackle ways).
+**Verified.** 2 solutions. top2+bottom2  ;  top3+bottom2.
 
 **Exact data**
 
@@ -797,7 +824,7 @@ solution: [{"top":2},{"bottom":2},{"pull":true}]
 
 **What it looks like and how it behaves.** A pasture grid (6x4 cells, 88 px, grass drawn as carved ticks) seen from the side-above; Pearl and Pickle stand in column 1 (rows 1 and 2), the hens in column 4 (row 2). The vane in the corner points into the wind: it comes from the north (the vane arrow points up, the carved "N" next to it). Carved streamlines stream down the grid. Three bales in the tray. A bale placed in the grid breaks the streamlines and a hatched calm zone appears two cells behind it, in the direction the wind blows. Each animal has a lamp for the north wind; all lit is done. The fewest bales is two; she has three. Three ways within three bales.
 
-**Verified.** 2 (wind ways).
+**Verified.** 2 arrangements with the fewest bales. fewest bales 2 (2 ways): 1,0 4,1  ;  1,0 4,0; all ways within 3 bales: 3.
 
 **Exact data**
 
@@ -812,11 +839,11 @@ solution: [{"bale":[1,0]},{"bale":[4,1]}]
 
 **The one new idea.** Measure five pointer-gaps with a knotted cord to find the star that never moves.
 
-**What it looks like and how it behaves.** The whole stage is the northern sky seen from central Texas: a dark horizon with the gate silhouette, Polaris thirty degrees up. The Big Dipper has its seven stars drawn as eight-point linocut stars, the two pointer stars (Dubhe, Merak) a little larger; ten faint decoy stars and the Little Dipper's bright Kochab are added. Her tool is a **knotted cord** (six knots, so five gaps) whose knot spacing is exactly the distance between the pointers. The head pin snaps to a star within 40 px; the tail pin swings round the head (the cord straight, fixed length). First pin the head to Merak: knot two lands on Dubhe and glows, which tells her the cord measures the pointer gap. Then pin the head to Dubhe and swing the tail along the same line (it magnet-locks within 10 degrees) five gaps out: the tail lands within 3.4 degrees of Polaris, which glows. Two skies, in order: the Dipper high above Polaris, and the Dipper low on the right. A cord of four or six gaps would miss by 7.4 and 4.2 degrees.
+**What it looks like and how it behaves.** The whole stage is the northern sky seen from central Texas: a dark horizon with the gate silhouette, Polaris thirty degrees up. The Big Dipper has its seven stars drawn as eight-point linocut stars, the two pointer stars (Dubhe, Merak) a little larger; ten faint decoy stars and the Little Dipper's bright Kochab are added. Her tool is a **knotted cord** (six knots, so five gaps) whose knot spacing is exactly the distance between the pointers. The head pin snaps to a star within 40 px; the tail pin swings round the head (the cord straight, fixed length). First pin the head to Merak: knot two lands on Dubhe and glows, which tells her the cord measures the pointer gap. Then pin the head to Dubhe and swing the tail along the same line (it magnet-locks within 10 degrees) five gaps out: the tail lands within 3.4 degrees of Polaris, which glows. Two skies, in order: first the Dipper low on the right (rotation 270), then, later in the evening, the Dipper high above Polaris (rotation 180): the stars have turned counter-clockwise, which is what the real sky does. A cord of four or six gaps would miss by 7.4 and 4.2 degrees.
 
-**Sky data and projection (exact).** Stars as right ascension (hours) and declination (degrees): Dubhe 11.0621 61.751; Merak 11.0307 56.382; Phecda 11.8972 53.695; Megrez 12.2571 57.033; Alioth 12.9005 55.960; Mizar 13.3988 54.925; Alkaid 13.7923 49.313; Polaris 2.5302 89.264; decoy Kochab 14.8451 74.155; and ten faint decoys at seeded random places. For a star with right ascension h and declination d, and a sky `rotation` (180 and 270): `r = 90 - d`, `phi = (15 h + rotation)` degrees, `x = r sin(phi)`, `y = r cos(phi)` (degrees to the right of and above the celestial pole, facing north, so stars turn counter-clockwise about the pole as the night goes on and the Dipper handle trails to the right of the pointers when the Dipper is above Polaris). Screen: `X = cx + k x`, `Y = horizon - k (30 + y)` (Polaris, at the pole, stands 30 degrees up, central Texas), with `cx = 0.42 W`, horizon at `0.90 H`, `k = 8.6` px per degree in landscape and `9.4` in portrait; a star is drawn only if `30 + y > 8` degrees. Rotation 180: the Dipper stands 57 to 66 degrees up, above Polaris, handle to the right (Alkaid at x = +18). Rotation 270: the Dipper sits low on the right, 12 to 38 degrees up. The cord has six knots whose spacing is the pointer gap, `5.37 degrees x k` (46 px landscape, 50 px portrait). Hit radius of every star 40 px for the pins; the tail pin magnet-locks to the Merak-to-Dubhe line within 10 degrees; Polaris lights when the tail ends within `3.4 degrees x k` of it.
+**Sky data and projection (exact).** Stars as right ascension (hours) and declination (degrees): Dubhe 11.0621 61.751; Merak 11.0307 56.382; Phecda 11.8972 53.695; Megrez 12.2571 57.033; Alioth 12.9005 55.960; Mizar 13.3988 54.925; Alkaid 13.7923 49.313; Polaris 2.5302 89.264; decoy Kochab 14.8451 74.155; and ten faint decoys at seeded random places. For a star with right ascension h and declination d, and a sky `rotation` (180 and 270): `r = 90 - d`, `phi = (15 h + rotation)` degrees, `x = r sin(phi)`, `y = r cos(phi)` (degrees to the right of and above the celestial pole, facing north, so stars turn counter-clockwise about the pole as the night goes on and the Dipper handle trails to the right of the pointers when the Dipper is above Polaris). Screen: `X = cx + k x`, `Y = horizon - k (30 + y)` (Polaris, at the pole, stands 30 degrees up, central Texas), with `cx = 0.42 W`, horizon at `0.90 H`, `k = 8.6` px per degree in landscape and `9.4` in portrait; a star is drawn only if `30 + y > 8` degrees. Rotation 270 (first sky): the Dipper sits low on the right, 12 to 38 degrees up. Rotation 180 (second sky): the Dipper stands 57 to 66 degrees up, above Polaris, handle to the right (Alkaid at x = +18). Going from 270 to 180 the Dipper climbs from the right to the top, counter-clockwise as seen facing north, as in the real evening sky. The cord has six knots whose spacing is the pointer gap, `5.37 degrees x k` (46 px landscape, 50 px portrait). Hit radius of every star 40 px for the pins; the tail pin magnet-locks to the Merak-to-Dubhe line within 10 degrees; Polaris lights when the tail ends within `3.4 degrees x k` of it.
 
-**Verified.** 2 (sky ways).
+**Verified.** 2 skies, each solved by a cord of five gaps. rotation 270: pointer gap 5.37 deg; a cord of 5 gaps ends 2.71 deg from Polaris, of 4 gaps 7.42, of 6 gaps 4.16  ;  rotation 180: pointer gap 5.37 deg; a cord of 5 gaps ends 2.71 deg from Polaris, of 4 gaps 7.42, of 6 gaps 4.16.
 
 **Exact data**
 
@@ -831,9 +858,9 @@ solution: [{"sky":0,"head":"merak"},{"sky":0,"head":"dubhe"},{"sky":0,"tail":"po
 
 **The one new idea.** Turn the map until its north is true north, then follow clues given in compass words.
 
-**What it looks like and how it behaves.** Night. The top strip of the stage shows Polaris, low, glowing, with a faint line dropping down toward the slate. The slate (a chalkboard on the ground, a 9x6 map with carved landmarks) starts turned one quarter-turn clockwise, so its printed **N** arrow points right. **Turn left** and **Turn right** buttons (84 px with curved arrows) at the slate corners turn it a quarter at a time (the slate rotates in 280 ms). The clue board lists four clues, each with its own Hear button. When north is up the clue "toward the sunrise" means right on the slate. The clues are walks that stop at the landmark they name: gate to tank (east), tank to fence (north), fence to oak (west, with the North Star at her right hand), oak to creek (south, with her back to the North Star). Then she taps the cell where Button must be. A cell with no hoofprints lights a lantern circle and Biscuit sniffs. Read without turning the slate, the same clues end at 7,2 or 7,4, never at the answer. Legend: `.` open, `#` fence, `O` oak, `W` stock tank, `~` creek, `T` mesquite (blocks, no clue names it).
+**What it looks like and how it behaves.** Night, in the scene `night-sky`. Polaris glows in the top right corner of the stage (landscape) or in a sky strip above the slate (portrait). The slate (a chalkboard on the ground, a 9x6 map with carved landmarks, layouts in 4.0) starts turned one quarter-turn clockwise, so its printed **N** arrow points right. **Turn left** and **Turn right** (84 px, curved arrows, at the slate's lower corners) turn it a quarter at a time (280 ms); north is up when the N arrow points up the screen, toward the sky and the star. The four clues are on plates (all four at once in landscape, one at a time in portrait), each with a Hear button: 1 "Walk toward the sunrise, up to the stock tank." (east), 2 "Face the North Star. Walk up to the fence." (north), 3 "North Star on your right. Walk up to the oak." (west: facing west, north is on the right hand), 4 "North Star behind you. Walk up to the creek." (south). Each walk stops at the landmark it names; the walks start at the gate. Once north is up the cells become 64 px targets and she taps the cell where Button must be. A cell with no hoofprints lights a lantern circle and Biscuit sniffs it. Read without turning the slate, the same clues end at 7,2 or 7,4, never at the answer. Legend: `.` open, `#` fence, `O` oak, `W` stock tank, `~` creek, `T` mesquite (blocks, no clue names it).
 
-**Verified.** 1 (trail ways).
+**Verified.** 1 solution. answer 2,4; ignoring the turn gives 7,2 / 7,2 / 7,4.
 
 **Exact data**
 
@@ -850,7 +877,7 @@ solution: [{"turn":3},{"tap":[2,4]}]
 
 **What it looks like and how it behaves.** The pasture grid again, 7x5, the five animals standing where they are: Pearl (2,4), Pickle (4,2), the hens (6,1) and (6,2), Button (5,4). Two vanes: first the wind from the west (carved streamlines streaming rightward, a flag W), then north (streamlines streaming down). **Both** winds are shown at once with different line patterns (horizontal streaks with arrowheads, vertical streaks with arrowheads) and different hatch patterns for their calm zones; every animal has two lamps. Six bales is the fewest that can work, so every bale must serve; some bales serve two animals (one bale shelters one animal from the west and another from the north). Four arrangements exist.
 
-**Verified.** 4 (wind ways).
+**Verified.** 4 arrangements with the fewest bales. fewest bales 6 (4 ways): 1,4 2,2 4,1 4,4 5,2 6,0  ;  1,4 2,2 3,4 4,1 5,2 6,0  ;  0,4 2,2 4,1 4,4 5,2 6,0  ;  0,4 2,2 3,4 4,1 5,2 6,0; all ways within 6 bales: 4.
 
 **Exact data**
 
@@ -919,7 +946,8 @@ Available from the first screen (title button **Free play**) and from every Rest
 **Brand** is a second tab at the top of the shop (two big tabs: **Carve**, **Brand**).
 
 **Carving.** The block holds a 48x48 grid of cells, 1 = uncut (ink), 0 = cut (paper). Dragging cuts: **Fine** radius 0.9 cells, **Round** 2.0, **Wide** 3.4. A cut cell shows the pale linoleum `#CFE5DD`, an uncut cell the dark linoleum `#2A5E5A`. The stroke samples every half cell; a gouge **sound** (a soft scraping noise whose pitch follows speed) plays only while moving; a curl of shaving flicks off the tip as a small paper-coloured fleck particle (at most 8 alive). **Patch** refills with a putty-coloured stroke (cells set back to 1). **Take back** is a stack of 40 strokes. A new block starts fully uncut; nothing is lost on reload (the block is saved after every stroke as part of `free.block`).
-**Printing.** **Print** runs a 1.6 second sequence (calm, no sound of success): the brayer rolls over the block and the ink colours the uncut cells; the paper is laid; the press lowers with a thump; the paper peels. The print is drawn **mirrored left to right** with each cell as a slightly irregular rounded square (corner radius 2.4 px, edge jitter 0.6 px, seeded by the print id), 3% dry-ink speckles, and a 3 px misregistration shadow of the same ink at 35% opacity. The print goes on the drying line. A print is saved as `{id, bits, ink, paper}` (section 8).
+**Printing.** **The drying line holds 24 prints.** If it is full, **Print** opens a card instead: "The drying line is full. Take one down to make room." with the 24 prints in a grid; tapping one asks (picture of that print, buttons **Keep it** and **Take it down**, equal size); only on **Take it down** is it removed and the new print is made. Nothing is ever deleted without that question.
+**Print** runs a 1.6 second sequence (calm, no sound of success): the brayer rolls over the block and the ink colours the uncut cells; the paper is laid; the press lowers with a thump; the paper peels. The print is drawn **mirrored left to right** with each cell as a slightly irregular rounded square (corner radius 2.4 px, edge jitter 0.6 px, seeded by the print id), 3% dry-ink speckles, and a 3 px misregistration shadow of the same ink at 35% opacity. The print goes on the drying line. A print is saved as `{id, bits, ink, paper}` (section 8).
 **Brand tab.** A leather square at the left; to the right a strip of the letters A to Z (three rows of nine tiles, 64 px) and a row of eight modifiers (84 px each, icon and word): **Plain**, **Bar** (a line above), **Rocking** (a curve below, like a rocker), **Lazy** (turned on its side), **Circle**, **Diamond**, **Box**, **Flying** (small wings above). The preview shows the brand burnt into the leather in Rye, and the voice reads its name: Plain "A", others "Bar A", "Rocking A", "Lazy A", "Circle A", "Diamond A", "Box A", "Flying A". Two buttons: **Press it** (saves a print of it on the drying line) and **Use for the ranch** (saves it as `brand`; the gate sign everywhere uses it; Rocking A is the default).
 
 ---
@@ -936,7 +964,7 @@ Look at it: it must pass the **squint test** (the shapes read as 4 to 7 flat ton
 
 | Name | Hex | Use |
 |---|---|---|
-| Night ink | `#14173F` | keylines, outlines, shadows, panel, button shadow |
+| Night ink | `#14173F` | keylines, outlines, shadows, text plates, button shadow |
 | Deep night | `#0B0D2B` | night sky, silhouettes at night |
 | Indigo | `#2B3178` | far hills, shadow plate, ink well |
 | Bluebonnet | `#4757D6` | bluebonnet flowers only |
@@ -968,7 +996,7 @@ Text on dark is Paper; text on light plates is Night ink. Minimum contrast of an
 | dusk | `#0E1030 #1B1F5C #3A2D7A #8A3E6E #C9531C #EC7A2C #F2C85B` | sun just set, a glow arc | `#3A2D7A / #231E5C / #0E1030` | `#8D3414` |
 | night | `#07091F #0B0D2B #101544 #161C5A #1B2260 #232A70 #2B3178` | stars `#F7F1E3`/`#F2C85B`, thin moon `#F7F1E3` when shown | `#161C5A / #0E1340 / #07091F` | `#232A70` |
 
-Seasons change the grass and trees only (5.1). The work panel is Night ink `#14173F` at 94% with a chapter stripe on its top edge: ch1 turquoise, ch2 ochre, ch3 ember, ch4 mint, ch5 bluebonnet.
+Seasons change the grass and trees only (5.1). The tray plank is Rust `#8D3414` with an Ochre `#DDA03A` carved border and a chapter stripe along its top edge: ch1 turquoise, ch2 ochre, ch3 ember, ch4 mint, ch5 bluebonnet. The work ground is the hour's **near** colour (table above) so pieces (Ochre, Orange, Paper, with Night ink keylines and hard shadows) always stand out; at noon the near colour `#A5521F` is darkened to `#7A3A16` on puzzle screens.
 
 ### 6.3 Fonts (exact packages and files)
 
@@ -994,8 +1022,8 @@ Everything is code-drawn with Canvas 2D and CSS; no images, no external requests
 **Functions of `art/ink.js` (all take a seed, nothing uses `Math.random`).** `rng(seed)` (mulberry32); `noise(seed)` returning `f(x,y)` 2D value noise with smoothstep; `wobble(points, {amp, step, seed})` returning a `Path2D` whose vertices are displaced perpendicular to the edge by noise, with `amp` 1.4 px for fine shapes and 3.2 px for large ones and `step` 14 px; `blob(ctx,cx,cy,rx,ry,{seed,n:14,amp:.06})` an irregular ellipse; `gouge(ctx,x,y,len,angle,w,{seed,bend:.08})` a **tapered wedge**: a rounded tip (radius .5w) growing to width `w` at 35% of the length and tapering to .25w, bent by `bend x len`; `hatch(ctx,poly,{angle,gap,w,seed})` rows of gouges clipped to a polygon; `ring(ctx,x,y,r,w,seed)` a carved circle line; `speckle`, `paperGrain`, `plate`, and `sprite(key, w, h, drawFn)` which renders a small print once into a canvas cached by key and DPR.
 `Print(w,h,{dpr,seed})` returns `{ plate(color, mode, drawFn), carve(drawFn), finish() -> canvas }`.
 
-**Where each thing is built.** Scene backgrounds are built once per `(scene, hour, season, size class)` into one canvas (dpr capped at 2, at most 2048 px wide), in at most 3 slices across frames (`requestIdleCallback`, 12 ms budget) while the plate wipe plays. Characters, animals, pieces and icons are **sprites** (small canvases from `sprite`) and move with `transform: translate3d`. Only transform and opacity animate. No SVG filter, no `backdrop-filter`.
-**Static scene layers (back to front)**: `sky` (bands, sun, rays, clouds), `far` (mesas), `mid` (hills, trees, structures), `fg` (foreground ground and plants), then characters and the work panel, then `over` (grass tufts and plants that overlap the panel's top edge, so the panel sits inside the picture). `sky`, `mid`, `fg` and `over` are separate canvases so that they can drift or sway (6.7).
+**Where each thing is built.** Scene backgrounds are built once per `(scene, hour, season, size class)` into one canvas (dpr capped at 2, at most 2048 px wide), in at most 3 slices across frames while the plate wipe plays. Slices run on `requestIdleCallback` where it exists (Safari before 17 lacks it, so test `typeof requestIdleCallback === 'function'`); otherwise a `MessageChannel` task loop with an 8 ms budget per slice; both are covered by `test/ink.test.js` with an injected scheduler. Characters, animals, pieces and icons are **sprites** (small canvases from `sprite`) and move with `transform: translate3d`. Only transform and opacity animate. No SVG filter, no `backdrop-filter`.
+**Static scene layers (back to front)**: `sky` (bands, sun, rays, clouds), `far` (mesas), `mid` (hills, trees, structures), `fg` (foreground ground and plants), then characters and the job's board props, then `over` (grass tufts and plants that overlap the back edge of the work ground, so the ground sits inside the picture). `sky`, `mid`, `fg` and `over` are separate canvases so that they can drift or sway (6.7).
 
 **Recipes.**
 - *Sky.* Seven bands from the hour table, each band's lower edge is a `wobble` line (amp 4 px). Cut the **rays** from the band plates: 36 wedges around the sun, alternating lengths 0.22H and 0.36H, each 0.022 rad wide, cut with `destination-out` so the paper-coloured gold shows; a **ring** at 1.35 x the sun radius, 6 px wide. Sun disc: a gold plate with a ring cut at 0.72 radius. Night: stars are 8-pointed carved stars (a plate of tiny four-point crosses, plus bigger Gold ones), 90 for a full sky, and the Milky Way is a 0.10H wide ochre speckle band at 25% (dots only, no gradient).
@@ -1014,17 +1042,19 @@ Everything is code-drawn with Canvas 2D and CSS; no images, no external requests
 
 ### 6.5 Scenes: composition for every screen
 
-All fractions are of the stage (width x height). "Landscape" is 1024x768 and "portrait" 768x1024; the same fractions hold at the other sizes of each orientation. `panelTop` is the top edge of the work panel (3.1); on **puzzle screens** the scene is composed for it: horizon at `panelTop - 0.08H`, characters standing behind the panel's top edge, plants of the `over` layer hanging over it. On story, title and rest screens there is no panel and the sky is large.
+All fractions are of the stage (width x height). "Landscape" is 1024x768 and "portrait" 768x1024; the same fractions hold at the other sizes of each orientation. `groundTop` is the top edge of the work ground (3.1: 0.33H landscape, 0.30H portrait); on **puzzle screens** the scene is composed for it: the far land and horizon sit at `groundTop - 0.02H`, the sky is the 30 to 33% above it, characters stand on its back edge, plants of the `over` layer hang over it. On story, title, rest and ranch screens there is no work ground and the sky is large (46 to 64%).
 
-**Title (`title`, dawn, mist).** *Landscape:* sky 54% high; sun half risen at (0.66, 0.54), radius 0.10H, 36 rays; far mesa from x 0.28 to 1 at y .50-.56; mist band at y .54-.60; a single big mesquite at the left (0.16, 0.74) 0.50H tall; two gate posts at (0.30, 0.80) and (0.70, 0.80), 0.34H tall, joined by a crossbar at y 0.50 from which hangs **the sign** (a board 640x230 px at 1024 wide, centre (0.50, 0.30), carved border, two rope loops from the crossbar) lettered "TEXAS" / "GRIT" in Rye 112 px, Paper letters cut into a Rust board with an Ochre inner outline and a carved lone star between the lines; foreground: bluebonnet field y .78-1.0; Audrey at (0.78, 0.96), 0.32H tall (idle, hat brim in rim light), Pickle the mule at (0.60, 0.92) 0.30H, Biscuit at (0.44, 0.97) 0.10H, Pearl at the far left foreground (0.06,0.98). Menu: a row of carved buttons at the bottom y .88-.97 over the foreground (6.7). *Portrait:* sky 52%; sun at (0.50, 0.47) radius 0.08H; sign centre (0.50, 0.22), board 560x230; posts at x 0.22 and 0.78; mesquite at (0.14,0.66); Audrey (0.70, 0.92) 0.28H; Pickle (0.40, 0.88); Biscuit (0.20,0.95); buttons stacked in two rows at the bottom.
-With a save, **Continue** (primary, 260x96, Rye 26 px "Continue", under it a 17 px Andika line with the chapter name) is flanked by **New game**; without a save the primary is **Begin**. Both orientations also carry **Free play**, **Ranch**, a 64 px **Grown-ups** at the top right and a 64 px **Voice** toggle beside it (icon: a speech wave, word "Voice"), and **Sound** (icon: a bell, word "Sound").
+**Title (`title`, dawn, mist).** Rectangles checked so that nothing overlaps what it must not (sun, faces, buttons).
+*Landscape (1024x768):* horizon at y 0.64H (492); sky above it. **Sun** half risen on the horizon, centre (0.50W, 0.64H) = (512, 492), radius 0.11H = 84, 36 rays; its top is at y 408. **Gate**: two posts 40 px wide at x 154..194 and 830..870, from y 110 to y 676; a crossbar x 154..870, y 110..138; the **sign** hangs from it by two rope loops: a board x 212..812 (600 wide), y 160..390 (230 high), so its lower edge is **18 px above the sun**; lettered "TEXAS" / "GRIT" in Rye 112 px, Paper letters cut into a Rust board with an Ochre inner outline and a carved lone star between the lines. Far mesas at x 0..380 and 640..1024, y 0.58H..0.64H (they leave the sun clear); a mist band y 0.60H..0.66H; a big mesquite at the left (base (102, 645), 0.50H tall, top at y 261, behind the left post); foreground bluebonnet field y 0.80H..1.0H. **Characters:** Pickle at x 24..190, feet y 645, 230 tall (y 415..645); Audrey at x 860..990, feet y 645, 246 tall (y 399..645, 0.32H, idle, hat brim in rim light); Biscuit sitting between the posts at x 470..570, feet y 614, 77 tall. **Menu row** at y 656..752 (nothing stands in it: every figure's feet are above y 656): primary **Continue** (or **Begin**) 240x96 at x 190..430 and three secondary 88x84 buttons at x 442..530, 542..630, 642..730 for **New game**, **Free play** and **Ranch** (without a save: **Begin** 240x96 plus **Free play** and **Ranch**). At the top right, three 64 px buttons **Grown-ups**, **Voice**, **Sound** at x 816..1008, y 16..80 (a Voice or Sound label is 15 px Andika 700 under a 32 px icon). Home at (16,16).
+*Portrait (768x1024):* horizon at 0.56H (573); **sun** centre (384, 573), radius 0.09H = 92, top y 481; posts x 88..128 and 640..680, y 150..922; crossbar x 88..680, y 150..178; **sign** board x 104..664 (560 wide), y 202..432, lower edge **49 px above the sun**; mesquite at the left, base y 860, 348 tall (top 512, clear of the board); Audrey x 513..623, feet y 819, 307 tall (0.30H); Pickle x 140..480, feet y 799, 266 tall; Biscuit x 60..160, feet y 819. **Menu**: row A, y 828..924: **Continue** (or **Begin**) 320x96 at x 224..544; row B, y 936..1020: three 200x84 buttons **New game**, **Free play**, **Ranch** at x 72..272, 284..484, 496..696 (the safe-area inset moves both rows up when the device has a home indicator). The three 64 px top-right buttons and Home as in landscape.
+With a save, **Continue** has under its label a 17 px line with the chapter name ("Chapter 2: Bales for Bella"); the **New game** button asks first (2.8).
 
-**`spring-pen` (ch 1, dawn, mist, weather: mist).** Sky 40% on puzzle screens, 50% in story beats; sun at (0.72, horizon) half risen; mist bands over the pen; the live oak at the left (0.10, horizon+0.10) 0.36H; the pen and its three fence segments in the mid-ground; far mesa low; foreground: prickly pear cluster at the lower left, bluebonnet field with orange paintbrush, tufts in `over`. Audrey stands behind the panel at (0.14, panelTop) 0.26H; Pearl stands at (0.84, panelTop) looking through the gap; Biscuit lower left.
-**`summer-yard` (ch 2, noon, heat).** Sky Teal to pale, white-hot sun at (0.30, 0.10) high, almost no shadow; far ochre mesas with heat lines; a dry ochre hay meadow; the hay shed frame at the right (0.82, horizon) and a mesquite at the left; foreground dry grass tufts, a horned lizard on a rock (0.90, 0.95, Notice target), the hens by the trough (0.12, 0.95); cicadas (a Notice target) on the mesquite trunk. Audrey at (0.12, panelTop); the wagon (a side view, Dust and Rust, wheels with 8 spokes) at the right behind the panel. Heat shimmer lines drift.
+**`spring-pen` (ch 1, dawn, mist, weather: mist).** Sky 33% on puzzle screens (30% in portrait), 50% in story beats; sun at (0.72, horizon) half risen; mist bands over the pen; the live oak at the left (0.10, horizon+0.10) 0.36H; the pen and its three fence segments in the mid-ground; far mesa low; foreground: prickly pear cluster at the lower left, bluebonnet field with orange paintbrush, tufts in `over`. Audrey stands on the work ground's back edge at the left (3.1); Pearl stands at (0.84, groundTop) 0.12H looking through the gap; Biscuit lower left.
+**`summer-yard` (ch 2, noon, heat).** Sky Teal to pale, white-hot sun at (0.30, 0.10) high, almost no shadow; far ochre mesas with heat lines; a dry ochre hay meadow; the hay shed frame at the right (0.82, horizon) and a mesquite at the left; foreground dry grass tufts, a horned lizard on a rock (0.90, 0.95, Notice target), the hens by the trough (0.12, 0.95); cicadas (a Notice target) on the mesquite trunk. Audrey on the work ground's back edge (3.1); the wagon (a side view, Dust and Rust, wheels with 8 spokes) at the right, behind the work ground's back edge. Heat shimmer lines drift.
 **`fall-grove` (ch 3, golden hour, clear).** Low sun left at (0.18, horizon-0.02); long Indigo shadows to the right; an orange sky; a pecan grove (five trees, orange canopies, pecan nuts as Ochre dots on the ground), the creek in the mid-ground (Turquoise with sun glints), the boulder at the right on the creek bank (0.80,horizon+0.06) 0.14H, monarch butterflies (six, Ember and Night wings) drifting left to right at 12 px/s; foreground leaf litter (Ochre and Orange gouge marks). Mommy's porch with the chime at the far right on `rest` and `mid` beats.
-**`winter-barn` (ch 4, morning, frost).** Cold clear morning: Mint-and-blue bands, a small pale sun at the left; Orion fading in the upper-right sky (three belt stars as three Paper stars in a row, Betelgeuse Ember, Rigel Mint); the barn walls (Rust boards with Night ink gaps, vertical grain gouges) at the right of the mid-ground, the loft door open; frost on everything (Paper flecks, the trough with a Paper ice sheet, a Notice target); a longhorn standing with a shaggy coat at the left (Notice target). Panel stripe Mint.
+**`winter-barn` (ch 4, morning, frost).** Cold clear morning: Mint-and-blue bands, a small pale sun at the left; Orion low in the western sky, which is the right side of this scene, fading in the dawn (three belt stars as three Paper stars in a row, Betelgeuse Ember, Rigel Mint); the barn walls (Rust boards with Night ink gaps, vertical grain gouges) at the right of the mid-ground, the loft door open; frost on everything (Paper flecks, the trough with a Paper ice sheet, a Notice target); a longhorn standing with a shaggy coat at the left (Notice target). Panel stripe Mint.
 **`norther-pasture` (ch 5, dusk, norther).** Dusk bands; the sun just set; a Night ink wall of cloud across the whole northwest horizon (left of centre), ragged top, a Gold gust line; the pasture grass lying over to the right as carved streaks; the cenizo bush in the left foreground in bloom (Bluebonnet-violet blobs, Notice target), a windsock/vane pole at the right. Tension in the picture comes from the cloud wall and the streaks, never from darkness alone.
-**`night-sky` (ch 5, night).** The sky is 80% of the stage; ground silhouettes (Deep night) with the gate posts, the mesquite, the barn roof ridge; the sky has 90 stars, the Milky Way as an ochre dot band, the Dipper and Polaris as in 4.2 (the stars are drawn at the real positions of section 4.2), Orion low at the lower right (a quiet detail, not part of the job). Cold lantern light: a Gold half-circle glow at the lower left where Audrey stands (0.14, 0.94), 0.26H tall, holding a lantern.
+**`night-sky` (ch 5, night).** The sky is 80% of the stage; ground silhouettes (Deep night) with the gate posts, the mesquite, the barn roof ridge; the sky has 90 stars, the Milky Way as an ochre dot band, the Dipper and Polaris as in 4.2 (the stars are drawn at the real positions of section 4.2), (no constellation but the Dipper and Polaris is drawn: the scene faces north). Cold lantern light: a Gold half-circle glow at the lower left where Audrey stands (0.14, 0.94), 0.26H tall, holding a lantern.
 **`calm-dusk` (ch 5, the next dusk).** After the norther the sky is clear: Dusk bands, a thin Paper moon at (0.74, 0.20), the pen with the broken windbreak line gone; the radio on a fence post (a small Rust box with a tuning dial).
 **`spring-return` (epilogue, dawn, spring).** The first morning's pen composition, now with the fence, the barn in the mid-ground, the field of **bluebonnets** at the seed positions, the neighbours standing in the field (Bella, Hugh, Tristan, Olivia, Mia, Luke in a row at y 0.90, 0.30H tall, each in their own hair colour and clothes), Mommy and Daddy at the porch, Audrey front and centre (0.50,0.96) 0.34H; the gate sign with her brand.
 **Rest scene (`rest`).** The ranch (5.1) at the chapter's hour and season; Audrey sits on the porch step at (0.92, 0.88) with Biscuit asleep against her (glad pose), the three picture choices as 84x96 carved buttons along the bottom: **Stay and look**, **Next chapter**, **Free play**, evenly spaced and equal in size and weight.
@@ -1039,11 +1069,11 @@ With a save, **Continue** (primary, 260x96, Rye 26 px "Continue", under it a 17 
 
 | Scene | Sky share | Sun, moon or star anchor | Changes |
 |---|---|---|---|
-| `spring-pen` | 36% on a puzzle screen, 48% in a story beat | sun half risen at (0.62, horizon), radius 0.07H | oak at (0.12, horizon+0.08) 0.30H; Audrey (0.20, panelTop) 0.26H; Pearl (0.82, panelTop) 0.14H; the bluebonnet band is the strip below the panel and the whole lower third in story beats |
-| `summer-yard` | 36% / 46% | sun (0.28, 0.07), radius 0.05H | hay shed at the right (0.80, horizon); wagon behind the panel at the right; lizard, hens and cicada trunk visible in story beats at (0.84,0.88), (0.18,0.90), (0.10,0.50) |
-| `fall-grove` | 36% / 44% | low sun (0.16, horizon-0.02) | three pecan trees instead of five; the creek runs diagonally from mid-left to the lower right; boulder at (0.80, horizon+0.08) 0.12H; Mommy's porch appears only in `mid` beats, at the right |
-| `winter-barn` | 36% / 46% | pale sun (0.18, horizon-0.02); Orion upper right (0.78, 0.12), 0.12H tall | barn at the right (0.74), loft door facing the viewer; longhorn at the left (0.16, horizon+0.10) 0.18H; trough lower left |
-| `norther-pasture` | 40% | afterglow arc at the lower left | cloud wall spans the full width above the horizon, higher on the left (0.30H) than on the right (0.20H); cenizo bush lower left (0.18,0.90); vane pole right (0.84, 0.70) |
+| `spring-pen` | 30% on a puzzle screen, 48% in a story beat | sun half risen at (0.62, horizon), radius 0.07H | oak at (0.12, horizon+0.08) 0.30H; Audrey on the back edge of the work ground (3.1); Pearl (0.82, groundTop) 0.12H; the bluebonnet band is the near ground of the work area and the whole lower third in story beats |
+| `summer-yard` | 30% / 46% | sun (0.28, 0.07), radius 0.05H | hay shed at the right (0.80, horizon); wagon at the right on the back edge of the work ground; lizard, hens and cicada trunk visible in story beats at (0.84,0.88), (0.18,0.90), (0.10,0.50) |
+| `fall-grove` | 30% / 44% | low sun (0.16, horizon-0.02) | three pecan trees instead of five; the creek runs diagonally from mid-left to the lower right; boulder at (0.80, horizon+0.08) 0.12H; Mommy's porch appears only in `mid` beats, at the right |
+| `winter-barn` | 30% / 46% | pale sun (0.18, horizon-0.02); Orion low in the west, right side (0.80, horizon-0.10), 0.12H tall | barn at the right (0.74), loft door facing the viewer; longhorn at the left (0.16, horizon+0.10) 0.18H; trough lower left |
+| `norther-pasture` | 40% (story) | afterglow arc at the lower left | cloud wall spans the full width above the horizon, higher on the left (0.30H) than on the right (0.20H); cenizo bush lower left (0.18,0.90); vane pole right (0.84, 0.70) |
 | `night-sky` | 78% (horizon at 0.86H) | Polaris 30 degrees up (282 px at 9.4 px per degree, so y = 0.86H - 282 px); Dipper placed by the real positions with `k` = 9.4 px/deg | gate posts silhouette at the left, barn ridge at the right, Audrey with the lantern at (0.16, 0.96) 0.24H |
 | `calm-dusk` | 40% | thin moon (0.70, 0.18) | pen with the radio post at the right (0.86, horizon+0.10) |
 | `spring-return` | 46% | sun half risen (0.50, horizon) | neighbours in two rows of three (y 0.84 and 0.92, each 0.20H tall), Audrey centre (0.50, 0.98) 0.30H, Mommy and Daddy at the porch left, the barn at the right |
@@ -1064,7 +1094,7 @@ Drawn as **puppets**: each is 8 to 12 sprites (parts) assembled in a group with 
 - States: **idle** (breathing: torso scale-y 1.0 to 1.012 over 3.2 s; ponytail sway; blink), **glad** (hat tilt 4 degrees, arms raised to 25 degrees, wide smile), **think** (head tilt 6 degrees, right hand to chin, eyes looking up-left, hat pushed back 8 degrees), **work** (leaning 8 degrees forward, both hands out, a small effort frown), **pull** (leaning back 12 degrees, hands gripping, feet planted), **carry** (a bale in both arms, head peeking over), **sorry** (head down 14 degrees, hat held at the chest, brows slanted up), **wave** (right arm 150 degrees, forearm waving 20 degrees at 1.4 s).
 She is the same girl in every scene: golden ponytail, wide Ochre hat, orange shirt, Ochre vest, Indigo jeans.
 
-**People** (each: idle, glad, talk (mouth open/closed alternation while the line plays), and for Daddy and Tristan an extra work pose). All wear long sleeves or covering clothes, long trousers or knee-length skirts with leggings, boots; faces are natural children's faces (round eyes, no lashes, no make-up look).
+**People** (each: idle, glad, **think** (head tilt 6 degrees, one hand to the chin, eyes up and to one side, the same pose as Audrey's with the person's own hat and hair), talk (mouth open/closed alternation while the line plays), and for Daddy and Tristan an extra work pose). All wear long sleeves or covering clothes, long trousers or knee-length skirts with leggings, boots; faces are natural children's faces (round eyes, no lashes, no make-up look).
 
 | Person | Height vs Audrey | Hair (from `cast.js`) | Clothes | Extra |
 |---|---|---|---|---|
@@ -1089,10 +1119,10 @@ She is the same girl in every scene: golden ponytail, wide Ochre hat, orange shi
 
 ### 6.7 Buttons, frames, plates, icons, marks
 
-- **Button.** A carved block: an 8-sided shape from `clip-path: polygon(6% 0, 94% 0, 100% 10%, 100% 90%, 94% 100%, 6% 100%, 0 90%, 0 10%)`, face Ochre (primary) or Turquoise (secondary), a 4 px Night ink keyline, a **hard print shadow** `5px 6px 0 #14173F`, a 3 px Paper inner keyline cut 5 px inside, and a **gouge** pattern on the face (three short wedges at the bottom left, different on each button class). 84 px (primary) or 64 px (small) square; labels sit **under** the icon inside the button (icon 40 px, label Andika 700 17 px, Night ink), so the label never crosses the frame: the button's height is `iconSize + labelLines x 20 + 24`.
-  Pressed: shadow collapses to `1px 1px 0` and the block moves 4 px (60 ms). Focus: a 4 px Ochre outline offset 3 px. Disabled never occurs (a control that cannot be used is not drawn).
+- **Button.** A carved block built from **three layers** so that nothing is clipped away: a `<button>` (transparent, holds focus and the 4 px Ochre `outline`, which is therefore never clipped), a `::before` **shadow layer** (the same polygon filled Night ink, offset `5px 6px`), and a `::after` **face layer**: `clip-path: polygon(6% 0, 94% 0, 100% 10%, 100% 90%, 94% 100%, 6% 100%, 0 90%, 0 10%)`, Ochre (primary) or Turquoise (secondary), a 4 px Night ink keyline (an inset polygon layer), a 3 px Paper inner keyline cut 5 px inside, and a **gouge** pattern on the face (three short wedges at the bottom left, different on each button class). `box-shadow` is not used on clipped layers. 84 px (primary) or 64 px (small) square; labels sit **under** the icon inside the button (icon 40 px, label Andika 700 17 px, Night ink), so the label never crosses the frame: the button's height is `iconSize + labelLines x 20 + 24`.
+  Pressed: shadow collapses to `1px 1px 0` and the block moves 4 px (60 ms). Focus: the 4 px Ochre outline on the `<button>`, offset 3 px. Disabled never occurs (a control that cannot be used is not drawn).
   The primary Next/Continue button is Ochre and is 1.2x wider than the others, but equal choices (Resting Scene, New game question, choice cards) are the same size and the same colour.
-- **Frames.** The stage has a **registration frame**: a 3 px Night ink keyline 10 px from the stage edge with printer's **registration marks** (a crosshair in a circle, 18 px) at the four corners and crop ticks at the midpoints of the edges; Home and the control cluster sit inside it. The work panel has a 6 px Ochre carved border (a repeating notch pattern, 14 px period) and four rivet dots.
+- **Frames.** The stage has a **registration frame**: a 3 px Night ink keyline 10 px from the stage edge with printer's **registration marks** (a crosshair in a circle, 18 px) at the four corners and crop ticks at the midpoints of the edges; Home and the control cluster sit inside it. The tray plank has a 6 px Ochre carved border (a repeating notch pattern, 14 px period) and four rivet dots.
 - **Plates (text).** Night ink at 94%, a 3 px Paper inner keyline 6 px in, a hard 6 px shadow; the left end carries a 12 px Ochre tab with the speaker's colour (Audrey Turquoise, Daddy Ochre, Mommy Ember, Bella Mint, Tristan Rust, Hugh Bluebonnet, Olivia Mint, Mia Turquoise, Luke Ember, Narrator Paper) and the speaker's name in 15 px Andika 700 when the speaker is a person.
 - **Icons (40 px, linocut):** every icon is drawn as 2 flat inks with 2.5 px carved gaps (no outlines), by `art/icons.js` from a list of paths on a 40x40 grid. Icon list: home, help (paw), take-back (curved arrow), again (circle arrows), hear (speaker with 3 carved waves), next, back, turn-left, turn-right, pull (hand and rope), give (slip), try, jobs (board), notes (book), round (bucket), voice (speech wave), sound (bell), free-play (gouge), ranch (hat), grown-ups (two figures), rest (moon), done (check), plus the **supplies**: water bucket, hay, brush, shade cloth, blanket, milk bottle, corn scoop, straw.
 - **Job marks (18):** each job has a 56 px stamp, pressed in Burnt orange when solved: first-rail (a rail with one notch), two-rails (two rails), two-gaps (two posts), ten-and-ones (a stack with a ten tag), tie-a-ten (twine knot), true-count (a slip with a check), seesaw (a plank on a triangle), boulder (a round rock and a plank), barrow (a wheelbarrow), chime (a bell with rods), up-and-over (a wheel on a hook), windlass (a crank), half-the-weight (two ropes), the-long-rope (a coil), windbreak (a bale with wind lines), polaris (a pointed star), find-button (a horn and a hoofprint), two-winds (two arrows over a bale).
@@ -1107,7 +1137,7 @@ She is the same girl in every scene: golden ponytail, wide Ochre hat, orange shi
 | Tap-tap travel | 260 ms along a quadratic arc, apex 40 px |
 | Seesaw, plank, rods | critically-damped spring, stiffness 90, damping 12; shows the settle |
 | Rope pull | follows the finger 1:1; coils and wheels turn in proportion (`rope length / circumference`) |
-| Done mark press | 60 ms squash, 140 ms recover; panel border lights 600 ms |
+| Done mark press | 60 ms squash, 140 ms recover; tray plank border lights 600 ms |
 | New ranch thing | 700 ms: opacity 0 to 1 stepped in 5 frames (printed, not faded), 6 px settle |
 | **Scene change (plate wipe)** | a broad brayer (a 180 px wide Night ink roller) sweeps left to right in 700 ms with the next scene printed behind it; story beats inside a chapter change by a 300 ms crossfade |
 | **Hour change** | the six sky bands change in 3 steps of 400 ms each (like three successive prints), not a smooth blend |
@@ -1265,7 +1295,7 @@ src/games/texas-grit/
   rules/index.js                 kind -> { init, apply, isSolved, nextMoves, sanitizePieces, hudState }
   rules/{rails,bales,recount,seesaw,lift,barrow,chime,hoist,windlass,tackle,wind,sky,trail}.js   pure, no DOM
   ui/layout.js                   layout(w,h) rectangles (3.1); ResizeObserver wiring
-  ui/stage.js                    stage, layers, panel, plate wipe, visibility pause
+  ui/stage.js                    stage, layers, work ground, tray plank, plate wipe, visibility pause
   ui/pointer.js                  drag + tap-tap + keyboard engine, snapping, ghost, spring
   ui/hud.js                      Home, plate, cluster (Help, Take back, Again, Hear, Next), Biscuit
   ui/plate.js                    text plates, speaker tabs, Hear
@@ -1334,7 +1364,7 @@ window.__sparkleTest = {
   next()        // gestures for the board as it is now, from the same nextMoves() Show me uses:
                 // [{ kind:'drag'|'tap'|'press', from:ref, to:ref }]; [] when solved; the first element is the very next move
   solution()    // the stored solution as gestures (the order of the data file), for the job on screen
-  scene()       // { hour, season, w, h, orientation, panel: {x,y,w,h} } for layout checks
+  scene()       // { hour, season, w, h, orientation, ground: {x,y,w,h}, groundTop } for layout checks
 }
 ```
 `busy` is true while any animation that blocks input runs (plate wipe, a done moment before the buttons appear, a piece in flight). Speech never blocks: no state waits on speech.

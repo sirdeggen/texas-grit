@@ -41,5 +41,5 @@ export function titleScreen(app) {
   }
   build();
   app.hooks = { point: () => null, solved: () => false, lineText: () => 'Texas Grit', button: (n) => { const b = btn[n]; if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; } };
-  return { destroy() { life.forEach((l) => l.stop()); }, resize() { build(); }, fonts() { app.setScene({ name: 'title', mode: 'story' }); } };
+  return { destroy() { life.forEach((l) => l.stop()); }, resize() { build(); }, fonts() { app.refreshScene(); } };
 }

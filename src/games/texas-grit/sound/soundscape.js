@@ -60,7 +60,8 @@ export function createSoundscape(audio, getSettings = () => ({ sound: true })) {
   function applyBed() { if (live) { live.stop(); live = null; } if (!want.length || !on() || !audio) return; withMix(audio, (ctx, dest) => { if (live) return; ctxRef = ctx; destRef = dest; live = startBed(ctx, dest); }); }
   return {
     setBed(names) { const list = Array.isArray(names) ? names : names ? [names] : []; bed = list.join('+'); if (list.join('+') === want.join('+') && live) return; want = list; applyBed(); },
-    sync() { applyBed(); },
+    /** Called whenever the settings change: starts, stops or leaves the bed alone. Never restarts a bed that is already playing. */
+    sync() { if (!on() || !want.length) { if (live) { live.stop(); live = null; } return; } if (!live) applyBed(); },
     duck(v) { ducked = v; if (live && ctxRef) { try { live.master.gain.setTargetAtTime(v ? 0.35 : 1, ctxRef.currentTime, v ? 0.07 : 0.2); } catch { /* closed */ } } },
     play(name, opts) { if (!on()) return; const now = performance.now(); if (name !== 'gouge' && !gate(name, now)) return; if (name === 'gouge' && now - (last.get('g') ?? -Infinity) < 60) return; if (name === 'gouge') last.set('g', now);
       withMix(audio, (ctx, dest, t) => { try { if (name === 'motif') motif(ctx, dest, t, opts?.chapter ?? 1); else if (name === 'twang') twang(ctx, dest, t, opts?.f || NOTE.D4); else (E[name] || E.tok)(ctx, dest, t, opts); } catch { /* a sound never breaks a tap */ } }); },

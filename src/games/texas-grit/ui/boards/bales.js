@@ -10,7 +10,7 @@ const numPlate = (root, x, y, w, h, label, cls = '') => { const d = mkDiv(root, 
 export function balesBoard(env) {
   const { ws, land, setup, job } = env; const W = land ? 1000 : 720; const slots = setup.slots; const perRow = 6; const rows = Math.ceil(slots / perRow);
   const root = mkDiv(ws, 'bd'); const dyn = mkDiv(root, 'dyn', 0, 0, W, 10);
-  const bedX = land ? 300 : 60; const bedY = land ? 30 : 250; const bedW = perRow * 100 + 20; const bedH = rows * 110 + 40;
+  const bedX = land ? 300 : 60; const bedY = land ? 30 : 296; const bedW = perRow * 100 + 20; const bedH = rows * 110 + 40;
   const H = land ? 400 : bedY + bedH + 120; abs(root, 0, 0, W, H); dyn.style.height = `${H}px`;
   wagonBed(root, bedX - 10, bedY - 10, bedW, bedH);
   const need = numPlate(root, land ? 400 : 60, land ? 300 : bedY + bedH + 16, 240, 84, 'The wagon needs'); need.querySelector('.nv').textContent = setup.need;

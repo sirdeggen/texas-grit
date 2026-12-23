@@ -10,13 +10,14 @@ import { iconSvg } from '../art/icons.js';
 
 const SCENE_ANIMALS = { 1: ['pearl', 'pickle', 'biscuit'], 2: ['biscuit'], 3: ['biscuit'], 4: ['biscuit'], 5: ['biscuit'] };
 
-function stageFigures(app, root, who, { audrey = true, mood = 'idle', cast = [] } = {}) {
+function stageFigures(app, root, who, { audrey = true, mood = 'idle', cast = [], epilogue = false } = {}) {
   const L = app.L; const out = { puppets: {}, stop: [] }; const land = L.land; const feet = L.h - (L.phone ? 190 : 150);
-  const audH = Math.round(L.h * (L.phone ? 0.26 : land ? 0.47 : 0.34)); const adultH = Math.round(audH * 1.42);
-  const mk = (id, H, x) => { const p = makePuppet(id, H, { pose: 'idle' }); p.el.style.left = `${x}px`; p.el.style.top = `${feet - H}px`; p.el.style.zIndex = '10'; root.appendChild(p.el); out.stop.push(puppetLife(p).stop); out.puppets[id] = p; return p; };
+  const audH = Math.round(L.h * (L.phone ? 0.26 : land ? 0.45 : 0.32)); const adultH = Math.round(audH * 1.3);
+  const mk = (id, H, x, z = 10) => { const p = makePuppet(id, H, { pose: 'idle' }); p.el.style.left = `${x - p.L.cx}px`; p.el.style.top = `${feet - H}px`; p.el.style.zIndex = String(z); root.appendChild(p.el); out.stop.push(puppetLife(p).stop); out.puppets[id] = p; return p; };
+  if (epilogue) { const order = ['mommy', 'daddy', 'bella', 'hugh', 'tristan', 'olivia', 'mia', 'luke']; const H1 = Math.round(L.h * (land ? 0.3 : 0.2)); order.forEach((id, i) => { const adult = id === 'mommy' || id === 'daddy'; const rowY = land ? 0 : (i % 2 ? 0.07 : 0); const H = adult ? Math.round(H1 * 1.45) : Math.round(H1 * 1.05); const p = mk(id, H, L.w * (0.1 + i * (land ? 0.115 : 0.115)), 8); p.el.style.top = `${feet - H - (land ? 0 : rowY * L.h) - (i % 2 && !land ? 40 : 0)}px`; }); mk('audrey', Math.round(L.h * (land ? 0.42 : 0.3)), L.w * (land ? 0.5 : 0.5), 11); return out; }
   const others = cast.filter((c) => c !== 'audrey').slice(0, 2);
-  if (audrey) mk('audrey', audH, land ? L.w * 0.12 : L.w * 0.06);
-  others.forEach((id, i) => { const H = ['daddy', 'mommy'].includes(id) ? adultH : Math.round(audH * 1.15); mk(id, H, land ? L.w * (0.6 + i * 0.16) : L.w * (0.46 + i * 0.1)); });
+  if (audrey) mk('audrey', audH, land ? L.w * 0.2 : L.w * 0.22);
+  others.forEach((id, i) => { const H = ['daddy', 'mommy'].includes(id) ? adultH : Math.round(audH * 1.12); mk(id, H, land ? L.w * (0.62 + i * 0.2) : L.w * (0.62 + i * 0.2)); });
   return out;
 }
 export function castOf(lines) { const c = []; for (const l of lines) if (l.who !== 'narrator' && l.who !== 'audrey' && !c.includes(l.who)) c.push(l.who); return c; }
@@ -24,7 +25,7 @@ export function castOf(lines) { const c = []; for (const l of lines) if (l.who !
 export function talkScreen(app, { chapter, beat, line = 0, job = null, then = null }) {
   const b = beatOf(chapter, beat, app.state); const lines = b.lines; let i = Math.min(line, Math.max(0, lines.length - 1)); let destroyed = false; let stopTalk = null;
   const root = div('screen talk', app.ui, 'position:absolute;inset:0;'); app.setScene({ name: b.scene, mode: 'story' });
-  const cast = castOf(lines); const fig = stageFigures(app, root, null, { cast });
+  const cast = castOf(lines); const fig = stageFigures(app, root, null, { cast, epilogue: beat === 'epilogue' });
   const L = app.L; const bx = L.land ? [L.biscuit.x + 4, L.h - 150] : [8, L.h - 150];
   const bis = animalEl('biscuit', 90, 'sit'); bis.style.left = `${L.land ? L.w * 0.28 : L.w * 0.5}px`; bis.style.top = `${L.h - 150 - 70}px`; bis.style.zIndex = '10'; root.appendChild(bis); void bx;
   if (chapter === 1 && beat === 'open') for (const [id, x, hh] of [['pearl', 0.78, 120], ['pickle', 0.9, 170]]) { if (!L.land && id === 'pickle') continue; const a = animalEl(id, hh, 'idle'); a.style.left = `${L.w * x - a.w / 2}px`; a.style.top = `${L.h - 150 - hh + 6}px`; a.style.zIndex = '9'; root.appendChild(a); }

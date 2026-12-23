@@ -150,8 +150,8 @@ export function fill(text, vars = {}) { return text.replace(/\{(\w+)\}/g, (m, k)
 export const NOTICE_POS = {
   'spring-pen': [[0.15, 0.83], [0.34, 0.74], [0.62, 0.62]],
   'summer-yard': [[0.84, 0.87], [0.15, 0.88], [0.1, 0.52]],
-  'fall-grove': [[0.35, 0.82], [0.55, 0.28], [0.3, 0.55]],
+  'fall-grove': [[0.35, 0.82], [0.54, 0.13], [0.3, 0.5]],
   'winter-barn': [[0.5, 0.86], [0.18, 0.7], [0.8, 0.28]],
-  'norther-pasture': [[0.16, 0.82], [0.42, 0.86], [0.3, 0.38]],
+  'norther-pasture': [[0.16, 0.82], [0.86, 0.64], [0.3, 0.36]],
 };
 export const CHAPTER_TITLES = { 1: 'The Gap', 2: 'Bales for Bella', 3: 'The Long Board', 4: 'Ropes and Wheels', 5: 'The Norther' };

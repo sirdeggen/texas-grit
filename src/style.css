@@ -217,3 +217,11 @@ button:focus-visible { outline: 4px solid var(--ochre); outline-offset: 3px; }
 .bd .hole, .bd .tagbox, .bd .emptyst, .bd .slotn, .bd .gapst, .bd .day, .bd .tick { z-index: 3; }
 .bd .tagbox { z-index: 5; }
 .bd .tagbox { white-space: nowrap; box-sizing: border-box; }
+/* the Boulder's push gauge */
+.liftgauge { background: rgba(20, 23, 63, .92); border: 3px solid var(--paper); padding: 6px 12px 8px; color: var(--paper); }
+.liftgauge .lgt { font: 700 18px/1 var(--text); margin-bottom: 6px; }
+.liftgauge .lgbar { position: relative; height: 24px; background: #0B0D2B; border: 3px solid var(--paper); }
+.liftgauge .lgfill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; transition: width 300ms; }
+.liftgauge .lgmark { position: absolute; top: -9px; bottom: -9px; width: 5px; margin-left: -2px; background: var(--orange); border: 2px solid var(--night); }
+.liftgauge .lgml { position: absolute; top: 26px; transform: translateX(-50%); font: 700 15px/1 var(--text); color: var(--gold); display: none; }
+.liftgauge .lgnum { font: 700 16px/1 var(--text); margin-top: 6px; color: var(--gold); text-align: right; }

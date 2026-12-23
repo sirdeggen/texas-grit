@@ -52,7 +52,8 @@ export function liftBoard(env) {
   const rail = mkDiv(root, 'rail', x0 - 10, py + 96, len * U + 20, 8); rail.style.cssText += 'background:#8D3414;border:3px solid #14173F;pointer-events:none;';
   const tgs = []; for (const f of setup.fulcrums) tgs.push([f, target(root, `fulcrum:${f}`, x0 + f * U - (U - 10) / 2, py + 40, U - 10, 90, `Rock position ${f}`)]);
   const ntg = new Map(); for (let q = 1; q <= len; q++) ntg.set(q, target(root, `notch:${q}`, 0, 0, U - 8, 140, `Notch ${q}`));
-  const info = tick(root, 'liftinfo', W - 230, 10, 220, 80, ''); let ang = -5;
+  // a gauge in place of two bare numbers: the push fills a bar, and the boulder is a painted mark it must pass
+  const info = mkDiv(root, 'liftgauge', W - 262, 8, 250, 92); info.style.pointerEvents = 'none'; info.innerHTML = '<div class="lgt">Push</div><div class="lgbar"><i class="lgfill"></i><i class="lgmark"></i><b class="lgml">boulder</b></div><div class="lgnum"></div>'; const lgFill = info.querySelector('.lgfill'); const lgMark = info.querySelector('.lgmark'); const lgNum = info.querySelector('.lgnum'); let ang = -5;
   const api = {
     w: W, h: H, root,
     render(pc) {
@@ -65,7 +66,9 @@ export function liftBoard(env) {
       pc.units.forEach((u, i) => { const k = done[u] = (done[u] || 0) + 1; const [x, y] = at(u, -48 - (k - 1) * 58); const top = k === counts[u]; const isAud = i === 0; items.push({ key: `u${u}-${k}`, sig: `${top}${isAud}`, x: x - 32, y: y - 32, w: 64, h: 64, z: 6 + k, make: () => { const b = piece(null, top ? `placed:${u}` : `under:${u}-${k}`, weightSprite(isAud ? 'audrey' : 'bale'), 0, 0, 64, 64, { label: isAud ? 'Audrey' : 'A bale', drag: top }); if (!top) b.style.pointerEvents = 'none'; return b; } }); });
       for (let i = 0; i < setup.units - pc.units.length; i++) { const aud = pc.units.length === 0 && i === 0 ? true : false; items.push({ key: `t${i}`, sig: `t${i}${aud}`, x: 40 + i * 80, y: trayY + 8, w: 64, h: 64, make: () => piece(null, `unit:${i}`, weightSprite(aud ? 'audrey' : 'bale'), 0, 0, 64, 64, { label: aud ? 'Audrey, one unit of effort' : 'A bale, one unit of effort' }) }); }
       layer.sync(items); const [mx, my] = rot(pivot[0], pivot[1], -pc.fulcrum * U, -52, -4); mark.style.left = `${x0 - 60}px`; mark.style.top = `${py - 150}px`; mark.style.width = '120px'; ml.style.left = `${x0 - 56}px`; ml.style.top = `${py - 178}px`;
-      log.style.left = `${x0 + 70}px`; log.style.opacity = inf.enough ? '1' : '0'; info.innerHTML = `<b>push ${inf.effort}</b><i>load ${inf.loadT}</i>`; void mx; void my;
+      log.style.left = `${x0 + 70}px`; log.style.opacity = inf.enough ? '1' : '0.45';
+      { const max = Math.max(inf.loadT * 1.5, inf.effort + 2); lgFill.style.width = `${Math.min(100, (inf.effort / max) * 100)}%`; lgFill.style.background = inf.effort > inf.loadT ? '#F2C85B' : '#19A9A3'; lgMark.style.left = `${(inf.loadT / max) * 100}%`; lgNum.textContent = `${inf.effort} of ${inf.loadT + 1}`; }
+      void mx; void my;
     },
     canDrop: (a, b) => genericCanDrop(env, a, b), drop: dropSimple(env),
     ref(ref) { return [...layer.map.values()].find((n) => n.dataset.ref === ref) || root.querySelector(`[data-ref="${ref}"]`); },

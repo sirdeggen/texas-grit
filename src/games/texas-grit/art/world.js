@@ -93,7 +93,9 @@ export function mesa(c, T, x0, x1, base, h, { seed = 1, cut = true, rim = null, 
 export function hills(c, T, y, amp, W, { seed = 1, step = 90, cut = 0 } = {}) {
   const nz = noise(seed); const pts = [[-20, y + amp * 3]];
   for (let x = -20; x <= W + 20; x += step) pts.push([x, y - (nz(x * 0.004, 1) * 0.5 + 0.5) * amp]);
-  pts.push([W + 20, y + amp * 3]); c.fill(wobble(pts, { amp: 2.6, step: 24, seed }));
+  const crest = pts.slice(1); pts.push([W + 20, y + amp * 3]); c.fill(wobble(pts, { amp: 2.6, step: 24, seed }));
+  // a heavy carved keyline along the ridge, in the dark ink (only the crest, never the closing edges)
+  c.save(); c.strokeStyle = C.night; c.lineWidth = 3.2; c.lineJoin = 'round'; c.lineCap = 'round'; c.globalAlpha = 0.85; c.beginPath(); crest.forEach(([x, yy], i) => (i ? c.lineTo(x, yy + noise(seed + 3)(x * 0.05, 0) * 1.6) : c.moveTo(x, yy))); c.stroke(); c.restore();
   if (cut) T.cut((g) => { const r = rng(seed + 5); for (let i = 0; i < cut; i++) { const x = r() * W; gouge(g, x, y + 8 + r() * amp * 1.5, 26 + r() * 40, 0.05 + (r() - 0.5) * 0.1, 3, { seed: i }); } });
 }
 
@@ -216,4 +218,30 @@ export function windmill(P, x, y, h, { seed = 1, hour = 'dawn', spin = 0.3 } = {
     c.lineWidth = Math.max(1.4, h * 0.008); c.beginPath(); c.arc(x, hubY, R * 0.62, 0, TAU); c.stroke();
     c.fill(polyPath([[x + h * 0.02, hubY - h * 0.01], [x + h * 0.26, hubY - h * 0.05], [x + h * 0.26, hubY + h * 0.05], [x + h * 0.02, hubY + h * 0.012]], { amp: 0.4, seed: 3 }));
   }, { speckle: false });
+}
+
+/**
+ * Directional gouge work for the big flats. The sky gets long, level cuts that thin toward the horizon (light cuts in the dark upper bands,
+ * dark cuts in the pale lower bands); the ground gets cuts that follow the lie of the land and grow with nearness.
+ */
+export function skyCuts(P, W, y0, y1, { seed = 1, light = C.paper, dark = C.indigo } = {}) {
+  const h = y1 - y0;
+  P.plate((c) => {
+    const r = rng(seed); const rows = Math.max(6, Math.round(h / 15));
+    for (let i = 0; i < rows; i++) {
+      const t = (i + 0.5) / rows; const y = y0 + h * t; const upper = t < 0.52; c.fillStyle = upper ? light : dark; c.globalAlpha = upper ? 0.5 * (1 - t) + 0.14 : 0.2;
+      for (let x = -30 + r() * 120; x < W + 30; x += 120 + r() * 200) { if (r() < 0.4) continue; gouge(c, x, y + (r() - 0.5) * 5, 80 + r() * 190, (r() - 0.5) * 0.025, 1.8 + r() * 2.2 * (1 - t * 0.5), { seed: i * 17 + (x | 0) % 13, bend: 0.03 }); }
+    }
+  }, { speckle: false, reg: 4 });
+}
+export function groundCuts(P, W, y0, y1, { seed = 1, dark = C.night, light = C.paper, alpha = 0.3 } = {}) {
+  const h = y1 - y0; if (h < 30) return;
+  P.plate((c) => {
+    const r = rng(seed); const rows = Math.max(5, Math.round(h / 17));
+    for (let i = 0; i < rows; i++) {
+      const t = (i + 0.5) / rows; const y = y0 + h * Math.pow(t, 0.8); const k = 0.5 + t * 1.3;
+      for (let pass = 0; pass < 2; pass++) { c.fillStyle = pass ? light : dark; c.globalAlpha = pass ? alpha * 0.9 : alpha;
+        for (let x = -20 + r() * 80; x < W + 20; x += (110 + r() * 170) / k) { if (r() < 0.35) continue; gouge(c, x, y + pass * 3.2 + (r() - 0.5) * 6, (46 + r() * 90) * k, 0.03 * Math.sin(x * 0.004 + seed) + (r() - 0.5) * 0.04, (1.8 + r() * 1.6) * k, { seed: i * 31 + pass * 7 + ((x | 0) % 11), bend: 0.05 }); } }
+    }
+  }, { speckle: false, reg: 5 });
 }

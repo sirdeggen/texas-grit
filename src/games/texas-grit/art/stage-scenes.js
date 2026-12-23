@@ -1,6 +1,6 @@
 // Every full-bleed picture of the game. buildScene(spec) -> { bg, over } canvases the size of the stage.
 import { C, rng, noise, wobble, blob, blobPoints, polyPath, gouge, hatch, ring, starPath, yieldFrame, dprNow } from './ink.js';
-import { HOURS, SEASONS, skyBands, sunDisc, moon, cloud, mesa, hills, tufts, ticks, mesquite, liveOak, pecanTree, pricklyPear, bluebonnets, stars, water, mist, windmill } from './world.js';
+import { HOURS, SEASONS, skyCuts, groundCuts, skyBands, sunDisc, moon, cloud, mesa, hills, tufts, ticks, mesquite, liveOak, pecanTree, pricklyPear, bluebonnets, stars, water, mist, windmill } from './world.js';
 import { newScenePrint, drawTitle } from './scenes.js';
 import * as K from './props.js';
 import { drawYard, YARD } from './yard.js';
@@ -47,6 +47,7 @@ async function landscape(spec) {
   const P = newScenePrint(W, H, 100 + name.length * 7, dpr); const v = P.v; const g = geo(spec, v); const { dw, dh, hz, gt, land, mode } = g; const hr = HOURS[hour]; const ext = 60;
   const sch = spec.schedule;
   skyBands(P, hour, dw, -ext, hz + 4, 3);
+  skyCuts(P, dw, -ext + 20, hz - 4, { seed: 11 + name.length });
   if (cfg.sun) { const r = cfg.sun.r * dh; if (r > 0) sunDisc(P, dw * cfg.sun.x, hz + cfg.sun.y * dh, r, hour, { half: !!cfg.sun.half, seed: 8, ring: true }); }
   if (cfg.moon) moon(P, dw * cfg.moon.x, dh * cfg.moon.y, dh * 0.035);
   for (const [cx, cy, s] of cfg.clouds || []) cloud(P, dw * cx, hz * cy * 2 * (mode === 'puzzle' ? 0.7 : 1), s * (land ? 1 : 0.85), { under: hour === 'dusk' || hour === 'golden' ? C.indigo : C.mint, seed: Math.round(cx * 100) });
@@ -72,6 +73,7 @@ async function landscape(spec) {
     tufts(T, -40, dw + 40, mode === 'puzzle' ? gt + 8 : hz + (dh - hz) * 0.62, dh, mode === 'puzzle' ? 46 : 110, { seed: 7, len: [12, 30], w: 2.4 });
     if (mode === 'puzzle') { const r = rng(21); T.cut((cg) => { for (let i = 0; i < 34; i++) gouge(cg, r() * dw, gt + 14 + r() * (dh - gt - 40), 24 + r() * 44, 0.02 + (r() - 0.5) * 0.06, 2.4, { seed: i, bend: 0.02 }); }); }
   }, { speckle: true });
+  groundCuts(P, dw, hz + 18, dh, { seed: 5 + name.length, alpha: mode === 'puzzle' ? 0.16 : 0.28 });
   if (mode === 'puzzle' && spec.L) { const L = spec.L; const to = (r) => ({ x: (r.x - v.ox) / v.s, y: (r.y - v.oy) / v.s, w: r.w / v.s, h: r.h / v.s });
     const au = L.aud ? { x: (L.aud.x - v.ox) / v.s, feet: (L.aud.feet - v.oy) / v.s, h: L.aud.h / v.s, w: L.aud.w / v.s } : null;
     drawYard(P, { rect: to(L.ground), aud: au, pet: to(L.pbis), hour, season, gt, dw, dh }); }

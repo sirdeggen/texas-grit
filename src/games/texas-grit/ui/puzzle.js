@@ -82,7 +82,7 @@ export function puzzleScreen(app, { id }) {
     if (audrey) audrey.el.remove(); audrey = null; life?.stop(); if (L.aud && (job.kind !== 'trail' || L.land)) { audrey = makePuppet('audrey', L.aud.h, { pose: 'idle' }); audrey.el.style.left = `${L.aud.x}px`; audrey.el.style.top = `${L.aud.feet - L.aud.h}px`; audrey.el.style.zIndex = '9'; root.appendChild(audrey.el); life = puppetLife(audrey); }
     if (biscuit) biscuit.remove(); biscuit = null; if (!(job.kind === 'trail' && L.phone)) biscuit = animalEl('biscuit', L.pbis.h, 'idle'); if (biscuit) { biscuit.style.left = `${L.pbis.x}px`; biscuit.style.top = `${L.pbis.y}px`; biscuit.style.zIndex = '9'; root.appendChild(biscuit); }
   }
-  async function scenery() { const info = { name: scene, mode: 'puzzle' }; if (scene === 'night-sky') { skyRot = [270, 180][Math.min(pieces.sky || 0, 1)]; info.rot = skyRot; info.extra = `rot${skyRot}`; } await app.setScene(info); }
+  async function scenery() { const info = { name: scene, mode: 'puzzle' }; if (wsInfo && board && !board.full) { info.board = { x: wsInfo.x, y: wsInfo.y, w: wsInfo.w, h: wsInfo.h }; info.extra = `b${Math.round(wsInfo.x)},${Math.round(wsInfo.y)},${Math.round(wsInfo.w)},${Math.round(wsInfo.h)}`; } if (scene === 'night-sky') { skyRot = [270, 180][Math.min(pieces.sky || 0, 1)]; info.rot = skyRot; info.extra = `rot${skyRot}`; } await app.setScene(info); }
   layoutHud(); buildBoard(); scenery(); say(job.intro);
   if (job.kind === 'trail') pl.set(job.intro);
   app.at({ screen: 'puzzle', chapter: ch, job: id, beat: 'puzzle', line: 0 });

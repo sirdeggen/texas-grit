@@ -26,10 +26,13 @@ function grainCuts(T, x0, y0, x1, y1, n, vertical, seed) { const r = rng(seed); 
 /** TITLE ---------------------------------------------------------------------------------------------------------------- */
 export const TITLE_GEOM = {
   land: { horizon: 492, sun: [512, 492, 84], postsY: [110, 676], postL: [154, 194], postR: [830, 870], bar: [154, 870, 110, 138], sign: [212, 160, 812, 390], mesaL: [0, 380], mesaR: [640, 1024], tree: [102, 645, 384], fieldY: 614 },
+  phone: { horizon: 573, sun: [384, 573, 92], postsY: [150, 922], postL: [160, 196], postR: [574, 610], bar: [160, 610, 150, 178], sign: [186, 204, 584, 420], mesaL: [0, 280], mesaR: [440, 768], tree: [180, 860, 348], fieldY: 800 },
   port: { horizon: 573, sun: [384, 573, 92], postsY: [150, 922], postL: [88, 128], postR: [640, 680], bar: [88, 680, 150, 178], sign: [104, 202, 664, 432], mesaL: [0, 280], mesaR: [440, 768], tree: [96, 860, 348], fieldY: 800 },
 };
+/** A phone is narrow: the picture is cut at the sides, so it gets its own gate and sign inside the visible part. */
+export const titleGeom = (v) => (v.land ? TITLE_GEOM.land : v.W / v.H < 0.62 ? TITLE_GEOM.phone : TITLE_GEOM.port);
 export async function drawTitle(W, H, { dpr = dprNow(), fontReady = true, hour = 'dawn', schedule } = {}) {
-  const P = newScenePrint(W, H, 11, dpr); const v = P.v; const g = v.land ? TITLE_GEOM.land : TITLE_GEOM.port; const dw = v.dw; const dh = v.dh;
+  const P = newScenePrint(W, H, 11, dpr); const v = P.v; const g = titleGeom(v); const dw = v.dw; const dh = v.dh;
   const hr = HOURS[hour]; const hz = g.horizon; const [sx, sy, sr] = g.sun;
   // sky: seven bands over the sky, sun and rays
   const ext = 60; // draw past the design edges so a cover crop never shows paper
@@ -80,7 +83,7 @@ export async function drawTitle(W, H, { dpr = dprNow(), fontReady = true, hour =
       for (const [t, y] of lines) { let x = cx - (c.measureText(t).width * (t === 'GRIT' ? 0.5 : 0.5)); if (t === 'GRIT') x = cx - c.measureText(t).width / 2; c.textAlign = 'left'; let xx = x; for (const ch of t) { const w = c.measureText(ch).width; c.save(); c.translate(xx + w / 2, y); c.rotate((r() - 0.5) * 0.05); c.fillStyle = C.night; c.fillText(ch, -w / 2 + 3, 4); c.strokeStyle = C.night; c.lineWidth = 3; c.strokeText(ch, -w / 2, 0); c.fillStyle = C.paper; c.fillText(ch, -w / 2, 0); c.restore(); xx += w; } }
       T.cut((cg) => { const rr = rng(8); for (let i = 0; i < 36; i++) gouge(cg, sx0 + 40 + rr() * (sx1 - sx0 - 80), sy0 + 30 + rr() * 170, 18 + rr() * 22, 1.2 + rr() * 0.4, 3, { seed: i }); });
       // the lone star between the words, and two small ones
-      const cy = sy0 + 126; c.fillStyle = C.gold; for (const [x, R] of [[cx - 230, 15], [cx + 230, 15]]) c.fill(starPath(x, sy0 + 178, R, R * 0.4, 5)); c.fill(starPath(cx, cy - 2, 12, 5, 5));
+      const cy = sy0 + 126; c.fillStyle = C.gold; for (const [x, R] of [[cx - (sx1 - sx0) * 0.41, 15], [cx + (sx1 - sx0) * 0.41, 15]]) c.fill(starPath(x, sy0 + 178, R, R * 0.4, 5)); c.fill(starPath(cx, cy - 2, 12, 5, 5));
     }, { speckle: false });
   }
   await yieldFrame(schedule);

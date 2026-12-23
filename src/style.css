@@ -123,7 +123,7 @@ button:focus-visible { outline: 4px solid var(--ochre); outline-offset: 3px; }
 .btn.pic { gap: 6px; font-size: 20px; }
 .btn.tiny .lab { font-size: 15px; padding: 0 2px; }
 .btn.tiny .ico { width: 28px; height: 28px; margin-top: 2px; }
-.btn .slash { position: absolute; z-index: 4; left: 8px; right: 8px; top: 50%; height: 5px; background: var(--night); transform: rotate(-35deg); border-radius: 3px; }
+.btn .slash { position: absolute; z-index: 1; left: 8px; right: 8px; top: 50%; height: 5px; background: var(--night); transform: rotate(-35deg); border-radius: 3px; box-shadow: 0 0 0 3px var(--paper); }
 .btn.pulse::before { animation: bob 1s ease-in-out infinite; }
 .ntarget { position: absolute; z-index: 15; border: 0; background: none; border-radius: 50%; }
 .ntarget .chk { position: absolute; right: 4px; top: 4px; width: 30px; height: 30px; display: none; }

@@ -3,7 +3,7 @@
 import { C, rng, noise, wobble, blob, blobPoints, poly, polyPath, gouge, hatch, ring, starPath } from './ink.js';
 
 export const HOURS = {
-  dawn: { bands: ['#1B2260', '#2B3178', '#2B7C9A', '#7FCBBB', '#F2D58A', '#F2A04A', '#E4682C'], sun: '#F2C85B', far: '#5B6FB0', mid: '#3B4A8C', near: '#1B2260', light: '#4FA39A', shade: 0.5, len: 2.2 },
+  dawn: { bands: ['#2B3178', '#3A5AA8', '#5FA8C4', '#9ADBD2', '#DCEBD3', '#F6E3A6', '#F2C85B'], sun: '#EC7A2C', far: '#5B6FB0', mid: '#3B4A8C', near: '#1B2260', light: '#4FA39A', shade: 0.5, len: 2.2 },
   morning: { bands: ['#2A5BA6', '#3C87C0', '#6CB8D0', '#A8DDD6', '#E6F0D2', '#F6E3A6', '#F2C85B'], sun: '#F2C85B', far: '#7FA6C8', mid: '#4F86A8', near: '#2B5E6E', light: '#8CCDB0', shade: 1, len: 1 },
   noon: { bands: ['#0E6F73', '#19A9A3', '#3FBFB5', '#7FD3C6', '#BDE8D8', '#F2EBC0', '#F6DE8C'], sun: '#FFF4C8', far: '#D9A038', mid: '#C9822E', near: '#A5521F', light: '#DDA03A', shade: 0.5, len: 0.5 },
   golden: { bands: ['#232A70', '#4B3F8A', '#8A4E7A', '#D2693A', '#EC7A2C', '#F2A93B', '#F6D064'], sun: '#F2C85B', far: '#8A4E7A', mid: '#C9531C', near: '#7A2C14', light: '#F2A93B', shade: 1, len: 2.2 },

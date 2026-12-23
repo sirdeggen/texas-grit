@@ -57,7 +57,7 @@ async function landscape(spec) {
   const tall = cfg.mesas === 'tall' ? 74 : cfg.mesas === 'mid' ? 56 : 38; const mh = dh / 768 * tall;
   P.plate((c, T) => { c.fillStyle = hr.far; mesa(c, T, -60, dw * 0.34, hz + 1, mh, { seed: 3 }); mesa(c, T, dw * 0.55, dw * 0.74, hz + 1, mh * 0.8, { seed: 8 }); mesa(c, T, dw * 0.8, dw + 80, hz + 1, mh * 1.1, { seed: 12 }); }, { speckle: true });
   if (cfg.heat) P.plate((c) => { c.strokeStyle = C.ochre; c.lineWidth = 2.4; for (let k = 0; k < 3; k++) { c.beginPath(); for (let x = -20; x < dw + 20; x += 8) c.lineTo(x, hz - 6 - k * 10 + Math.sin(x * 0.06 + k) * 3); c.stroke(); } }, { alpha: 0.7, speckle: false });
-  if (cfg.mist) mist(P, dw + 2 * ext, hz - 26, 30, { seed: 6, n: 2 });
+  if (cfg.mist) { mist(P, dw + 2 * ext, hz - 40, 46, { seed: 6, n: 4, alpha: 0.6 }); }
   const groundInk = season === 'winter' && hour === 'morning' ? '#9ADBD2' : hr.light;
   const nearInk = mode === 'puzzle' ? (YARD[hour] || YARD.dawn).ground : hr.near;
   // mid hills and the far ground, then the ground ink of the hour

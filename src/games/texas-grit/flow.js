@@ -34,7 +34,11 @@ export function startChapter(app, ch) {
   app.update((s) => { s.chapter = Math.max(s.chapter, ch); s.board = null; });
   app.sitting = app.sitting || 0; app.go('talk', { chapter: ch, beat: 'open', line: 0 });
 }
-export function showJobs(app, ch) { app.update((s) => { s.at = { screen: 'jobs', chapter: ch, beat: 'jobs', line: 0, job: null }; s.board = null; }); app.go('jobs', { chapter: ch }); }
+export function showJobs(app, ch) {
+  // a job she finished (maybe before a reload) may still owe its story beat: it plays before the board
+  for (const id of chapterJobs(ch)) { if (!app.state.done.includes(id)) continue; const key = `after:${id}`; const b = beatOf(ch, key, app.state); if (b.lines.length && !app.state.seen.mid.includes(key)) return playBeat(app, ch, key, 0, { then: 'jobs' }); }
+  app.update((s) => { s.at = { screen: 'jobs', chapter: ch, beat: 'jobs', line: 0, job: null }; s.board = null; }); app.go('jobs', { chapter: ch });
+}
 export function playBeat(app, ch, key, line = 0, extra = {}) { app.go('talk', { chapter: ch, beat: key, line, ...extra }); }
 
 /** She presses a job tile: mid beats first (unseen), then the job. */

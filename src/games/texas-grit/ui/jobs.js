@@ -3,6 +3,7 @@ import { PUZZLES, CHAPTERS } from '../data/puzzles.js';
 import { button, place, div, plate } from './hud.js';
 import { markEl } from '../art/marks.js';
 import { jobsOnBoard, suggested, openJob, chapterJobs, chapterDone, playBeat, beatOf } from '../flow.js';
+const finishBtn = (app, ch) => button(() => { app.cancelSpeech(); playBeat(app, ch, 'close', 0); }, { icon: 'next', label: 'Finish the chapter', cls: 'primary', w: 200, h: 96, name: 'finish' });
 import { CHAPTER_SCENE } from '../art/stage-scenes.js';
 import { CHAPTER_TITLES } from '../story.js';
 import { C } from '../art/ink.js';
@@ -27,6 +28,7 @@ export function jobsScreen(app, { chapter }) {
     // buttons: Ranch, Notes, Title, Home
     const defs = [['Ranch', 'ranch', () => app.go('ranch', { back: 'jobs', chapter: ch }), 'ranch'], ['Notes', 'notes', () => app.go('notes', { back: 'jobs', chapter: ch }), 'notes'], ['Title', 'title', () => app.go('title'), 'title']]; const bsz = L.phone ? 64 : 84;
     defs.forEach(([lab, ic, fn, nm], k) => { const b = button(fn, { icon: ic, label: lab, size: bsz, cls: 'second', name: nm }); b.classList.add('jb'); b.style.cssText += `position:absolute;left:${L.w - 16 - L.safe.r - (defs.length - k) * (bsz + 12) + 12}px;top:${L.h - 16 - L.safe.b - bsz}px;`; root.appendChild(b); });
+    if (chapterDone(ch, state)) { const fb = finishBtn(app, ch); fb.classList.add('jb', 'slide'); fb.style.cssText += `position:absolute;left:${(L.w - 200) / 2}px;top:${L.h - 20 - L.safe.b - 96}px;z-index:14;`; root.appendChild(fb); }
     if (!home) { home = button(() => app.onHome(), { icon: 'home', label: 'Home', size: 80, cls: 'paper', name: 'home' }); root.appendChild(home); } place(home, L.home);
   }
   layout(); const pl = plate({ who: 'narrator', text: 'Pick a job.', hear: () => app.say('Pick a job.') }); pl.style.cssText += 'left:112px;top:16px;'; root.appendChild(pl);

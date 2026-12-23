@@ -1,6 +1,6 @@
 // node docs/puzzle-check.mjs  : proves every puzzle in docs/puzzle-data.mjs solvable, counts the solutions,
 // replays the stored solution and checks the decoys. The same rules become src/games/texas-grit/rules/*.js.
-import { CHAPTERS, PUZZLES, PUZZLE_IDS } from './puzzle-data.mjs';
+import { CHAPTERS, PUZZLES, PUZZLE_IDS } from '../src/games/texas-grit/data/puzzles.js';
 
 const results = [];
 const fail = (id, msg) => { console.error(`FAIL ${id}: ${msg}`); process.exitCode = 1; };
